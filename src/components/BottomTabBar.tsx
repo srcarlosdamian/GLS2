@@ -34,7 +34,7 @@ export const BottomTabBar: React.FC<BottomTabBarProps> = ({
   return (
     <nav
       aria-label="Navegación principal"
-      className="shrink-0 w-full bg-surface border-t border-edge px-1 pt-2 pb-1.5 z-30"
+      className="shrink-0 w-full bg-surface px-1 pt-2 pb-1.5 z-30"
     >
       <div className="grid grid-cols-5 items-center">
         {TABS.map((tab) => {

@@ -27,7 +27,7 @@ export default {
         },
         surface: '#FFFFFF',
         subtle: '#FAFAFA',
-        canvas: '#F3F4F6',
+        canvas: '#FFFFFF',
         edge: '#EBEBEB',
         'edge-light': '#F0F0F0',
         ink: {

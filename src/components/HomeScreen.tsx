@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import {
   ArrowRight,
   CarFront,
@@ -17,6 +17,7 @@ import { GalsaLogo } from './GalsaLogo';
 import { MobileVehicleCard } from './MobileVehicleCard';
 import { HostPromoBanner } from './HostPromoBanner';
 import { MobileSearchFilters } from './SearchOverlay';
+import { HorizontalSlider } from './HorizontalSlider';
 
 interface HomeScreenProps {
   onOpenHostTab: () => void;
@@ -50,51 +51,51 @@ const CATALOG_FILTERS: {
 
 interface VehicleShelfProps {
   title: string;
-  subtitle?: string;
   vehicles: Vehicle[];
-  onSeeAll?: () => void;
 }
 
-const VehicleShelf: React.FC<VehicleShelfProps> = ({
-  title,
-  subtitle,
-  vehicles,
-  onSeeAll,
-}) => {
+const VehicleShelf: React.FC<VehicleShelfProps> = ({ title, vehicles }) => {
+  const sliderRef = useRef<HTMLDivElement>(null);
+
   if (vehicles.length === 0) return null;
+
+  const handleNext = () => {
+    const el = sliderRef.current;
+    if (!el) return;
+    const isAtEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 8;
+    if (isAtEnd) {
+      el.scrollTo({ left: 0, behavior: 'smooth' });
+    } else {
+      el.scrollBy({ left: 260, behavior: 'smooth' });
+    }
+  };
 
   return (
     <section className="space-y-3">
       <div className="px-4 flex items-center justify-between gap-2">
-        <div className="min-w-0">
-          <h2 className="font-heading font-bold text-[17px] text-ink-900 leading-tight tracking-tight truncate">
-            {title}
-          </h2>
-          {subtitle && (
-            <p className="text-[12px] font-sans text-ink-500 mt-0.5 truncate">
-              {subtitle}
-            </p>
-          )}
-        </div>
+        <h2 className="font-heading font-bold text-[17px] text-ink-900 leading-tight tracking-tight truncate">
+          {title}
+        </h2>
 
-        {onSeeAll && (
-          <button
-            type="button"
-            onClick={onSeeAll}
-            aria-label={`Ver más en ${title}`}
-            className="w-7 h-7 rounded-full bg-surface border border-edge flex items-center justify-center text-ink-700 shrink-0 active:scale-95 transition-transform shadow-none"
-          >
-            <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.8} />
-          </button>
-        )}
+        <button
+          type="button"
+          onClick={handleNext}
+          aria-label={`Deslizar ${title}`}
+          className="w-7 h-7 rounded-full bg-edge-light flex items-center justify-center text-ink-800 shrink-0 active:scale-95 transition-transform shadow-none"
+        >
+          <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.9} />
+        </button>
       </div>
 
-      {/* Carrusel horizontal calibrado para mostrar 2 tarjetas completas + un pedacito de la 3ra */}
-      <div className="flex items-stretch gap-2.5 overflow-x-auto no-scrollbar snap-x snap-mandatory px-4 pb-1">
+      {/* Carrusel horizontal deslizable con touch y drag en desktop (2 cards + peek de 3ra) */}
+      <HorizontalSlider
+        scrollRef={sliderRef}
+        className="items-start gap-3 px-4 pb-1"
+      >
         {vehicles.map((vehicle) => (
           <MobileVehicleCard key={vehicle.id} vehicle={vehicle} />
         ))}
-      </div>
+      </HorizontalSlider>
     </section>
   );
 };
@@ -179,15 +180,15 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
     : 'Empieza tu búsqueda';
 
   return (
-    <div className="w-full min-h-full bg-canvas pb-6">
-      {/* Cabecera superior con logotipo GALSA */}
+    <div className="w-full min-h-full bg-surface pb-6">
+      {/* Cabecera superior con logotipo GALSA en azul de marca */}
       <header className="px-4 pt-3 pb-2.5 flex items-center">
         <GalsaLogo className="h-[22px] w-auto" color="#3D63FF" />
       </header>
 
       {/* Fondo hero de GALSA 1 con un único buscador que abre la vista de búsqueda */}
       <section className="px-4 pt-1 pb-3">
-        <div className="relative rounded-2xl overflow-hidden p-3.5 bg-slate-200">
+        <div className="relative rounded-2xl overflow-hidden p-3.5 bg-slate-100">
           <img
             src={heroBgUrl}
             alt="Renta de autos en México — GALSA Rent"
@@ -225,12 +226,12 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         </div>
       </section>
 
-      {/* Filtros horizontales deslizables (del catálogo Renta un auto) */}
+      {/* Filtros horizontales deslizables: activo en gris claro (#F0F0F0), resto lineales */}
       <section className="pb-4">
-        <div
+        <HorizontalSlider
           role="tablist"
-          aria-label="Filtros de vehículos"
-          className="flex items-center gap-2 overflow-x-auto no-scrollbar px-4 py-0.5"
+          ariaLabel="Filtros de vehículos"
+          className="items-center gap-2 px-4 py-0.5"
         >
           {CATALOG_FILTERS.map((filter) => {
             const Icon = filter.icon;
@@ -244,8 +245,8 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 onClick={() => setActiveFilter(filter.id)}
                 className={`inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full font-heading font-semibold text-xs whitespace-nowrap shrink-0 transition-colors duration-150 shadow-none active:scale-[0.98] ${
                   isSelected
-                    ? 'bg-cta text-white'
-                    : 'bg-surface border border-edge text-ink-700 hover:border-slate-300'
+                    ? 'bg-edge-light text-ink-900 border border-transparent'
+                    : 'bg-transparent border border-edge text-ink-700 hover:border-slate-300'
                 }`}
               >
                 <Icon className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
@@ -253,7 +254,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               </button>
             );
           })}
-        </div>
+        </HorizontalSlider>
       </section>
 
       {/* Contenido principal: vista filtrada o carruseles por categoría */}
@@ -285,11 +286,10 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                   ? `Resultados · ${effectiveTypeFilter}`
                   : 'Autos disponibles'
               }
-              subtitle={searchFilters.location || 'Entrega en Durango · Plaza 450'}
               vehicles={filteredVehicles}
             />
           ) : (
-            <div className="mx-4 rounded-2xl bg-surface border border-edge p-6 text-center space-y-2">
+            <div className="mx-4 rounded-2xl bg-subtle border border-edge p-6 text-center space-y-2">
               <p className="font-heading font-bold text-sm text-ink-900">
                 No encontramos vehículos con ese criterio
               </p>
@@ -318,36 +318,25 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           {/* Slider 1: Destacados disponibles */}
           <VehicleShelf
             title="Autos disponibles en Durango"
-            subtitle="Entrega inmediata en Sucursal Plaza 450"
             vehicles={VEHICLES.slice(0, 6)}
-            onSeeAll={() => setActiveFilter('Automática')}
           />
 
           {/* Banner Pon tu auto a trabajar */}
           <HostPromoBanner onAction={onOpenHostTab} />
 
           {/* Slider 2: SUV y Aventura */}
-          <VehicleShelf
-            title="SUV y Aventura"
-            subtitle="Espacio y potencia para carretera"
-            vehicles={suvVehicles}
-            onSeeAll={() => setActiveFilter('SUV')}
-          />
+          <VehicleShelf title="SUV y Aventura" vehicles={suvVehicles} />
 
           {/* Slider 3: Sedanes para ciudad y negocios */}
           <VehicleShelf
             title="Sedanes para ciudad y negocios"
-            subtitle="Confort ejecutivo y kilometraje libre"
             vehicles={sedanVehicles}
-            onSeeAll={() => setActiveFilter('Sedán')}
           />
 
           {/* Slider 4: Económicos y Deportivo */}
           <VehicleShelf
             title="Económicos y Estilo"
-            subtitle="Desde $850 por día estimado"
             vehicles={compactAndSportVehicles}
-            onSeeAll={() => setActiveFilter('Económicos')}
           />
         </div>
       )}
