@@ -513,7 +513,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
             <button
               type="button"
               onClick={() => setSubView('documentos')}
-              className="btn-outline h-9 px-3.5 text-xs bg-surface shrink-0"
+              className="btn-outline h-9 px-3.5 text-xs bg-transparent border-slate-300/80 shrink-0"
             >
               Completar
             </button>
