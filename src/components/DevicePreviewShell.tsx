@@ -4,6 +4,8 @@ import { DEFAULT_DEVICE_ID, MOBILE_DEVICES, MobileDevicePreset } from '../data/d
 
 interface DevicePreviewShellProps {
   children: React.ReactNode;
+  bottomBar?: React.ReactNode;
+  overlay?: React.ReactNode;
 }
 
 function detectNativeMobileMode(): boolean {
@@ -22,7 +24,11 @@ function detectNativeMobileMode(): boolean {
   return isStandalone || isSmallViewport || (isCoarsePointer && isMobileUA);
 }
 
-export const DevicePreviewShell: React.FC<DevicePreviewShellProps> = ({ children }) => {
+export const DevicePreviewShell: React.FC<DevicePreviewShellProps> = ({
+  children,
+  bottomBar,
+  overlay,
+}) => {
   const [isMobileDevice, setIsMobileDevice] = useState<boolean>(() => detectNativeMobileMode());
   const [selectedDeviceId, setSelectedDeviceId] = useState<string>(DEFAULT_DEVICE_ID);
   const [dropdownOpen, setDropdownOpen] = useState(false);
@@ -79,8 +85,18 @@ export const DevicePreviewShell: React.FC<DevicePreviewShellProps> = ({ children
   // En dispositivos móviles reales o PWA instalada: sin dropdown, pantalla completa nativa
   if (isMobileDevice) {
     return (
-      <div className="w-full min-h-[100dvh] h-[100dvh] bg-canvas safe-top safe-bottom overflow-hidden flex flex-col">
-        {children}
+      <div className="relative w-full min-h-[100dvh] h-[100dvh] bg-canvas safe-top overflow-hidden flex flex-col">
+        <main className="flex-1 w-full overflow-y-auto no-scrollbar bg-canvas">
+          {children}
+        </main>
+        {bottomBar && (
+          <div className="shrink-0 bg-surface safe-bottom">{bottomBar}</div>
+        )}
+        {overlay && (
+          <div className="absolute inset-0 z-50 safe-top bg-canvas flex flex-col">
+            {overlay}
+          </div>
+        )}
       </div>
     );
   }
@@ -184,7 +200,7 @@ export const DevicePreviewShell: React.FC<DevicePreviewShellProps> = ({ children
             }}
           >
             {/* Barra de estado simulada estilo móvil nativo */}
-            <div className="relative shrink-0 h-11 px-6 flex items-center justify-between text-[12px] font-heading font-semibold text-ink-900 select-none z-20">
+            <div className="relative shrink-0 h-11 px-6 flex items-center justify-between text-[12px] font-heading font-semibold text-ink-900 select-none z-40 bg-canvas">
               <span className="tabular-nums tracking-tight">9:41</span>
 
               {activeDevice.notch === 'dynamic-island' && (
@@ -208,14 +224,24 @@ export const DevicePreviewShell: React.FC<DevicePreviewShellProps> = ({ children
               </div>
             </div>
 
-            {/* Lienzo principal de la app móvil */}
-            <main className="flex-1 w-full overflow-y-auto no-scrollbar bg-canvas">
-              {children}
-            </main>
+            {/* Área principal de contenido + overlay */}
+            <div className="relative flex-1 min-h-0 flex flex-col overflow-hidden">
+              <main className="flex-1 w-full overflow-y-auto no-scrollbar bg-canvas">
+                {children}
+              </main>
+
+              {bottomBar}
+
+              {overlay && (
+                <div className="absolute inset-0 z-40 bg-canvas flex flex-col">
+                  {overlay}
+                </div>
+              )}
+            </div>
 
             {/* Indicador inferior estilo app móvil */}
             {activeDevice.notch !== 'classic' && (
-              <div className="shrink-0 h-6 flex items-center justify-center bg-canvas">
+              <div className="shrink-0 h-5 flex items-center justify-center bg-surface">
                 <div className="w-32 h-1 rounded-full bg-ink-900/20" />
               </div>
             )}
