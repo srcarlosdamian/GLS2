@@ -6,18 +6,11 @@ import { GalsaLogo } from './GalsaLogo';
 import { MobileVehicleCard } from './MobileVehicleCard';
 import { HostPromoBanner } from './HostPromoBanner';
 import { HorizontalSlider } from './HorizontalSlider';
-import {
-  CatalogFilterBar,
-  CatalogFiltersState,
-  QuickFilterKey,
-} from './CatalogFilterBar';
 import { AccordionSection } from './SearchOverlay';
 
 interface HomeScreenProps {
-  filters: CatalogFiltersState;
   onOpenHostTab: () => void;
   onOpenSearch: (section?: AccordionSection) => void;
-  onOpenQuickFilter: (key: QuickFilterKey) => void;
 }
 
 interface VehicleShelfProps {
@@ -72,10 +65,8 @@ const VehicleShelf: React.FC<VehicleShelfProps> = ({ title, vehicles }) => {
 };
 
 export const HomeScreen: React.FC<HomeScreenProps> = ({
-  filters,
   onOpenHostTab,
   onOpenSearch,
-  onOpenQuickFilter,
 }) => {
   const heroBgUrl = `${import.meta.env.BASE_URL}images/figma-hero.webp`;
 
@@ -104,7 +95,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
       </header>
 
       {/* Fondo hero de GALSA 1 con un único buscador */}
-      <section className="px-4 pt-1 pb-4">
+      <section className="px-4 pt-1 pb-6">
         <div className="relative rounded-2xl overflow-hidden p-3.5 bg-slate-100">
           <img
             src={heroBgUrl}
@@ -124,16 +115,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             </span>
           </button>
         </div>
-      </section>
-
-      {/* Filtros horizontales oficiales del catálogo GALSA */}
-      <section className="pb-6">
-        <CatalogFilterBar
-          filters={filters}
-          onOpenLocation={() => onOpenSearch('location')}
-          onOpenDates={() => onOpenSearch('dates')}
-          onOpenQuickFilter={onOpenQuickFilter}
-        />
       </section>
 
       {/* Carruseles horizontales por categoría */}

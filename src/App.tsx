@@ -264,10 +264,8 @@ export const App: React.FC = () => {
           />
         ) : (
           <HomeScreen
-            filters={filters}
             onOpenHostTab={() => setActiveScreen('anfitriones')}
             onOpenSearch={handleOpenSearch}
-            onOpenQuickFilter={(key) => handleOpenQuickFilter(key)}
           />
         )
       ) : (
