@@ -61,12 +61,9 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
     }
   }, []);
 
-  const initials = fullName
-    .split(' ')
-    .map((n) => n[0])
-    .join('')
-    .slice(0, 2)
-    .toUpperCase();
+  const displayFirstName = fullName.trim().split(/\s+/).slice(-1)[0] || 'Damián';
+  const avatarInitial = displayFirstName.charAt(0).toUpperCase();
+  const shortCity = city.split(',')[0].trim() || 'Durango';
 
   const favoriteVehicles = VEHICLES.slice(0, 2);
 
@@ -354,26 +351,23 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
 
   return (
     <div className="w-full min-h-full bg-surface pb-10">
-      {/* Título de Perfil */}
-      <div className="px-4 pt-2 pb-4">
-        <h1 className="font-heading font-extrabold text-[24px] text-ink-900 tracking-tight leading-tight">
-          Perfil
-        </h1>
-      </div>
-
-      <div className="px-4 space-y-5">
-        {/* Tarjeta principal de perfil */}
-        <section className="rounded-[24px] border border-edge bg-surface p-5 flex flex-col items-center text-center">
-          <div className="w-20 h-20 rounded-full bg-cta-50 text-cta font-heading font-extrabold text-2xl flex items-center justify-center mb-3">
-            {initials}
+      <div className="px-4 pt-3 space-y-6">
+        {/* Cabecera de perfil exacta de GALSA */}
+        <section className="flex items-center gap-4">
+          <div className="w-16 h-16 rounded-full bg-cta text-white font-heading font-bold text-2xl flex items-center justify-center shrink-0">
+            {avatarInitial}
           </div>
-          <h2 className="font-heading font-extrabold text-[20px] text-ink-900 leading-tight">
-            {fullName}
-          </h2>
-          <p className="font-sans text-xs text-ink-500 mt-0.5">{city}</p>
-          <span className="mt-3 inline-flex items-center px-3 py-1 rounded-full bg-cta-50 text-cta font-heading font-semibold text-[11px]">
-            Conductor GALSA · {licenseUploaded ? '100%' : '70%'} completado
-          </span>
+          <div className="min-w-0">
+            <h1 className="font-heading font-extrabold text-[22px] text-ink-900 tracking-tight leading-tight truncate">
+              ¡Hola, {displayFirstName}!
+            </h1>
+            <p className="font-sans text-[13.5px] text-ink-600 leading-snug truncate mt-0.5">
+              {email}
+            </p>
+            <p className="font-sans text-xs text-ink-400 tabular-nums leading-snug truncate mt-0.5">
+              {phone} · {shortCity}
+            </p>
+          </div>
         </section>
 
         {/* Tarjetas rápidas en 2 columnas (Documentos y Favoritos de GALSA) */}
