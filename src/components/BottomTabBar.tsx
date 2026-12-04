@@ -34,7 +34,7 @@ export const BottomTabBar: React.FC<BottomTabBarProps> = ({
   return (
     <nav
       aria-label="Navegación principal"
-      className="shrink-0 w-full bg-[#F3F4F6] px-1 pt-2 pb-1.5 z-30"
+      className="shrink-0 w-full bg-surface px-1 pt-2 pb-1.5 z-30"
     >
       <div className="grid grid-cols-5 items-center">
         {TABS.map((tab) => {
@@ -51,7 +51,7 @@ export const BottomTabBar: React.FC<BottomTabBarProps> = ({
               onClick={() => onChangeTab(tab.id)}
               aria-current={isActive ? 'page' : undefined}
               className={`relative flex flex-col items-center justify-center gap-1 py-0.5 rounded-xl transition-colors duration-150 shadow-none active:scale-95 ${
-                isActive ? 'text-ink-900' : 'text-ink-400 hover:text-ink-600'
+                isActive ? 'text-ink-900' : 'text-ink-600 hover:text-ink-900'
               }`}
             >
               <span
@@ -64,14 +64,14 @@ export const BottomTabBar: React.FC<BottomTabBarProps> = ({
                   strokeWidth={isActive ? 2.1 : 1.65}
                 />
                 {showBadge && (
-                  <span className="absolute top-0.5 right-2.5 w-2 h-2 rounded-full bg-cta ring-2 ring-[#F3F4F6]" />
+                  <span className="absolute top-0.5 right-2.5 w-2 h-2 rounded-full bg-cta ring-2 ring-surface" />
                 )}
               </span>
               <span
                 className={`text-[10px] font-heading leading-none tracking-tight truncate max-w-full px-0.5 ${
                   isActive
                     ? 'font-bold text-ink-900'
-                    : 'font-medium text-ink-400'
+                    : 'font-medium text-ink-600'
                 }`}
               >
                 {tab.label}
