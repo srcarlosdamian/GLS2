@@ -32,7 +32,7 @@ export const MobileVehicleCard: React.FC<MobileVehicleCardProps> = ({
   return (
     <article
       onClick={() => onSelect?.(vehicle)}
-      className="w-[162px] shrink-0 flex flex-col gap-1.5 cursor-pointer select-none"
+      className="w-[158px] shrink-0 flex flex-col gap-2 cursor-pointer select-none"
     >
       {/* Imagen sin contenedor envolvente para dar mayor amplitud en mobile */}
       <div className="relative aspect-square w-full rounded-[14px] overflow-hidden bg-slate-100">
@@ -68,48 +68,50 @@ export const MobileVehicleCard: React.FC<MobileVehicleCardProps> = ({
       </div>
 
       {/* Metadata: Tipo + Año + Calificación */}
-      <div className="flex items-center justify-between gap-1 text-[11px] font-heading font-medium text-ink-500 leading-tight pt-1">
-        <span className="truncate">
-          {primaryType} · {vehicle.year}
-        </span>
-        <span className="inline-flex items-center gap-0.5 text-ink-900 font-semibold shrink-0 tabular-nums">
-          <Star className="w-3 h-3 fill-cta-300 text-cta-300 shrink-0" />
-          {vehicle.rating?.toFixed(2) ?? '4.95'}
-        </span>
-      </div>
+      <div className="flex flex-col gap-1.5 px-0.5">
+        <div className="flex items-center justify-between gap-1 text-[11px] font-heading font-medium text-ink-500 leading-tight">
+          <span className="truncate">
+            {primaryType} · {vehicle.year}
+          </span>
+          <span className="inline-flex items-center gap-0.5 text-ink-900 font-semibold shrink-0 tabular-nums">
+            <Star className="w-3 h-3 fill-cta-300 text-cta-300 shrink-0" />
+            {vehicle.rating?.toFixed(2) ?? '4.95'}
+          </span>
+        </div>
 
-      {/* Nombre del vehículo */}
-      <h3 className="font-heading font-bold text-[14px] text-ink-900 leading-snug truncate">
-        {vehicle.make} {vehicle.model}
-      </h3>
+        {/* Nombre del vehículo */}
+        <h3 className="font-heading font-bold text-[14px] text-ink-900 leading-snug truncate">
+          {vehicle.make} {vehicle.model}
+        </h3>
 
-      {/* Pills compactas de especificaciones */}
-      <div className="flex items-center gap-1 overflow-hidden">
-        <span className="bg-slate-100 text-ink-600 text-[10px] font-heading px-1.5 py-0.5 rounded-[6px] whitespace-nowrap">
-          {vehicle.seats} plazas
-        </span>
-        <span className="bg-slate-100 text-ink-600 text-[10px] font-heading px-1.5 py-0.5 rounded-[6px] whitespace-nowrap truncate">
-          {vehicle.transmission}
-        </span>
-      </div>
+        {/* Pills compactas de especificaciones */}
+        <div className="flex items-center gap-1.5 overflow-hidden pt-0.5">
+          <span className="bg-slate-100 text-ink-600 text-[10px] font-heading px-2 py-0.5 rounded-[6px] whitespace-nowrap">
+            {vehicle.seats} plazas
+          </span>
+          <span className="bg-slate-100 text-ink-600 text-[10px] font-heading px-2 py-0.5 rounded-[6px] whitespace-nowrap truncate">
+            {vehicle.transmission}
+          </span>
+        </div>
 
-      {/* Ubicación */}
-      <div className="flex items-center gap-1 text-[11px] font-heading text-ink-900 leading-tight">
-        <MapPin className="w-3 h-3 text-ink-700 shrink-0" strokeWidth={1.6} />
-        <span className="truncate">
-          {vehicle.city}{' '}
-          <span className="text-ink-500 font-normal">Plaza 450</span>
-        </span>
-      </div>
+        {/* Ubicación */}
+        <div className="flex items-center gap-1 text-[11px] font-heading text-ink-900 leading-tight pt-0.5">
+          <MapPin className="w-3 h-3 text-ink-700 shrink-0" strokeWidth={1.6} />
+          <span className="truncate">
+            {vehicle.city}{' '}
+            <span className="text-ink-500 font-normal">Plaza 450</span>
+          </span>
+        </div>
 
-      {/* Precio por día */}
-      <div className="pt-0.5 flex items-baseline gap-1">
-        <span className="font-heading font-bold text-[15px] text-ink-900 tabular-nums leading-tight">
-          ${vehicle.pricePerDay.toLocaleString('es-MX')}
-        </span>
-        <span className="font-sans text-[11px] text-ink-500 truncate">
-          / día est.
-        </span>
+        {/* Precio por día */}
+        <div className="pt-1 flex items-baseline gap-1">
+          <span className="font-heading font-bold text-[15px] text-ink-900 tabular-nums leading-tight">
+            ${vehicle.pricePerDay.toLocaleString('es-MX')}
+          </span>
+          <span className="font-sans text-[11px] text-ink-500 truncate">
+            / día est.
+          </span>
+        </div>
       </div>
     </article>
   );

@@ -243,7 +243,7 @@ export const SearchResultsView: React.FC<SearchResultsViewProps> = ({
 
       {/* Lista vertical de 1 card por fila (sin sliders, sin mapa) */}
       {vehicles.length > 0 ? (
-        <div className="px-4 pb-8 space-y-7">
+        <div className="px-4 pb-10 space-y-9">
           {vehicles.map((vehicle) => (
             <FullWidthVehicleCard key={vehicle.id} vehicle={vehicle} />
           ))}

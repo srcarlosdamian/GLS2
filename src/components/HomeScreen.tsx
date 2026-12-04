@@ -42,7 +42,7 @@ const VehicleShelf: React.FC<VehicleShelfProps> = ({ title, vehicles }) => {
   };
 
   return (
-    <section className="space-y-3">
+    <section className="space-y-3.5">
       <div className="px-4 flex items-center justify-between gap-2">
         <h2 className="font-heading font-bold text-[17px] text-ink-900 leading-tight tracking-tight truncate">
           {title}
@@ -61,7 +61,7 @@ const VehicleShelf: React.FC<VehicleShelfProps> = ({ title, vehicles }) => {
       {/* Carrusel horizontal deslizable con touch y drag en desktop (2 cards + peek de 3ra) */}
       <HorizontalSlider
         scrollRef={sliderRef}
-        className="items-start gap-3 px-4 pb-1"
+        className="items-start gap-4 px-4 pb-1"
       >
         {vehicles.map((vehicle) => (
           <MobileVehicleCard key={vehicle.id} vehicle={vehicle} />
@@ -97,14 +97,14 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   );
 
   return (
-    <div className="w-full min-h-full bg-surface pb-6">
+    <div className="w-full min-h-full bg-surface pb-10">
       {/* Cabecera superior con logotipo GALSA en azul de marca */}
-      <header className="px-4 pt-3 pb-2.5 flex items-center">
+      <header className="px-4 pt-4 pb-3 flex items-center">
         <GalsaLogo className="h-[22px] w-auto" color="#3D63FF" />
       </header>
 
       {/* Fondo hero de GALSA 1 con un único buscador */}
-      <section className="px-4 pt-1 pb-3">
+      <section className="px-4 pt-1 pb-4">
         <div className="relative rounded-2xl overflow-hidden p-3.5 bg-slate-100">
           <img
             src={heroBgUrl}
@@ -127,7 +127,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
       </section>
 
       {/* Filtros horizontales oficiales del catálogo GALSA */}
-      <section className="pb-4">
+      <section className="pb-6">
         <CatalogFilterBar
           filters={filters}
           onOpenLocation={() => onOpenSearch('location')}
@@ -137,7 +137,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
       </section>
 
       {/* Carruseles horizontales por categoría */}
-      <div className="space-y-6">
+      <div className="space-y-8">
         <VehicleShelf
           title="Autos disponibles en Durango"
           vehicles={VEHICLES.slice(0, 6)}

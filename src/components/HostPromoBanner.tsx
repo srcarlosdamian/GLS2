@@ -10,7 +10,7 @@ export const HostPromoBanner: React.FC<HostPromoBannerProps> = ({ onAction }) =>
 
   return (
     <section className="px-4">
-      <div className="bg-cta-100 rounded-[20px] p-4 flex items-center justify-between gap-3 overflow-hidden">
+      <div className="bg-cta-100 rounded-[20px] p-5 flex items-center justify-between gap-4 overflow-hidden">
         <div className="flex-1 min-w-0 space-y-1.5">
           <p className="font-heading font-semibold text-[11px] text-ink-900">
             Anfitriones GALSA
