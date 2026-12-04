@@ -38,7 +38,6 @@ export const BottomTabBar: React.FC<BottomTabBarProps> = ({
         {TABS.map((tab) => {
           const Icon = tab.icon;
           const isActive = activeTab === tab.id;
-          const isHomePill = tab.id === 'inicio' && isActive;
 
           return (
             <button
@@ -52,7 +51,7 @@ export const BottomTabBar: React.FC<BottomTabBarProps> = ({
             >
               <span
                 className={`relative h-7 px-3.5 rounded-full flex items-center justify-center transition-colors duration-150 ${
-                  isHomePill ? 'bg-cta-50' : 'bg-transparent'
+                  isActive ? 'bg-cta-50' : 'bg-transparent'
                 }`}
               >
                 <Icon
