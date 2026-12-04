@@ -105,12 +105,13 @@ export const App: React.FC = () => {
   };
 
   const handleChangeTab = (tab: MobileTabId) => {
-    if (tab === 'buscar') {
-      handleOpenSearch('location');
-      return;
-    }
     setIsSearchOverlayOpen(false);
     setActiveFilterSheet(null);
+    if (tab === 'buscar') {
+      setActiveScreen('inicio');
+      setIsSearchResultsMode(true);
+      return;
+    }
     setActiveScreen(tab);
     if (tab === 'inicio') {
       setIsSearchResultsMode(false);
