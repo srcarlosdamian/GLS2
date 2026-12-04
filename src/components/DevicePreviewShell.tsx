@@ -90,7 +90,7 @@ export const DevicePreviewShell: React.FC<DevicePreviewShellProps> = ({
           {children}
         </main>
         {bottomBar && (
-          <div className="shrink-0 bg-surface safe-bottom">{bottomBar}</div>
+          <div className="shrink-0 bg-[#F3F4F6] safe-bottom">{bottomBar}</div>
         )}
         {overlay && (
           <div className="absolute inset-0 z-50 safe-top flex flex-col">
@@ -241,7 +241,11 @@ export const DevicePreviewShell: React.FC<DevicePreviewShellProps> = ({
 
             {/* Indicador inferior estilo app móvil */}
             {activeDevice.notch !== 'classic' && (
-              <div className="shrink-0 h-5 flex items-center justify-center bg-surface">
+              <div
+                className={`shrink-0 h-5 flex items-center justify-center ${
+                  bottomBar ? 'bg-[#F3F4F6]' : 'bg-surface'
+                }`}
+              >
                 <div className="w-32 h-1 rounded-full bg-ink-900/20" />
               </div>
             )}

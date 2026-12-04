@@ -34,12 +34,13 @@ export const BottomTabBar: React.FC<BottomTabBarProps> = ({
   return (
     <nav
       aria-label="Navegación principal"
-      className="shrink-0 w-full bg-surface px-1 pt-2 pb-1.5 z-30"
+      className="shrink-0 w-full bg-[#F3F4F6] px-1 pt-2 pb-1.5 z-30"
     >
       <div className="grid grid-cols-5 items-center">
         {TABS.map((tab) => {
           const Icon = tab.icon;
           const isActive = activeTab === tab.id;
+          const isHomePill = tab.id === 'inicio' && isActive;
           const showBadge =
             tab.id === 'notificaciones' && unreadNotifications > 0;
 
@@ -49,22 +50,28 @@ export const BottomTabBar: React.FC<BottomTabBarProps> = ({
               type="button"
               onClick={() => onChangeTab(tab.id)}
               aria-current={isActive ? 'page' : undefined}
-              className={`relative flex flex-col items-center justify-center gap-1 py-1 rounded-xl transition-colors duration-150 shadow-none active:scale-95 ${
-                isActive ? 'text-cta' : 'text-ink-500 hover:text-ink-700'
+              className={`relative flex flex-col items-center justify-center gap-1 py-0.5 rounded-xl transition-colors duration-150 shadow-none active:scale-95 ${
+                isActive ? 'text-ink-900' : 'text-ink-400 hover:text-ink-600'
               }`}
             >
-              <span className="relative flex items-center justify-center">
+              <span
+                className={`relative h-7 px-3.5 rounded-full flex items-center justify-center transition-colors duration-150 ${
+                  isHomePill ? 'bg-cta-50' : 'bg-transparent'
+                }`}
+              >
                 <Icon
-                  className="w-[21px] h-[21px]"
-                  strokeWidth={isActive ? 2.1 : 1.6}
+                  className="w-[20px] h-[20px]"
+                  strokeWidth={isActive ? 2.1 : 1.65}
                 />
                 {showBadge && (
-                  <span className="absolute -top-0.5 -right-1 w-2 h-2 rounded-full bg-cta ring-2 ring-surface" />
+                  <span className="absolute top-0.5 right-2.5 w-2 h-2 rounded-full bg-cta ring-2 ring-[#F3F4F6]" />
                 )}
               </span>
               <span
                 className={`text-[10px] font-heading leading-none tracking-tight truncate max-w-full px-0.5 ${
-                  isActive ? 'font-bold text-cta' : 'font-medium text-ink-500'
+                  isActive
+                    ? 'font-bold text-ink-900'
+                    : 'font-medium text-ink-400'
                 }`}
               >
                 {tab.label}
