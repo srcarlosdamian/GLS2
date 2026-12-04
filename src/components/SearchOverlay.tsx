@@ -293,7 +293,7 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({
     <div className="w-full h-full bg-canvas flex flex-col">
       {/* Cabecera superior: Logo GALSA a la izquierda + botón X a la derecha */}
       <header className="shrink-0 px-4 pt-3 pb-3 flex items-center justify-between">
-        <GalsaLogo className="h-[22px] w-auto" color="#111827" />
+        <GalsaLogo className="h-[22px] w-auto" color="#3D63FF" />
         <button
           type="button"
           onClick={onClose}

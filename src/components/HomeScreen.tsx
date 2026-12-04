@@ -181,11 +181,8 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   return (
     <div className="w-full min-h-full bg-canvas pb-6">
       {/* Cabecera superior con logotipo GALSA */}
-      <header className="px-4 pt-3 pb-2.5 flex items-center justify-between">
-        <GalsaLogo className="h-[22px] w-auto" color="#111827" />
-        <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-cta-50 text-cta font-heading font-semibold text-[11px]">
-          Durango · Plaza 450
-        </span>
+      <header className="px-4 pt-3 pb-2.5 flex items-center">
+        <GalsaLogo className="h-[22px] w-auto" color="#3D63FF" />
       </header>
 
       {/* Fondo hero de GALSA 1 con un único buscador que abre la vista de búsqueda */}
