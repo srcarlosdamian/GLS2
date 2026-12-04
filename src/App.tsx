@@ -18,7 +18,10 @@ import {
 } from './components/NotificationsScreen';
 import { FavoritesScreen } from './components/FavoritesScreen';
 import { ProfileScreen } from './components/ProfileScreen';
+import { VehicleDetailScreen } from './components/VehicleDetailScreen';
+import { ReservationCheckoutFlow } from './components/ReservationCheckoutFlow';
 import { VEHICLES } from './data/vehicles';
+import { Vehicle } from './types/vehicle';
 
 type AppStage = 'splash' | 'auth' | 'main';
 type ActiveScreen = MobileTabId | 'notificaciones' | 'anfitriones';
@@ -55,6 +58,11 @@ export const App: React.FC = () => {
     VEHICLES[0].id,
     VEHICLES[2].id,
   ]);
+  const [selectedVehicle, setSelectedVehicle] = useState<Vehicle | null>(null);
+  const [checkoutState, setCheckoutState] = useState<{
+    vehicle: Vehicle;
+    days: number;
+  } | null>(null);
 
   const unreadCount = useMemo(
     () => notifications.filter((n) => n.unread).length,
@@ -201,7 +209,29 @@ export const App: React.FC = () => {
     );
   }
 
-  const activeOverlay = isSearchOverlayOpen ? (
+  const activeOverlay = checkoutState ? (
+    <ReservationCheckoutFlow
+      vehicle={checkoutState.vehicle}
+      initialDays={checkoutState.days}
+      onClose={() => setCheckoutState(null)}
+      onComplete={() => {
+        setCheckoutState(null);
+        setSelectedVehicle(null);
+        setIsSearchResultsMode(false);
+        setActiveScreen('reservas');
+      }}
+    />
+  ) : selectedVehicle ? (
+    <VehicleDetailScreen
+      vehicle={selectedVehicle}
+      isFavorite={favoriteIds.includes(selectedVehicle.id)}
+      onToggleFavorite={() => handleToggleFavorite(selectedVehicle.id)}
+      onBack={() => setSelectedVehicle(null)}
+      onContinue={(days) =>
+        setCheckoutState({ vehicle: selectedVehicle, days })
+      }
+    />
+  ) : isSearchOverlayOpen ? (
     <SearchOverlay
       initialFilters={{
         location: filters.location,
@@ -249,6 +279,7 @@ export const App: React.FC = () => {
           vehicles={filteredVehicles}
           favoriteIds={favoriteIds}
           onToggleFavorite={handleToggleFavorite}
+          onSelectVehicle={setSelectedVehicle}
           onBack={() => setIsSearchResultsMode(false)}
           onEditSearch={(section) => handleOpenSearch(section ?? 'location')}
           onOpenQuickFilter={handleOpenQuickFilter}
@@ -258,6 +289,7 @@ export const App: React.FC = () => {
         <HomeScreen
           favoriteIds={favoriteIds}
           onToggleFavorite={handleToggleFavorite}
+          onSelectVehicle={setSelectedVehicle}
           onOpenHostTab={() => setActiveScreen('anfitriones')}
           onOpenSearch={handleOpenSearch}
         />
@@ -278,6 +310,7 @@ export const App: React.FC = () => {
           vehicles={VEHICLES}
           favoriteIds={favoriteIds}
           onToggleFavorite={handleToggleFavorite}
+          onSelectVehicle={setSelectedVehicle}
           onExploreVehicles={() => handleChangeTab('inicio')}
         />
       );

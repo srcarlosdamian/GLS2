@@ -18,6 +18,7 @@ interface SearchResultsViewProps {
   vehicles: Vehicle[];
   favoriteIds: string[];
   onToggleFavorite: (id: string) => void;
+  onSelectVehicle: (vehicle: Vehicle) => void;
   onBack: () => void;
   onEditSearch: (section?: 'location' | 'dates' | 'type') => void;
   onOpenQuickFilter: (key: QuickFilterKey | 'all') => void;
@@ -55,7 +56,8 @@ const FullWidthVehicleCard: React.FC<{
   vehicle: Vehicle;
   isFavorite: boolean;
   onToggleFavorite: () => void;
-}> = ({ vehicle, isFavorite, onToggleFavorite }) => {
+  onSelect: () => void;
+}> = ({ vehicle, isFavorite, onToggleFavorite, onSelect }) => {
   const [imageLoaded, setImageLoaded] = useState(false);
 
   const displayImage =
@@ -67,7 +69,7 @@ const FullWidthVehicleCard: React.FC<{
   const secondaryTag = vehicle.category.split('/')[1]?.trim() || vehicle.useCase;
 
   return (
-    <article className="w-full flex flex-col gap-2.5">
+    <article onClick={onSelect} className="w-full flex flex-col gap-2.5 cursor-pointer">
       {/* Imagen grande de ancho completo (1 columna) */}
       <div className="relative aspect-[4/3] w-full rounded-[20px] overflow-hidden bg-slate-100">
         {!imageLoaded && (
@@ -93,7 +95,10 @@ const FullWidthVehicleCard: React.FC<{
         {/* Botón favorito */}
         <button
           type="button"
-          onClick={onToggleFavorite}
+          onClick={(e) => {
+            e.stopPropagation();
+            onToggleFavorite();
+          }}
           aria-label={isFavorite ? 'Quitar de favoritos' : 'Guardar en favoritos'}
           className="absolute top-3 right-3 w-8 h-8 rounded-full bg-white/80 backdrop-blur-sm flex items-center justify-center text-ink-900 shadow-none"
         >
@@ -167,6 +172,7 @@ export const SearchResultsView: React.FC<SearchResultsViewProps> = ({
   vehicles,
   favoriteIds,
   onToggleFavorite,
+  onSelectVehicle,
   onBack,
   onEditSearch,
   onOpenQuickFilter,
@@ -257,6 +263,7 @@ export const SearchResultsView: React.FC<SearchResultsViewProps> = ({
               vehicle={vehicle}
               isFavorite={favoriteIds.includes(vehicle.id)}
               onToggleFavorite={() => onToggleFavorite(vehicle.id)}
+              onSelect={() => onSelectVehicle(vehicle)}
             />
           ))}
         </div>

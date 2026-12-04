@@ -7,6 +7,7 @@ interface FavoritesScreenProps {
   vehicles: Vehicle[];
   favoriteIds: string[];
   onToggleFavorite: (id: string) => void;
+  onSelectVehicle: (vehicle: Vehicle) => void;
   onExploreVehicles: () => void;
 }
 
@@ -14,6 +15,7 @@ export const FavoritesScreen: React.FC<FavoritesScreenProps> = ({
   vehicles,
   favoriteIds,
   onToggleFavorite,
+  onSelectVehicle,
   onExploreVehicles,
 }) => {
   const favoriteVehicles = vehicles.filter((v) => favoriteIds.includes(v.id));
@@ -40,6 +42,7 @@ export const FavoritesScreen: React.FC<FavoritesScreenProps> = ({
               vehicle={vehicle}
               isFavorite={true}
               onToggleFavorite={() => onToggleFavorite(vehicle.id)}
+              onSelect={onSelectVehicle}
               fluid
             />
           ))}

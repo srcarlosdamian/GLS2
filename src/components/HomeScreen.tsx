@@ -10,6 +10,7 @@ import { AccordionSection } from './SearchOverlay';
 interface HomeScreenProps {
   favoriteIds: string[];
   onToggleFavorite: (id: string) => void;
+  onSelectVehicle: (vehicle: Vehicle) => void;
   onOpenHostTab: () => void;
   onOpenSearch: (section?: AccordionSection) => void;
 }
@@ -19,6 +20,7 @@ interface VehicleShelfProps {
   vehicles: Vehicle[];
   favoriteIds: string[];
   onToggleFavorite: (id: string) => void;
+  onSelectVehicle: (vehicle: Vehicle) => void;
 }
 
 const VehicleShelf: React.FC<VehicleShelfProps> = ({
@@ -26,6 +28,7 @@ const VehicleShelf: React.FC<VehicleShelfProps> = ({
   vehicles,
   favoriteIds,
   onToggleFavorite,
+  onSelectVehicle,
 }) => {
   const sliderRef = useRef<HTMLDivElement>(null);
 
@@ -70,6 +73,7 @@ const VehicleShelf: React.FC<VehicleShelfProps> = ({
             vehicle={vehicle}
             isFavorite={favoriteIds.includes(vehicle.id)}
             onToggleFavorite={() => onToggleFavorite(vehicle.id)}
+            onSelect={onSelectVehicle}
           />
         ))}
       </HorizontalSlider>
@@ -80,6 +84,7 @@ const VehicleShelf: React.FC<VehicleShelfProps> = ({
 export const HomeScreen: React.FC<HomeScreenProps> = ({
   favoriteIds,
   onToggleFavorite,
+  onSelectVehicle,
   onOpenHostTab,
   onOpenSearch,
 }) => {
@@ -161,6 +166,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           vehicles={destacadosVehicles}
           favoriteIds={favoriteIds}
           onToggleFavorite={onToggleFavorite}
+          onSelectVehicle={onSelectVehicle}
         />
 
         <HostPromoBanner onAction={onOpenHostTab} />
@@ -170,6 +176,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           vehicles={nuevosVehicles}
           favoriteIds={favoriteIds}
           onToggleFavorite={onToggleFavorite}
+          onSelectVehicle={onSelectVehicle}
         />
 
         <VehicleShelf
@@ -177,6 +184,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           vehicles={economicosVehicles}
           favoriteIds={favoriteIds}
           onToggleFavorite={onToggleFavorite}
+          onSelectVehicle={onSelectVehicle}
         />
 
         <VehicleShelf
@@ -184,6 +192,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           vehicles={cercaDeTiVehicles}
           favoriteIds={favoriteIds}
           onToggleFavorite={onToggleFavorite}
+          onSelectVehicle={onSelectVehicle}
         />
 
         <VehicleShelf
@@ -191,6 +200,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           vehicles={negociosVehicles}
           favoriteIds={favoriteIds}
           onToggleFavorite={onToggleFavorite}
+          onSelectVehicle={onSelectVehicle}
         />
 
         <VehicleShelf
@@ -198,6 +208,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           vehicles={aventuraVehicles}
           favoriteIds={favoriteIds}
           onToggleFavorite={onToggleFavorite}
+          onSelectVehicle={onSelectVehicle}
         />
 
         <VehicleShelf
@@ -205,6 +216,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           vehicles={movilidadVehicles}
           favoriteIds={favoriteIds}
           onToggleFavorite={onToggleFavorite}
+          onSelectVehicle={onSelectVehicle}
         />
       </div>
     </div>
