@@ -12,29 +12,41 @@ interface OnboardingSlide {
   image: string;
   title: string;
   description: string;
+  cardBg: string;
 }
 
 const SLIDES: OnboardingSlide[] = [
   {
     id: 'renta-digital',
-    image: 'images/onboarding/slide-1-renta.png',
+    image: 'images/onboarding/splash-v2-1-renta.png',
     title: 'Renta tu auto 100% en línea',
     description:
       'Elige tu modelo, firma tu contrato digital desde el celular y recógelo sin filas en Durango.',
+    cardBg: 'bg-cta-50/50',
   },
   {
     id: 'seguro-verificado',
-    image: 'images/onboarding/slide-2-seguro.png',
+    image: 'images/onboarding/splash-v2-2-seguro.png',
     title: 'Seguro y verificación incluidos',
     description:
       'Unidades inspeccionadas con cobertura incluida y depósito en garantía 100% reembolsable.',
+    cardBg: 'bg-emerald-50/50',
   },
   {
     id: 'kilometraje-libre',
-    image: 'images/onboarding/slide-3-kilometraje.png',
+    image: 'images/onboarding/splash-v2-3-kilometraje.png',
     title: 'Kilometraje libre y precios claros',
     description:
       'Sin cobros sorpresa en mostrador ni letras chiquitas. Reserva por los días que necesites.',
+    cardBg: 'bg-cta-50/50',
+  },
+  {
+    id: 'anfitriones',
+    image: 'images/onboarding/splash-v2-4-anfitrion.webp',
+    title: 'O pon tu auto a trabajar',
+    description:
+      'Publica tu vehículo en GALSA Rent, fija tu tarifa diaria y recibe el 100% de tus ganancias.',
+    cardBg: 'bg-amber-50/50',
   },
 ];
 
@@ -102,7 +114,7 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({
         <GalsaLogo className="h-[26px] w-auto" color="#3D63FF" />
       </header>
 
-      {/* Slider central de beneficios con las 3 ilustraciones 3D en gran formato */}
+      {/* Slider central de beneficios con marco redondeado y las 4 ilustraciones */}
       <div className="flex-1 min-h-0 flex flex-col justify-center py-3">
         <div
           ref={sliderRef}
@@ -119,7 +131,9 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({
               key={slide.id}
               className="w-full shrink-0 snap-center px-6 flex flex-col items-center text-center"
             >
-              <div className="w-full max-w-[300px] h-[290px] flex items-center justify-center mb-5">
+              <div
+                className={`w-[280px] h-[280px] rounded-[36px] ${slide.cardBg} border border-edge flex items-center justify-center p-3 mb-6`}
+              >
                 <img
                   src={`${baseUrl}${slide.image}`}
                   alt={slide.title}
