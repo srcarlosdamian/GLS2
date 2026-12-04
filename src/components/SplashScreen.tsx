@@ -42,7 +42,7 @@ const SLIDES: OnboardingSlide[] = [
   },
   {
     id: 'anfitriones',
-    image: 'images/onboarding/splash-v2-4-anfitrion.webp',
+    image: 'images/onboarding/splash-v3-4-anfitrion.png',
     title: 'O pon tu auto a trabajar',
     description:
       'Publica tu vehículo en GALSA Rent, fija tu tarifa diaria y recibe el 100% de tus ganancias.',
