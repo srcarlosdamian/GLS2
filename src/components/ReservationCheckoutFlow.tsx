@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import {
   ArrowLeft,
+  Check,
   CheckCircle2,
   CreditCard,
   FileText,
@@ -12,12 +13,14 @@ import {
   X,
 } from 'lucide-react';
 import { Vehicle } from '../types/vehicle';
+import { GalsaLogo } from './GalsaLogo';
 
 interface ReservationCheckoutFlowProps {
   vehicle: Vehicle;
   initialDays: number;
   onClose: () => void;
   onComplete: () => void;
+  onGoHome?: () => void;
 }
 
 const STUDIO_WRANGLER_THUMB =
@@ -30,6 +33,7 @@ export const ReservationCheckoutFlow: React.FC<ReservationCheckoutFlowProps> = (
   initialDays,
   onClose,
   onComplete,
+  onGoHome,
 }) => {
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
   const [days, setDays] = useState(initialDays);
@@ -71,31 +75,153 @@ export const ReservationCheckoutFlow: React.FC<ReservationCheckoutFlowProps> = (
   };
 
   if (confirmed) {
+    const reservationCode = 'GAL-9045';
     return (
-      <div className="w-full h-full bg-surface flex flex-col justify-between px-6 py-8 text-center">
-        <div className="flex-1 flex flex-col items-center justify-center space-y-4">
-          <div className="w-16 h-16 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
-            <CheckCircle2 className="w-9 h-9" strokeWidth={1.8} />
+      <div className="relative w-full h-full bg-surface flex flex-col overflow-hidden">
+        <header className="shrink-0 px-4 pt-3.5 pb-2.5 flex items-center justify-between">
+          <GalsaLogo className="h-[22px] w-auto" color="#3D63FF" />
+          <button
+            type="button"
+            onClick={onGoHome || onComplete}
+            aria-label="Cerrar confirmación"
+            className="w-9 h-9 rounded-full bg-slate-100 flex items-center justify-center text-ink-900 active:scale-95 transition-transform shadow-none"
+          >
+            <X className="w-4 h-4" strokeWidth={2} />
+          </button>
+        </header>
+
+        <div className="flex-1 overflow-y-auto no-scrollbar px-4 pt-2 pb-36 space-y-5">
+          {/* Encabezado minimalista de confirmación */}
+          <div className="space-y-2.5">
+            <div className="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+              <CheckCircle2 className="w-6 h-6" strokeWidth={2} />
+            </div>
+
+            <h1 className="font-heading font-extrabold text-[26px] text-ink-900 tracking-tight leading-tight">
+              ¡Reserva confirmada!
+            </h1>
+
+            <p className="font-sans text-xs text-ink-600 leading-relaxed">
+              Registramos tu solicitud y apartamos tu auto. Enviamos la confirmación a{' '}
+              <span className="font-heading font-semibold text-ink-900">
+                {driverEmail || 'tu correo'}
+              </span>
+              .
+            </p>
+
+            <div className="flex flex-wrap items-center gap-2 pt-0.5">
+              <span className="inline-flex items-center px-3 py-1 rounded-full bg-cta-50 text-cta text-xs font-heading font-semibold tabular-nums">
+                Código: {reservationCode}
+              </span>
+              <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-heading font-semibold">
+                <Check className="w-3.5 h-3.5" strokeWidth={2.4} />
+                Pago registrado
+              </span>
+            </div>
           </div>
-          <span className="inline-flex items-center px-3 py-1 rounded-full bg-cta-50 text-cta font-heading font-semibold text-xs">
-            Folio GAL-9045
-          </span>
-          <h1 className="font-heading font-extrabold text-2xl text-ink-900 leading-tight">
-            ¡Reserva confirmada!
-          </h1>
-          <p className="font-sans text-xs text-ink-600 leading-relaxed max-w-[280px]">
-            Tu {vehicle.make} {vehicle.model} {vehicle.year} te espera en{' '}
-            {vehicle.location}. Tu contrato digital ya quedó guardado en Mis reservas.
-          </p>
+
+          {/* Contenedor único minimalista con detalles, pago y contrato PROFECO */}
+          <div className="rounded-[20px] border border-edge bg-surface divide-y divide-edge-light">
+            {/* Bloque 1: Detalles de tu reserva */}
+            <div className="p-4 space-y-3">
+              <h2 className="text-[11px] font-heading font-bold uppercase tracking-wider text-ink-500">
+                Detalles de tu reserva
+              </h2>
+              <div className="space-y-2.5 text-xs">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="font-sans text-ink-500">Vehículo</span>
+                  <span className="font-heading font-semibold text-ink-900 text-right">
+                    {vehicle.make} {vehicle.model} {vehicle.year}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between gap-3">
+                  <span className="font-sans text-ink-500">Fechas</span>
+                  <span className="font-heading font-semibold text-ink-900 text-right tabular-nums">
+                    19 nov – {19 + days} nov 2026 · {days}{' '}
+                    {days === 1 ? 'día' : 'días'}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between gap-3">
+                  <span className="font-sans text-ink-500">Horario</span>
+                  <span className="font-heading font-semibold text-ink-900 text-right tabular-nums">
+                    10:00 → 18:00 hrs
+                  </span>
+                </div>
+                <div className="flex items-center justify-between gap-3">
+                  <span className="font-sans text-ink-500">Sucursal</span>
+                  <span className="font-heading font-semibold text-ink-900 text-right">
+                    Durango · Plaza 450
+                  </span>
+                </div>
+                <div className="flex items-center justify-between gap-3">
+                  <span className="font-sans text-ink-500">Titular</span>
+                  <span className="font-heading font-semibold text-ink-900 text-right">
+                    {driverName}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {/* Bloque 2: Resumen de pago */}
+            <div className="p-4 space-y-2.5">
+              <h2 className="text-[11px] font-heading font-bold uppercase tracking-wider text-ink-500">
+                Resumen de pago
+              </h2>
+              <div className="rounded-xl bg-slate-50 p-3.5 space-y-2 text-xs">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="font-sans text-ink-600">
+                    Renta ({days} {days === 1 ? 'día' : 'días'})
+                  </span>
+                  <span className="font-heading font-bold text-ink-900 tabular-nums">
+                    ${total.toLocaleString('es-MX')} MXN
+                  </span>
+                </div>
+                <div className="flex items-center justify-between gap-3">
+                  <span className="font-sans text-ink-600">
+                    Depósito en garantía (reembolsable)
+                  </span>
+                  <span className="font-heading font-semibold text-ink-900 tabular-nums">
+                    ${vehicle.deposit.toLocaleString('es-MX')} MXN
+                  </span>
+                </div>
+                <div className="flex items-center justify-between gap-3 pt-1.5 border-t border-edge-light">
+                  <span className="font-sans text-ink-500">Método</span>
+                  <span className="font-heading font-semibold text-ink-800">
+                    {paymentMethod === 'card' ? 'Tarjeta bancaria' : 'Transferencia SPEI'}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {/* Bloque 3: Contrato digital registrado PROFECO */}
+            <div className="p-4 space-y-1">
+              <p className="text-xs font-heading font-bold text-ink-900">
+                Contrato digital registrado
+              </p>
+              <p className="text-xs font-sans text-ink-500 leading-relaxed">
+                Tu contrato registrado ante PROFECO ya quedó vinculado a esta reserva. Kilometraje, gasolina e inventario se registran al entregar la unidad (Anexo A).
+              </p>
+            </div>
+          </div>
         </div>
 
-        <button
-          type="button"
-          onClick={onComplete}
-          className="btn-primary w-full h-12 text-[15px]"
-        >
-          Ver mis reservas
-        </button>
+        {/* Acciones fijas inferiores */}
+        <footer className="absolute bottom-0 inset-x-0 z-30 bg-surface px-4 py-3.5 border-t border-edge-light space-y-2">
+          <button
+            type="button"
+            onClick={onComplete}
+            className="btn-primary w-full h-11 text-sm"
+          >
+            Ver mis reservas
+          </button>
+          <button
+            type="button"
+            onClick={onGoHome || onComplete}
+            className="btn-outline w-full h-10 text-xs"
+          >
+            Volver al inicio
+          </button>
+        </footer>
       </div>
     );
   }

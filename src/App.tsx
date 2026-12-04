@@ -220,6 +220,12 @@ export const App: React.FC = () => {
         setIsSearchResultsMode(false);
         setActiveScreen('reservas');
       }}
+      onGoHome={() => {
+        setCheckoutState(null);
+        setSelectedVehicle(null);
+        setIsSearchResultsMode(false);
+        setActiveScreen('inicio');
+      }}
     />
   ) : selectedVehicle ? (
     <VehicleDetailScreen
