@@ -1,15 +1,16 @@
 import React, { useEffect, useState } from 'react';
 import {
   ArrowLeft,
-  Bell,
   Calendar,
   CheckCircle2,
   ChevronRight,
+  Clock,
   FileCheck,
   FileText,
   Heart,
   HelpCircle,
   LogOut,
+  MapPin,
   Shield,
   Upload,
   User,
@@ -20,11 +21,15 @@ import { MobileVehicleCard } from './MobileVehicleCard';
 type ProfileSubView =
   | 'main'
   | 'datos'
+  | 'reservas'
   | 'documentos'
   | 'favoritos'
   | 'seguridad'
   | 'ayuda'
   | 'legal';
+
+const STUDIO_WRANGLER_THUMB =
+  'https://uurhxdxqtlistawucaqs.supabase.co/storage/v1/object/public/services/nocode-1793239505248-1-car.webp';
 
 interface ProfileScreenProps {
   favoritesCount: number;
@@ -148,6 +153,125 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
               </div>
             );
           })}
+        </div>
+      </div>
+    );
+  }
+
+  // SUBVISTA: MIS RESERVACIONES (dentro de Perfil, con botón Back)
+  if (subView === 'reservas') {
+    const virtus =
+      VEHICLES.find((v) => v.model.toLowerCase().includes('virtus')) || VEHICLES[4];
+    const sentra =
+      VEHICLES.find((v) => v.model.toLowerCase().includes('sentra')) || VEHICLES[2];
+
+    const profileReservations = [
+      {
+        id: 'res-virtus-2026',
+        folio: 'GLS-2026-4108',
+        status: 'pending' as const,
+        statusLabel: 'Pendiente · Pago pendiente',
+        title: 'Volkswagen Virtus Trendline 2026',
+        dates: '19 Nov – 23 Nov 2026 · 4 días',
+        branch: 'Sucursal Plaza 450, Durango',
+        total: '$4,400 MXN',
+        image: virtus?.images?.[0]?.url || STUDIO_WRANGLER_THUMB,
+      },
+      {
+        id: 'res-wrangler-2018',
+        folio: 'GLS-2026-3982',
+        status: 'confirmed' as const,
+        statusLabel: 'Confirmada',
+        title: 'Jeep Wrangler Rubicon 2018',
+        dates: '18 Nov – 21 Nov 2026 · 3 días',
+        branch: 'Sucursal Plaza 450, Durango',
+        total: '$6,900 MXN',
+        image: STUDIO_WRANGLER_THUMB,
+      },
+      {
+        id: 'res-sentra-2026',
+        folio: 'GLS-2026-3105',
+        status: 'completed' as const,
+        statusLabel: 'Completada',
+        title: 'Nissan Sentra Sense 2026',
+        dates: '02 Oct – 05 Oct 2026 · 3 días',
+        branch: 'Sucursal Plaza 450, Durango',
+        total: '$4,350 MXN',
+        image: sentra?.images?.[0]?.url || STUDIO_WRANGLER_THUMB,
+      },
+    ];
+
+    return (
+      <div className="w-full min-h-full bg-surface pb-10">
+        <SubHeader title="Mis reservaciones" />
+        <div className="px-4 space-y-3.5">
+          <p className="font-sans text-xs text-ink-600 leading-relaxed">
+            Historial de tus rentas activas y anteriores en GALSA Rent.
+          </p>
+
+          <div className="space-y-3">
+            {profileReservations.map((res) => (
+              <div
+                key={res.id}
+                className="rounded-2xl border border-edge p-3.5 space-y-3"
+              >
+                <div className="flex items-center gap-3">
+                  <div className="w-16 h-16 rounded-xl overflow-hidden bg-slate-100 shrink-0">
+                    <img
+                      src={res.image}
+                      alt={res.title}
+                      loading="lazy"
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                  <div className="flex-1 min-w-0 space-y-1">
+                    <span
+                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-heading font-semibold ${
+                        res.status === 'pending'
+                          ? 'bg-amber-50 text-amber-800'
+                          : res.status === 'confirmed'
+                          ? 'bg-emerald-50 text-emerald-700'
+                          : 'bg-slate-100 text-ink-700'
+                      }`}
+                    >
+                      {res.status === 'confirmed' ? (
+                        <CheckCircle2 className="w-3 h-3" strokeWidth={2} />
+                      ) : (
+                        <Clock className="w-3 h-3" strokeWidth={2} />
+                      )}
+                      <span className="truncate">{res.statusLabel}</span>
+                    </span>
+                    <p className="font-heading font-bold text-sm text-ink-900 leading-snug truncate">
+                      {res.title}
+                    </p>
+                    <p className="font-sans text-[11.5px] text-ink-500 truncate">
+                      {res.dates}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="pt-2.5 border-t border-edge-light flex items-center justify-between gap-2 text-xs">
+                  <span className="inline-flex items-center gap-1 text-ink-500 font-sans truncate">
+                    <MapPin className="w-3.5 h-3.5 shrink-0" strokeWidth={1.6} />
+                    <span className="truncate">{res.branch}</span>
+                  </span>
+                  <span className="font-heading font-bold text-ink-900 tabular-nums shrink-0">
+                    {res.total}
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="pt-1">
+            <button
+              type="button"
+              onClick={onOpenReservations}
+              className="btn-soft w-full h-10 text-xs"
+            >
+              Ver gestión completa de reservas
+            </button>
+          </div>
         </div>
       </div>
     );
@@ -327,7 +451,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
       id: 'reservas',
       label: 'Mis reservaciones',
       icon: Calendar,
-      onClick: onOpenReservations,
+      onClick: () => setSubView('reservas'),
     },
     {
       id: 'seguridad',
