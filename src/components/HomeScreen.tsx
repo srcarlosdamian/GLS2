@@ -1,4 +1,4 @@
-import React, { useMemo, useRef } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { ArrowRight, Search } from 'lucide-react';
 import { VEHICLES } from '../data/vehicles';
 import { Vehicle } from '../types/vehicle';
@@ -12,6 +12,25 @@ interface HomeScreenProps {
   onOpenHostTab: () => void;
   onOpenSearch: (section?: AccordionSection) => void;
 }
+
+type HomeCategoryId =
+  | 'Destacados'
+  | 'Nuevos'
+  | 'Económicos'
+  | 'Cerca de ti'
+  | 'Negocios'
+  | 'Aventura'
+  | 'Movilidad';
+
+const HOME_CATEGORIES: HomeCategoryId[] = [
+  'Destacados',
+  'Nuevos',
+  'Económicos',
+  'Cerca de ti',
+  'Negocios',
+  'Aventura',
+  'Movilidad',
+];
 
 interface VehicleShelfProps {
   title: string;
@@ -68,24 +87,80 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   onOpenHostTab,
   onOpenSearch,
 }) => {
+  const [activeCategory, setActiveCategory] =
+    useState<HomeCategoryId>('Destacados');
+
   const heroBgUrl = `${import.meta.env.BASE_URL}images/figma-hero.webp`;
 
-  const suvVehicles = useMemo(
-    () => VEHICLES.filter((v) => v.category.includes('SUV')),
+  const nuevosVehicles = useMemo(
+    () => [...VEHICLES].sort((a, b) => b.year - a.year).slice(0, 6),
     []
   );
-  const sedanVehicles = useMemo(
-    () => VEHICLES.filter((v) => v.category.includes('Sedán')),
-    []
-  );
-  const compactAndSportVehicles = useMemo(
+  const economicosVehicles = useMemo(
     () =>
       VEHICLES.filter(
-        (v) =>
-          v.category.includes('Económico') || v.category.includes('Deportivo')
+        (v) => v.category.includes('Económico') || v.pricePerDay <= 1300
       ),
     []
   );
+  const cercaDeTiVehicles = useMemo(
+    () =>
+      VEHICLES.filter((v) =>
+        v.location.toLowerCase().includes('plaza 450')
+      ),
+    []
+  );
+  const negociosVehicles = useMemo(
+    () =>
+      VEHICLES.filter(
+        (v) => v.useCase === 'Negocios' || v.category.includes('Negocios')
+      ),
+    []
+  );
+  const aventuraVehicles = useMemo(
+    () =>
+      VEHICLES.filter(
+        (v) => v.useCase === 'Aventura' || v.category.includes('Aventura')
+      ),
+    []
+  );
+  const movilidadVehicles = useMemo(
+    () =>
+      VEHICLES.filter(
+        (v) =>
+          v.useCase === 'Movilidad general' ||
+          v.useCase === 'Conductores de apps de movilidad' ||
+          v.category.includes('Movilidad')
+      ),
+    []
+  );
+
+  const selectedCategoryVehicles = useMemo(() => {
+    switch (activeCategory) {
+      case 'Nuevos':
+        return nuevosVehicles;
+      case 'Económicos':
+        return economicosVehicles;
+      case 'Cerca de ti':
+        return cercaDeTiVehicles;
+      case 'Negocios':
+        return negociosVehicles;
+      case 'Aventura':
+        return aventuraVehicles;
+      case 'Movilidad':
+        return movilidadVehicles;
+      default:
+        return VEHICLES;
+    }
+  }, [
+    activeCategory,
+    aventuraVehicles,
+    cercaDeTiVehicles,
+    economicosVehicles,
+    movilidadVehicles,
+    negociosVehicles,
+    nuevosVehicles,
+  ]);
 
   return (
     <div className="w-full min-h-full bg-surface pb-10">
@@ -95,7 +170,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
       </header>
 
       {/* Fondo hero de GALSA 1 con un único buscador */}
-      <section className="px-4 pt-1 pb-6">
+      <section className="px-4 pt-1 pb-4">
         <div className="relative rounded-2xl overflow-hidden p-3.5 bg-slate-100">
           <img
             src={heroBgUrl}
@@ -117,27 +192,61 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         </div>
       </section>
 
-      {/* Carruseles horizontales por categoría */}
-      <div className="space-y-8">
-        <VehicleShelf
-          title="Autos disponibles en Durango"
-          vehicles={VEHICLES.slice(0, 6)}
-        />
+      {/* Categorías de recomendación deslizables (estilo exacto GALSA) */}
+      <section className="pb-6">
+        <HorizontalSlider
+          role="tablist"
+          ariaLabel="Recomendaciones GALSA"
+          className="items-center gap-1.5 px-4 py-0.5"
+        >
+          {HOME_CATEGORIES.map((category) => {
+            const isSelected = activeCategory === category;
+            return (
+              <button
+                key={category}
+                type="button"
+                role="tab"
+                aria-selected={isSelected}
+                onClick={() => setActiveCategory(category)}
+                className={`h-9 px-3.5 rounded-xl font-heading text-[13px] whitespace-nowrap shrink-0 transition-colors duration-150 shadow-none active:scale-[0.98] ${
+                  isSelected
+                    ? 'bg-slate-100 text-ink-900 font-semibold'
+                    : 'bg-transparent text-ink-800 font-medium hover:bg-slate-50'
+                }`}
+              >
+                {category}
+              </button>
+            );
+          })}
+        </HorizontalSlider>
+      </section>
 
-        <HostPromoBanner onAction={onOpenHostTab} />
+      {/* Contenido según categoría seleccionada */}
+      {activeCategory === 'Destacados' ? (
+        <div className="space-y-8">
+          <VehicleShelf
+            title="Autos disponibles en Durango"
+            vehicles={VEHICLES.slice(0, 6)}
+          />
 
-        <VehicleShelf title="SUV y Aventura" vehicles={suvVehicles} />
+          <HostPromoBanner onAction={onOpenHostTab} />
 
-        <VehicleShelf
-          title="Sedanes para ciudad y negocios"
-          vehicles={sedanVehicles}
-        />
+          <VehicleShelf title="Aventura" vehicles={aventuraVehicles} />
 
-        <VehicleShelf
-          title="Económicos y Estilo"
-          vehicles={compactAndSportVehicles}
-        />
-      </div>
+          <VehicleShelf title="Negocios" vehicles={negociosVehicles} />
+
+          <VehicleShelf title="Económicos" vehicles={economicosVehicles} />
+        </div>
+      ) : (
+        <div className="space-y-8">
+          <VehicleShelf
+            title={activeCategory}
+            vehicles={selectedCategoryVehicles}
+          />
+
+          <HostPromoBanner onAction={onOpenHostTab} />
+        </div>
+      )}
     </div>
   );
 };
