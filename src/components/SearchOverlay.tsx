@@ -29,11 +29,12 @@ export interface MobileSearchFilters {
 
 interface SearchOverlayProps {
   initialFilters: MobileSearchFilters;
+  initialSection?: AccordionSection;
   onClose: () => void;
   onApply: (filters: MobileSearchFilters) => void;
 }
 
-type AccordionSection = 'location' | 'dates' | 'type';
+export type AccordionSection = 'location' | 'dates' | 'type';
 
 const LOCATION_SUGGESTIONS = [
   {
@@ -172,10 +173,12 @@ function formatShortDate(iso: string): string {
 
 export const SearchOverlay: React.FC<SearchOverlayProps> = ({
   initialFilters,
+  initialSection = 'location',
   onClose,
   onApply,
 }) => {
-  const [openSection, setOpenSection] = useState<AccordionSection>('location');
+  const [openSection, setOpenSection] =
+    useState<AccordionSection>(initialSection);
   const [location, setLocation] = useState(initialFilters.location);
   const [locationQuery, setLocationQuery] = useState('');
   const [startDate, setStartDate] = useState(initialFilters.startDate);

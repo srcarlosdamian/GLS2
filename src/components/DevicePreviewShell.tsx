@@ -93,7 +93,7 @@ export const DevicePreviewShell: React.FC<DevicePreviewShellProps> = ({
           <div className="shrink-0 bg-surface safe-bottom">{bottomBar}</div>
         )}
         {overlay && (
-          <div className="absolute inset-0 z-50 safe-top bg-canvas flex flex-col">
+          <div className="absolute inset-0 z-50 safe-top flex flex-col">
             {overlay}
           </div>
         )}
@@ -233,7 +233,7 @@ export const DevicePreviewShell: React.FC<DevicePreviewShellProps> = ({
               {bottomBar}
 
               {overlay && (
-                <div className="absolute inset-0 z-40 bg-canvas flex flex-col">
+                <div className="absolute inset-0 z-40 flex flex-col">
                   {overlay}
                 </div>
               )}

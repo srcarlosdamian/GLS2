@@ -1,53 +1,24 @@
-import React, { useMemo, useRef, useState } from 'react';
-import {
-  ArrowRight,
-  CarFront,
-  Compass,
-  Fuel,
-  LayoutGrid,
-  Search,
-  Settings2,
-  Users,
-  X,
-  Zap,
-} from 'lucide-react';
+import React, { useMemo, useRef } from 'react';
+import { ArrowRight, Search } from 'lucide-react';
 import { VEHICLES } from '../data/vehicles';
 import { Vehicle } from '../types/vehicle';
 import { GalsaLogo } from './GalsaLogo';
 import { MobileVehicleCard } from './MobileVehicleCard';
 import { HostPromoBanner } from './HostPromoBanner';
-import { MobileSearchFilters } from './SearchOverlay';
 import { HorizontalSlider } from './HorizontalSlider';
+import {
+  CatalogFilterBar,
+  CatalogFiltersState,
+  QuickFilterKey,
+} from './CatalogFilterBar';
+import { AccordionSection } from './SearchOverlay';
 
 interface HomeScreenProps {
+  filters: CatalogFiltersState;
   onOpenHostTab: () => void;
-  searchFilters: MobileSearchFilters;
-  onOpenSearch: () => void;
-  onClearSearch: () => void;
+  onOpenSearch: (section?: AccordionSection) => void;
+  onOpenQuickFilter: (key: QuickFilterKey) => void;
 }
-
-type CatalogFilterId =
-  | 'Todos'
-  | 'SUV'
-  | 'Sedán'
-  | 'Económicos'
-  | 'Deportivo'
-  | 'Automática'
-  | '5 plazas';
-
-const CATALOG_FILTERS: {
-  id: CatalogFilterId;
-  label: string;
-  icon: React.ComponentType<{ className?: string; strokeWidth?: string | number }>;
-}[] = [
-  { id: 'Todos', label: 'Todos', icon: LayoutGrid },
-  { id: 'SUV', label: 'SUV', icon: Compass },
-  { id: 'Sedán', label: 'Sedán', icon: CarFront },
-  { id: 'Económicos', label: 'Económicos', icon: Fuel },
-  { id: 'Deportivo', label: 'Deportivo', icon: Zap },
-  { id: 'Automática', label: 'Automática', icon: Settings2 },
-  { id: '5 plazas', label: '5 plazas', icon: Users },
-];
 
 interface VehicleShelfProps {
   title: string;
@@ -101,50 +72,12 @@ const VehicleShelf: React.FC<VehicleShelfProps> = ({ title, vehicles }) => {
 };
 
 export const HomeScreen: React.FC<HomeScreenProps> = ({
+  filters,
   onOpenHostTab,
-  searchFilters,
   onOpenSearch,
-  onClearSearch,
+  onOpenQuickFilter,
 }) => {
-  const [activeFilter, setActiveFilter] = useState<CatalogFilterId>('Todos');
-
   const heroBgUrl = `${import.meta.env.BASE_URL}images/figma-hero.webp`;
-
-  const effectiveTypeFilter: CatalogFilterId =
-    activeFilter !== 'Todos'
-      ? activeFilter
-      : (searchFilters.vehicleType as CatalogFilterId) || 'Todos';
-
-  const hasSearchCriteria = Boolean(
-    searchFilters.location ||
-      searchFilters.startDate ||
-      (searchFilters.vehicleType && searchFilters.vehicleType !== 'Todos')
-  );
-
-  const filteredVehicles = useMemo(() => {
-    return VEHICLES.filter((v) => {
-      if (effectiveTypeFilter === 'SUV' && !v.category.includes('SUV')) return false;
-      if (effectiveTypeFilter === 'Sedán' && !v.category.includes('Sedán')) return false;
-      if (
-        effectiveTypeFilter === 'Económicos' &&
-        !v.category.includes('Económico') &&
-        !v.category.includes('Urbano')
-      ) {
-        return false;
-      }
-      if (effectiveTypeFilter === 'Deportivo' && !v.category.includes('Deportivo')) {
-        return false;
-      }
-      if (effectiveTypeFilter === 'Automática' && v.transmission !== 'Automática') {
-        return false;
-      }
-      if (effectiveTypeFilter === '5 plazas' && v.seats < 5) return false;
-
-      return true;
-    });
-  }, [effectiveTypeFilter]);
-
-  const isFiltering = activeFilter !== 'Todos' || hasSearchCriteria;
 
   const suvVehicles = useMemo(
     () => VEHICLES.filter((v) => v.category.includes('SUV')),
@@ -163,22 +96,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
     []
   );
 
-  const searchBarLabel = hasSearchCriteria
-    ? [
-        searchFilters.location || 'Durango',
-        searchFilters.startDate
-          ? searchFilters.endDate
-            ? `${searchFilters.startDate.slice(5)} → ${searchFilters.endDate.slice(5)}`
-            : searchFilters.startDate.slice(5)
-          : null,
-        searchFilters.vehicleType && searchFilters.vehicleType !== 'Todos'
-          ? searchFilters.vehicleType
-          : null,
-      ]
-        .filter(Boolean)
-        .join(' · ')
-    : 'Empieza tu búsqueda';
-
   return (
     <div className="w-full min-h-full bg-surface pb-6">
       {/* Cabecera superior con logotipo GALSA en azul de marca */}
@@ -186,7 +103,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         <GalsaLogo className="h-[22px] w-auto" color="#3D63FF" />
       </header>
 
-      {/* Fondo hero de GALSA 1 con un único buscador que abre la vista de búsqueda */}
+      {/* Fondo hero de GALSA 1 con un único buscador */}
       <section className="px-4 pt-1 pb-3">
         <div className="relative rounded-2xl overflow-hidden p-3.5 bg-slate-100">
           <img
@@ -196,150 +113,50 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           />
           <div className="absolute inset-0 bg-ink-900/10 pointer-events-none" />
 
-          {/* Único disparador buscador estilo pill */}
-          <div className="relative z-10 flex items-center gap-2 bg-surface rounded-full px-4 h-12 border border-edge">
-            <button
-              type="button"
-              onClick={onOpenSearch}
-              className="flex-1 min-w-0 flex items-center justify-center gap-2 text-center shadow-none"
-            >
-              <Search className="w-4 h-4 text-cta shrink-0" strokeWidth={2.2} />
-              <span
-                className={`text-sm font-heading font-semibold truncate ${
-                  hasSearchCriteria ? 'text-ink-900' : 'text-ink-800'
-                }`}
-              >
-                {searchBarLabel}
-              </span>
-            </button>
-            {hasSearchCriteria && (
-              <button
-                type="button"
-                onClick={onClearSearch}
-                aria-label="Limpiar búsqueda"
-                className="w-6 h-6 rounded-full bg-slate-100 flex items-center justify-center text-ink-600 shrink-0 shadow-none"
-              >
-                <X className="w-3.5 h-3.5" strokeWidth={2} />
-              </button>
-            )}
-          </div>
+          <button
+            type="button"
+            onClick={() => onOpenSearch('location')}
+            className="relative z-10 w-full flex items-center justify-center gap-2 bg-surface rounded-full px-4 h-12 border border-edge shadow-none active:scale-[0.99] transition-transform"
+          >
+            <Search className="w-4 h-4 text-cta shrink-0" strokeWidth={2.2} />
+            <span className="text-sm font-heading font-semibold text-ink-800 truncate">
+              Empieza tu búsqueda
+            </span>
+          </button>
         </div>
       </section>
 
-      {/* Filtros horizontales deslizables: activo en gris claro (#F0F0F0), resto lineales */}
+      {/* Filtros horizontales oficiales del catálogo GALSA */}
       <section className="pb-4">
-        <HorizontalSlider
-          role="tablist"
-          ariaLabel="Filtros de vehículos"
-          className="items-center gap-2 px-4 py-0.5"
-        >
-          {CATALOG_FILTERS.map((filter) => {
-            const Icon = filter.icon;
-            const isSelected = effectiveTypeFilter === filter.id;
-            return (
-              <button
-                key={filter.id}
-                type="button"
-                role="tab"
-                aria-selected={isSelected}
-                onClick={() => setActiveFilter(filter.id)}
-                className={`inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full font-heading font-semibold text-xs whitespace-nowrap shrink-0 transition-colors duration-150 shadow-none active:scale-[0.98] ${
-                  isSelected
-                    ? 'bg-edge-light text-ink-900 border border-transparent'
-                    : 'bg-transparent border border-edge text-ink-700 hover:border-slate-300'
-                }`}
-              >
-                <Icon className="w-3.5 h-3.5 shrink-0" strokeWidth={1.75} />
-                <span>{filter.label}</span>
-              </button>
-            );
-          })}
-        </HorizontalSlider>
+        <CatalogFilterBar
+          filters={filters}
+          onOpenLocation={() => onOpenSearch('location')}
+          onOpenDates={() => onOpenSearch('dates')}
+          onOpenQuickFilter={onOpenQuickFilter}
+        />
       </section>
 
-      {/* Contenido principal: vista filtrada o carruseles por categoría */}
-      {isFiltering ? (
-        <div className="space-y-5">
-          <div className="px-4 flex items-center justify-between">
-            <p className="text-xs font-heading font-semibold text-ink-600">
-              {filteredVehicles.length}{' '}
-              {filteredVehicles.length === 1
-                ? 'auto disponible'
-                : 'autos disponibles'}
-            </p>
-            <button
-              type="button"
-              onClick={() => {
-                setActiveFilter('Todos');
-                onClearSearch();
-              }}
-              className="text-xs font-heading font-semibold text-cta hover:text-cta-600 shadow-none"
-            >
-              Limpiar filtros
-            </button>
-          </div>
+      {/* Carruseles horizontales por categoría */}
+      <div className="space-y-6">
+        <VehicleShelf
+          title="Autos disponibles en Durango"
+          vehicles={VEHICLES.slice(0, 6)}
+        />
 
-          {filteredVehicles.length > 0 ? (
-            <VehicleShelf
-              title={
-                effectiveTypeFilter !== 'Todos'
-                  ? `Resultados · ${effectiveTypeFilter}`
-                  : 'Autos disponibles'
-              }
-              vehicles={filteredVehicles}
-            />
-          ) : (
-            <div className="mx-4 rounded-2xl bg-subtle border border-edge p-6 text-center space-y-2">
-              <p className="font-heading font-bold text-sm text-ink-900">
-                No encontramos vehículos con ese criterio
-              </p>
-              <p className="text-xs font-sans text-ink-500">
-                Prueba limpiando tus filtros para ver toda la flota.
-              </p>
-              <div className="pt-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setActiveFilter('Todos');
-                    onClearSearch();
-                  }}
-                  className="btn-soft h-9 px-4 text-xs"
-                >
-                  Ver toda la flota
-                </button>
-              </div>
-            </div>
-          )}
+        <HostPromoBanner onAction={onOpenHostTab} />
 
-          <HostPromoBanner onAction={onOpenHostTab} />
-        </div>
-      ) : (
-        <div className="space-y-6">
-          {/* Slider 1: Destacados disponibles */}
-          <VehicleShelf
-            title="Autos disponibles en Durango"
-            vehicles={VEHICLES.slice(0, 6)}
-          />
+        <VehicleShelf title="SUV y Aventura" vehicles={suvVehicles} />
 
-          {/* Banner Pon tu auto a trabajar */}
-          <HostPromoBanner onAction={onOpenHostTab} />
+        <VehicleShelf
+          title="Sedanes para ciudad y negocios"
+          vehicles={sedanVehicles}
+        />
 
-          {/* Slider 2: SUV y Aventura */}
-          <VehicleShelf title="SUV y Aventura" vehicles={suvVehicles} />
-
-          {/* Slider 3: Sedanes para ciudad y negocios */}
-          <VehicleShelf
-            title="Sedanes para ciudad y negocios"
-            vehicles={sedanVehicles}
-          />
-
-          {/* Slider 4: Económicos y Deportivo */}
-          <VehicleShelf
-            title="Económicos y Estilo"
-            vehicles={compactAndSportVehicles}
-          />
-        </div>
-      )}
+        <VehicleShelf
+          title="Económicos y Estilo"
+          vehicles={compactAndSportVehicles}
+        />
+      </div>
     </div>
   );
 };
