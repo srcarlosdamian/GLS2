@@ -7,8 +7,11 @@ import { AccordionSection, SearchOverlay } from './components/SearchOverlay';
 import { CatalogFiltersState, QuickFilterKey } from './components/CatalogFilterBar';
 import { FilterSheet } from './components/FilterSheet';
 import { SearchResultsView } from './components/SearchResultsView';
+import { SplashScreen } from './components/SplashScreen';
+import { AuthMode, AuthScreen } from './components/AuthScreen';
 import { VEHICLES } from './data/vehicles';
 
+type AppStage = 'splash' | 'auth' | 'main';
 type ActiveScreen = MobileTabId | 'anfitriones';
 
 const DEFAULT_FILTERS: CatalogFiltersState = {
@@ -57,6 +60,9 @@ const SCREEN_PLACEHOLDERS: Record<
 };
 
 export const App: React.FC = () => {
+  const [stage, setStage] = useState<AppStage>('splash');
+  const [authMode, setAuthMode] = useState<AuthMode>('login');
+
   const [activeScreen, setActiveScreen] = useState<ActiveScreen>('inicio');
   const [isSearchResultsMode, setIsSearchResultsMode] = useState(false);
   const [isSearchOverlayOpen, setIsSearchOverlayOpen] = useState(false);
@@ -163,6 +169,37 @@ export const App: React.FC = () => {
       </div>
     );
   };
+
+  if (stage === 'splash') {
+    return (
+      <DevicePreviewShell>
+        <SplashScreen
+          onLogin={() => {
+            setAuthMode('login');
+            setStage('auth');
+          }}
+          onRegister={() => {
+            setAuthMode('register');
+            setStage('auth');
+          }}
+          onSkip={() => setStage('main')}
+        />
+      </DevicePreviewShell>
+    );
+  }
+
+  if (stage === 'auth') {
+    return (
+      <DevicePreviewShell>
+        <AuthScreen
+          mode={authMode}
+          onChangeMode={setAuthMode}
+          onBack={() => setStage('splash')}
+          onSuccess={() => setStage('main')}
+        />
+      </DevicePreviewShell>
+    );
+  }
 
   const activeOverlay = isSearchOverlayOpen ? (
     <SearchOverlay
