@@ -16,7 +16,7 @@ export const HostPromoBanner: React.FC<HostPromoBannerProps> = ({ onAction }) =>
           alt="Pon tu auto a trabajar en GALSA Rent"
           loading="lazy"
           draggable={false}
-          className="absolute top-0 right-0 h-[84%] w-auto max-w-[56%] object-contain object-right-top pointer-events-none select-none z-0"
+          className="absolute top-0 right-0 h-[72%] w-auto max-w-[48%] object-contain object-right-top pointer-events-none select-none z-0"
         />
 
         {/* Columna izquierda: etiqueta, título, descripción en 3 líneas exactas y botón sin ícono */}
