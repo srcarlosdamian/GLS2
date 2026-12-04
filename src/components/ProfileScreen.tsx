@@ -375,7 +375,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
           <button
             type="button"
             onClick={() => setSubView('documentos')}
-            className="rounded-[20px] border border-edge bg-surface p-4 text-left flex flex-col justify-between gap-3 active:scale-[0.98] transition-transform shadow-none"
+            className="rounded-[20px] bg-slate-50 p-4 text-left flex flex-col justify-between gap-3 active:scale-[0.98] transition-transform shadow-none"
           >
             <div className="w-10 h-10 rounded-xl bg-cta-50 text-cta flex items-center justify-center">
               <FileText className="w-5 h-5" strokeWidth={1.7} />
@@ -393,7 +393,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
           <button
             type="button"
             onClick={onOpenFavorites}
-            className="rounded-[20px] border border-edge bg-surface p-4 text-left flex flex-col justify-between gap-3 active:scale-[0.98] transition-transform shadow-none"
+            className="rounded-[20px] bg-slate-50 p-4 text-left flex flex-col justify-between gap-3 active:scale-[0.98] transition-transform shadow-none"
           >
             <div className="w-10 h-10 rounded-xl bg-cta-50 text-cta flex items-center justify-center">
               <Heart className="w-5 h-5" strokeWidth={1.7} />
