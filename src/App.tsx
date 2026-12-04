@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Bell, CalendarCheck, PlusCircle, User } from 'lucide-react';
+import { PlusCircle } from 'lucide-react';
 import { DevicePreviewShell } from './components/DevicePreviewShell';
 import { HomeScreen } from './components/HomeScreen';
 import { BottomTabBar, MobileTabId } from './components/BottomTabBar';
@@ -9,6 +9,13 @@ import { FilterSheet } from './components/FilterSheet';
 import { SearchResultsView } from './components/SearchResultsView';
 import { SplashScreen } from './components/SplashScreen';
 import { AuthMode, AuthScreen } from './components/AuthScreen';
+import { ReservationsScreen } from './components/ReservationsScreen';
+import {
+  AppNotification,
+  INITIAL_NOTIFICATIONS,
+  NotificationsScreen,
+} from './components/NotificationsScreen';
+import { ProfileScreen } from './components/ProfileScreen';
 import { VEHICLES } from './data/vehicles';
 
 type AppStage = 'splash' | 'auth' | 'main';
@@ -25,40 +32,6 @@ const DEFAULT_FILTERS: CatalogFiltersState = {
   maxPrice: 3500,
 };
 
-const SCREEN_PLACEHOLDERS: Record<
-  'reservas' | 'anfitriones' | 'notificaciones' | 'perfil',
-  {
-    title: string;
-    description: string;
-    icon: React.ComponentType<{ className?: string; strokeWidth?: string | number }>;
-  }
-> = {
-  reservas: {
-    title: 'Mis reservas',
-    description:
-      'Aquí verás tus rentas activas, tu contrato digital y los detalles de entrega en Sucursal Plaza 450.',
-    icon: CalendarCheck,
-  },
-  anfitriones: {
-    title: 'Pon tu auto a trabajar',
-    description:
-      'Publica tu vehículo en el marketplace de GALSA Rent, fija tu tarifa diaria y recibe el 100% de tus ganancias.',
-    icon: PlusCircle,
-  },
-  notificaciones: {
-    title: 'Notificaciones',
-    description:
-      'Aquí aparecerán las confirmaciones de reserva, recordatorios de entrega y avisos de tu cuenta.',
-    icon: Bell,
-  },
-  perfil: {
-    title: 'Perfil',
-    description:
-      'Administra tus datos personales, verificación de licencia e INE y preferencias de tu cuenta GALSA.',
-    icon: User,
-  },
-};
-
 export const App: React.FC = () => {
   const [stage, setStage] = useState<AppStage>('splash');
   const [authMode, setAuthMode] = useState<AuthMode>('login');
@@ -73,6 +46,14 @@ export const App: React.FC = () => {
   >(null);
 
   const [filters, setFilters] = useState<CatalogFiltersState>(DEFAULT_FILTERS);
+  const [notifications, setNotifications] = useState<AppNotification[]>(
+    INITIAL_NOTIFICATIONS
+  );
+
+  const unreadCount = useMemo(
+    () => notifications.filter((n) => n.unread).length,
+    [notifications]
+  );
 
   const filteredVehicles = useMemo(() => {
     return VEHICLES.filter((v) => {
@@ -136,39 +117,34 @@ export const App: React.FC = () => {
     }
   };
 
+  const handleMarkNotificationRead = (id: string) => {
+    setNotifications((prev) =>
+      prev.map((item) => (item.id === id ? { ...item, unread: false } : item))
+    );
+  };
+
+  const handleMarkAllNotificationsRead = () => {
+    setNotifications((prev) => prev.map((item) => ({ ...item, unread: false })));
+  };
+
+  const handleLogout = () => {
+    if (typeof window !== 'undefined') {
+      sessionStorage.removeItem('galsa_user_email');
+      sessionStorage.removeItem('galsa_first_login');
+      sessionStorage.removeItem('galsa_logged_in');
+    }
+    setActiveScreen('inicio');
+    setIsSearchResultsMode(false);
+    setIsSearchOverlayOpen(false);
+    setStage('splash');
+  };
+
   const highlightedTab: MobileTabId =
     isSearchOverlayOpen || (activeScreen === 'inicio' && isSearchResultsMode)
       ? 'buscar'
       : activeScreen === 'anfitriones'
       ? 'inicio'
       : activeScreen;
-
-  const renderPlaceholder = (
-    screen: 'reservas' | 'anfitriones' | 'notificaciones' | 'perfil'
-  ) => {
-    const info = SCREEN_PLACEHOLDERS[screen];
-    const Icon = info.icon;
-    return (
-      <div className="w-full min-h-full bg-surface px-5 py-10 flex flex-col items-center justify-center text-center">
-        <div className="w-12 h-12 rounded-2xl bg-cta-50 text-cta flex items-center justify-center mb-3">
-          <Icon className="w-6 h-6" strokeWidth={1.7} />
-        </div>
-        <h1 className="font-heading font-bold text-lg text-ink-900">
-          {info.title}
-        </h1>
-        <p className="font-sans text-xs text-ink-500 mt-1.5 max-w-[260px] leading-relaxed">
-          {info.description}
-        </p>
-        <button
-          type="button"
-          onClick={() => handleChangeTab('inicio')}
-          className="btn-soft h-10 px-4 text-xs mt-5"
-        >
-          Volver a Inicio
-        </button>
-      </div>
-    );
-  };
 
   if (stage === 'splash') {
     return (
@@ -241,38 +217,89 @@ export const App: React.FC = () => {
     />
   ) : undefined;
 
+  const renderMainScreen = () => {
+    if (activeScreen === 'inicio') {
+      return isSearchResultsMode ? (
+        <SearchResultsView
+          filters={filters}
+          vehicles={filteredVehicles}
+          onBack={() => setIsSearchResultsMode(false)}
+          onEditSearch={(section) => handleOpenSearch(section ?? 'location')}
+          onOpenQuickFilter={handleOpenQuickFilter}
+          onResetFilters={() => setFilters(DEFAULT_FILTERS)}
+        />
+      ) : (
+        <HomeScreen
+          onOpenHostTab={() => setActiveScreen('anfitriones')}
+          onOpenSearch={handleOpenSearch}
+        />
+      );
+    }
+
+    if (activeScreen === 'reservas') {
+      return (
+        <ReservationsScreen
+          onExploreVehicles={() => handleChangeTab('inicio')}
+        />
+      );
+    }
+
+    if (activeScreen === 'notificaciones') {
+      return (
+        <NotificationsScreen
+          notifications={notifications}
+          onMarkRead={handleMarkNotificationRead}
+          onMarkAllRead={handleMarkAllNotificationsRead}
+        />
+      );
+    }
+
+    if (activeScreen === 'perfil') {
+      return (
+        <ProfileScreen
+          unreadNotifications={unreadCount}
+          onOpenNotifications={() => handleChangeTab('notificaciones')}
+          onOpenReservations={() => handleChangeTab('reservas')}
+          onLogout={handleLogout}
+        />
+      );
+    }
+
+    // Pantalla de anfitriones desde el banner "Pon tu auto a trabajar"
+    return (
+      <div className="w-full min-h-full bg-surface px-5 py-10 flex flex-col items-center justify-center text-center">
+        <div className="w-12 h-12 rounded-2xl bg-cta-50 text-cta flex items-center justify-center mb-3">
+          <PlusCircle className="w-6 h-6" strokeWidth={1.7} />
+        </div>
+        <h1 className="font-heading font-bold text-lg text-ink-900">
+          Pon tu auto a trabajar
+        </h1>
+        <p className="font-sans text-xs text-ink-500 mt-1.5 max-w-[260px] leading-relaxed">
+          Publica tu vehículo en el marketplace de GALSA Rent, fija tu tarifa diaria y recibe el 100% de tus ganancias.
+        </p>
+        <button
+          type="button"
+          onClick={() => handleChangeTab('inicio')}
+          className="btn-soft h-10 px-4 text-xs mt-5"
+        >
+          Volver a Inicio
+        </button>
+      </div>
+    );
+  };
+
   return (
     <DevicePreviewShell
       bottomBar={
         <BottomTabBar
           activeTab={highlightedTab}
           onChangeTab={handleChangeTab}
-          unreadNotifications={activeScreen === 'notificaciones' ? 0 : 2}
+          unreadNotifications={unreadCount}
         />
       }
       overlay={activeOverlay}
     >
-      {activeScreen === 'inicio' ? (
-        isSearchResultsMode ? (
-          <SearchResultsView
-            filters={filters}
-            vehicles={filteredVehicles}
-            onBack={() => setIsSearchResultsMode(false)}
-            onEditSearch={(section) => handleOpenSearch(section ?? 'location')}
-            onOpenQuickFilter={handleOpenQuickFilter}
-            onResetFilters={() => setFilters(DEFAULT_FILTERS)}
-          />
-        ) : (
-          <HomeScreen
-            onOpenHostTab={() => setActiveScreen('anfitriones')}
-            onOpenSearch={handleOpenSearch}
-          />
-        )
-      ) : (
-        renderPlaceholder(
-          activeScreen === 'buscar' ? 'reservas' : activeScreen
-        )
-      )}
+      {renderMainScreen()}
     </DevicePreviewShell>
   );
 };
