@@ -31,18 +31,18 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
         onClick={onOpenNotifications}
         aria-label="Notificaciones"
         aria-current={isNotificationsOpen ? 'page' : undefined}
-        className={`relative w-9 h-9 rounded-full flex items-center justify-center transition-colors active:scale-95 shadow-none ${
+        className={`relative p-1.5 bg-transparent flex items-center justify-center transition-colors active:scale-95 shadow-none ${
           isNotificationsOpen
-            ? 'bg-cta-50 text-cta'
-            : 'bg-slate-100 text-ink-800 hover:bg-slate-200/80'
+            ? 'text-cta'
+            : 'text-ink-800 hover:text-ink-900'
         }`}
       >
         <Bell
-          className="w-[18px] h-[18px]"
-          strokeWidth={isNotificationsOpen ? 2 : 1.75}
+          className="w-[21px] h-[21px]"
+          strokeWidth={isNotificationsOpen ? 2 : 1.7}
         />
         {unreadNotifications > 0 && !isNotificationsOpen && (
-          <span className="absolute top-2 right-2 w-2 h-2 rounded-full bg-cta ring-2 ring-slate-100" />
+          <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-cta ring-2 ring-surface" />
         )}
       </button>
     </header>
