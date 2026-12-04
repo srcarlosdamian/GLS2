@@ -11,9 +11,57 @@ interface AppHeaderProps {
 
 type LanguageCode = 'es' | 'en';
 
-const LANGUAGES: { code: LanguageCode; label: string; region: string }[] = [
-  { code: 'es', label: 'Español', region: 'México' },
-  { code: 'en', label: 'English', region: 'United States' },
+const MexicoFlag = () => (
+  <svg
+    className="w-5 h-3.5 rounded-[2px] shrink-0 object-cover"
+    viewBox="0 0 640 480"
+    aria-hidden="true"
+  >
+    <path fill="#006847" d="M0 0h213.3v480H0z" />
+    <path fill="#fff" d="M213.3 0h213.4v480H213.3z" />
+    <path fill="#ce1126" d="M426.7 0H640v480H426.7z" />
+    <circle cx="320" cy="240" r="28" fill="#8c6239" opacity="0.85" />
+  </svg>
+);
+
+const UsaFlag = () => (
+  <svg
+    className="w-5 h-3.5 rounded-[2px] shrink-0 object-cover"
+    viewBox="0 0 640 480"
+    aria-hidden="true"
+  >
+    <g fill="#b22234">
+      <path d="M0 0h640v37H0zm0 74h640v37H0zm0 74h640v37H0zm0 74h640v37H0zm0 73h640v37H0zm0 74h640v37H0zm0 74h640v37H0z" />
+    </g>
+    <path
+      fill="#fff"
+      d="M0 37h640v37H0zm0 74h640v37H0zm0 74h640v37H0zm0 74h640v37H0zm0 73h640v37H0zm0 74h640v37H0z"
+    />
+    <path fill="#3c3b6e" d="M0 0h256v259H0z" />
+  </svg>
+);
+
+const LANGUAGES: {
+  code: LanguageCode;
+  currency: string;
+  label: string;
+  currencyLabel: string;
+  Flag: React.FC;
+}[] = [
+  {
+    code: 'es',
+    currency: 'MXN',
+    label: 'Español',
+    currencyLabel: 'MXN · Pesos mexicanos ($)',
+    Flag: MexicoFlag,
+  },
+  {
+    code: 'en',
+    currency: 'USD',
+    label: 'English',
+    currencyLabel: 'USD · US Dollars ($)',
+    Flag: UsaFlag,
+  },
 ];
 
 export const AppHeader: React.FC<AppHeaderProps> = ({
@@ -57,70 +105,77 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
         <GalsaLogo className="h-[22px] w-auto" color="#3D63FF" />
       </button>
 
-      <div className="flex items-center gap-2">
-        {/* Selector de idioma minimalista con dropdown */}
+      <div className="flex items-center gap-2.5">
+        {/* Selector de idioma y moneda (igual que GALSA v1) */}
         <div ref={langRef} className="relative">
           <button
             type="button"
             onClick={() => setLangOpen((prev) => !prev)}
-            aria-label="Cambiar idioma"
+            aria-label="Seleccionar idioma y moneda"
             aria-haspopup="listbox"
             aria-expanded={langOpen}
-            className={`p-1.5 bg-transparent flex items-center justify-center transition-colors active:scale-95 shadow-none ${
+            className={`flex items-center gap-1.5 py-1.5 px-1 bg-transparent transition-colors active:scale-95 shadow-none focus:outline-none ${
               langOpen ? 'text-cta' : 'text-ink-800 hover:text-ink-900'
             }`}
           >
             <Globe
-              className="w-[20px] h-[20px]"
-              strokeWidth={langOpen ? 2 : 1.7}
+              className="w-[18px] h-[18px]"
+              strokeWidth={langOpen ? 2 : 1.65}
             />
+            <span className="font-heading font-semibold text-[13px] leading-none">
+              {selectedLang === 'es' ? 'MXN' : 'USD'}
+            </span>
           </button>
 
           {langOpen && (
             <div
               role="listbox"
-              aria-label="Seleccionar idioma"
-              className="absolute right-0 mt-2 w-44 rounded-[16px] bg-surface border border-edge shadow-dropdown p-1.5 z-50"
+              aria-label="Seleccionar idioma y moneda"
+              className="absolute right-0 mt-2.5 w-64 rounded-[16px] bg-surface border border-edge shadow-dropdown p-1.5 z-50"
             >
-              {LANGUAGES.map((lang) => {
-                const isSelected = selectedLang === lang.code;
-                return (
-                  <button
-                    key={lang.code}
-                    type="button"
-                    role="option"
-                    aria-selected={isSelected}
-                    onClick={() => {
-                      setSelectedLang(lang.code);
-                      setLangOpen(false);
-                    }}
-                    className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-left transition-colors shadow-none ${
-                      isSelected
-                        ? 'bg-cta-50 text-cta'
-                        : 'text-ink-800 hover:bg-subtle'
-                    }`}
-                  >
-                    <div className="min-w-0">
-                      <div className="font-heading font-semibold text-xs leading-tight">
-                        {lang.label}
+              <div className="space-y-1">
+                {LANGUAGES.map((lang) => {
+                  const isSelected = selectedLang === lang.code;
+                  const FlagIcon = lang.Flag;
+                  return (
+                    <button
+                      key={lang.code}
+                      type="button"
+                      role="option"
+                      aria-selected={isSelected}
+                      onClick={() => {
+                        setSelectedLang(lang.code);
+                        setLangOpen(false);
+                      }}
+                      className={`w-full flex items-center justify-between gap-2 p-2 rounded-[10px] text-left transition-colors shadow-none focus:outline-none ${
+                        isSelected
+                          ? 'bg-cta-50'
+                          : 'hover:bg-subtle'
+                      }`}
+                    >
+                      <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                        <div className="w-9 h-9 rounded-[8px] bg-slate-100 flex items-center justify-center shrink-0">
+                          <FlagIcon />
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <div className="font-heading font-medium text-[13.5px] text-ink-900 truncate leading-tight">
+                            {lang.label}
+                          </div>
+                          <div className="font-heading font-normal text-[11.5px] text-ink-500 truncate mt-0.5 leading-tight">
+                            {lang.currencyLabel}
+                          </div>
+                        </div>
                       </div>
-                      <div
-                        className={`font-sans text-[10.5px] leading-tight mt-0.5 ${
-                          isSelected ? 'text-cta-600/80' : 'text-ink-400'
-                        }`}
-                      >
-                        {lang.region}
-                      </div>
-                    </div>
-                    {isSelected && (
-                      <Check
-                        className="w-3.5 h-3.5 text-cta shrink-0"
-                        strokeWidth={2.2}
-                      />
-                    )}
-                  </button>
-                );
-              })}
+                      {isSelected && (
+                        <Check
+                          className="w-4 h-4 text-cta shrink-0"
+                          strokeWidth={1.8}
+                        />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           )}
         </div>
@@ -134,7 +189,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
           }}
           aria-label="Notificaciones"
           aria-current={isNotificationsOpen ? 'page' : undefined}
-          className={`relative p-1.5 bg-transparent flex items-center justify-center transition-colors active:scale-95 shadow-none ${
+          className={`relative p-1.5 bg-transparent flex items-center justify-center transition-colors active:scale-95 shadow-none focus:outline-none ${
             isNotificationsOpen
               ? 'text-cta'
               : 'text-ink-800 hover:text-ink-900'
