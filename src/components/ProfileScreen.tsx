@@ -16,7 +16,9 @@ import {
   User,
 } from 'lucide-react';
 import { VEHICLES } from '../data/vehicles';
+import { GalsaReservation, getGalsaReservations } from '../data/reservations';
 import { MobileVehicleCard } from './MobileVehicleCard';
+import { ReservationDetailView } from './ReservationDetailView';
 
 type ProfileSubView =
   | 'main'
@@ -56,6 +58,8 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
   const [tempVal, setTempVal] = useState('');
 
   const [licenseUploaded, setLicenseUploaded] = useState(false);
+  const [selectedProfileReservation, setSelectedProfileReservation] =
+    useState<GalsaReservation | null>(null);
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -158,48 +162,18 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
     );
   }
 
-  // SUBVISTA: MIS RESERVACIONES (dentro de Perfil, con botón Back)
+  // SUBVISTA: MIS RESERVACIONES (dentro de Perfil, con botón Back y detalle completo)
   if (subView === 'reservas') {
-    const virtus =
-      VEHICLES.find((v) => v.model.toLowerCase().includes('virtus')) || VEHICLES[4];
-    const sentra =
-      VEHICLES.find((v) => v.model.toLowerCase().includes('sentra')) || VEHICLES[2];
+    if (selectedProfileReservation) {
+      return (
+        <ReservationDetailView
+          reservation={selectedProfileReservation}
+          onBack={() => setSelectedProfileReservation(null)}
+        />
+      );
+    }
 
-    const profileReservations = [
-      {
-        id: 'res-virtus-2026',
-        folio: 'GLS-2026-4108',
-        status: 'pending' as const,
-        statusLabel: 'Pendiente · Pago pendiente',
-        title: 'Volkswagen Virtus Trendline 2026',
-        dates: '19 Nov – 23 Nov 2026 · 4 días',
-        branch: 'Sucursal Plaza 450, Durango',
-        total: '$4,400 MXN',
-        image: virtus?.images?.[0]?.url || STUDIO_WRANGLER_THUMB,
-      },
-      {
-        id: 'res-wrangler-2018',
-        folio: 'GLS-2026-3982',
-        status: 'confirmed' as const,
-        statusLabel: 'Confirmada',
-        title: 'Jeep Wrangler Rubicon 2018',
-        dates: '18 Nov – 21 Nov 2026 · 3 días',
-        branch: 'Sucursal Plaza 450, Durango',
-        total: '$6,900 MXN',
-        image: STUDIO_WRANGLER_THUMB,
-      },
-      {
-        id: 'res-sentra-2026',
-        folio: 'GLS-2026-3105',
-        status: 'completed' as const,
-        statusLabel: 'Completada',
-        title: 'Nissan Sentra Sense 2026',
-        dates: '02 Oct – 05 Oct 2026 · 3 días',
-        branch: 'Sucursal Plaza 450, Durango',
-        total: '$4,350 MXN',
-        image: sentra?.images?.[0]?.url || STUDIO_WRANGLER_THUMB,
-      },
-    ];
+    const profileReservations = getGalsaReservations();
 
     return (
       <div className="w-full min-h-full bg-surface pb-10">
@@ -211,15 +185,17 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
 
           <div className="space-y-3">
             {profileReservations.map((res) => (
-              <div
+              <button
                 key={res.id}
-                className="rounded-2xl border border-edge p-3.5 space-y-3"
+                type="button"
+                onClick={() => setSelectedProfileReservation(res)}
+                className="w-full rounded-2xl border border-edge p-3.5 space-y-3 text-left active:scale-[0.99] transition-transform shadow-none"
               >
                 <div className="flex items-center gap-3">
                   <div className="w-16 h-16 rounded-xl overflow-hidden bg-slate-100 shrink-0">
                     <img
                       src={res.image}
-                      alt={res.title}
+                      alt={res.vehicleTitle}
                       loading="lazy"
                       className="w-full h-full object-cover"
                     />
@@ -227,14 +203,14 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                   <div className="flex-1 min-w-0 space-y-1">
                     <span
                       className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-heading font-semibold ${
-                        res.status === 'pending'
+                        res.status === 'active'
+                          ? 'bg-cta-50 text-cta'
+                          : res.status === 'pending'
                           ? 'bg-amber-50 text-amber-800'
-                          : res.status === 'confirmed'
-                          ? 'bg-emerald-50 text-emerald-700'
                           : 'bg-slate-100 text-ink-700'
                       }`}
                     >
-                      {res.status === 'confirmed' ? (
+                      {res.status === 'active' || res.status === 'completed' ? (
                         <CheckCircle2 className="w-3 h-3" strokeWidth={2} />
                       ) : (
                         <Clock className="w-3 h-3" strokeWidth={2} />
@@ -242,10 +218,10 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                       <span className="truncate">{res.statusLabel}</span>
                     </span>
                     <p className="font-heading font-bold text-sm text-ink-900 leading-snug truncate">
-                      {res.title}
+                      Reserva {res.folio} · {res.vehicleTitle}
                     </p>
                     <p className="font-sans text-[11.5px] text-ink-500 truncate">
-                      {res.dates}
+                      {res.datesSummary} · {res.days} días
                     </p>
                   </div>
                 </div>
@@ -253,24 +229,14 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                 <div className="pt-2.5 border-t border-edge-light flex items-center justify-between gap-2 text-xs">
                   <span className="inline-flex items-center gap-1 text-ink-500 font-sans truncate">
                     <MapPin className="w-3.5 h-3.5 shrink-0" strokeWidth={1.6} />
-                    <span className="truncate">{res.branch}</span>
+                    <span className="truncate">{res.location}</span>
                   </span>
                   <span className="font-heading font-bold text-ink-900 tabular-nums shrink-0">
-                    {res.total}
+                    ${res.totalPrice.toLocaleString('es-MX')} MXN
                   </span>
                 </div>
-              </div>
+              </button>
             ))}
-          </div>
-
-          <div className="pt-1">
-            <button
-              type="button"
-              onClick={onOpenReservations}
-              className="btn-soft w-full h-10 text-xs"
-            >
-              Ver gestión completa de reservas
-            </button>
           </div>
         </div>
       </div>
