@@ -9,6 +9,8 @@ import { FilterSheet } from './components/FilterSheet';
 import { SearchResultsView } from './components/SearchResultsView';
 import { VEHICLES } from './data/vehicles';
 
+type ActiveScreen = MobileTabId | 'anfitriones';
+
 const DEFAULT_FILTERS: CatalogFiltersState = {
   location: '',
   startDate: '',
@@ -20,8 +22,8 @@ const DEFAULT_FILTERS: CatalogFiltersState = {
   maxPrice: 3500,
 };
 
-const TAB_PLACEHOLDERS: Record<
-  Exclude<MobileTabId, 'inicio'>,
+const SCREEN_PLACEHOLDERS: Record<
+  'reservas' | 'anfitriones' | 'notificaciones' | 'perfil',
   {
     title: string;
     description: string;
@@ -34,7 +36,7 @@ const TAB_PLACEHOLDERS: Record<
       'Aquí verás tus rentas activas, tu contrato digital y los detalles de entrega en Sucursal Plaza 450.',
     icon: CalendarCheck,
   },
-  publicar: {
+  anfitriones: {
     title: 'Pon tu auto a trabajar',
     description:
       'Publica tu vehículo en el marketplace de GALSA Rent, fija tu tarifa diaria y recibe el 100% de tus ganancias.',
@@ -55,7 +57,7 @@ const TAB_PLACEHOLDERS: Record<
 };
 
 export const App: React.FC = () => {
-  const [activeTab, setActiveTab] = useState<MobileTabId>('inicio');
+  const [activeScreen, setActiveScreen] = useState<ActiveScreen>('inicio');
   const [isSearchResultsMode, setIsSearchResultsMode] = useState(false);
   const [isSearchOverlayOpen, setIsSearchOverlayOpen] = useState(false);
   const [searchInitialSection, setSearchInitialSection] =
@@ -116,14 +118,29 @@ export const App: React.FC = () => {
   };
 
   const handleChangeTab = (tab: MobileTabId) => {
-    setActiveTab(tab);
+    if (tab === 'buscar') {
+      handleOpenSearch('location');
+      return;
+    }
+    setIsSearchOverlayOpen(false);
+    setActiveFilterSheet(null);
+    setActiveScreen(tab);
     if (tab === 'inicio') {
       setIsSearchResultsMode(false);
     }
   };
 
-  const renderPlaceholder = (tab: Exclude<MobileTabId, 'inicio'>) => {
-    const info = TAB_PLACEHOLDERS[tab];
+  const highlightedTab: MobileTabId =
+    isSearchOverlayOpen || (activeScreen === 'inicio' && isSearchResultsMode)
+      ? 'buscar'
+      : activeScreen === 'anfitriones'
+      ? 'inicio'
+      : activeScreen;
+
+  const renderPlaceholder = (
+    screen: 'reservas' | 'anfitriones' | 'notificaciones' | 'perfil'
+  ) => {
+    const info = SCREEN_PLACEHOLDERS[screen];
     const Icon = info.icon;
     return (
       <div className="w-full min-h-full bg-surface px-5 py-10 flex flex-col items-center justify-center text-center">
@@ -168,7 +185,7 @@ export const App: React.FC = () => {
           vehicleType: next.vehicleType,
         }));
         setIsSearchOverlayOpen(false);
-        setActiveTab('inicio');
+        setActiveScreen('inicio');
         setIsSearchResultsMode(true);
       }}
     />
@@ -181,7 +198,7 @@ export const App: React.FC = () => {
       onReset={() => setFilters(DEFAULT_FILTERS)}
       onApply={() => {
         setActiveFilterSheet(null);
-        setActiveTab('inicio');
+        setActiveScreen('inicio');
         setIsSearchResultsMode(true);
       }}
     />
@@ -191,14 +208,14 @@ export const App: React.FC = () => {
     <DevicePreviewShell
       bottomBar={
         <BottomTabBar
-          activeTab={activeTab}
+          activeTab={highlightedTab}
           onChangeTab={handleChangeTab}
-          unreadNotifications={activeTab === 'notificaciones' ? 0 : 2}
+          unreadNotifications={activeScreen === 'notificaciones' ? 0 : 2}
         />
       }
       overlay={activeOverlay}
     >
-      {activeTab === 'inicio' ? (
+      {activeScreen === 'inicio' ? (
         isSearchResultsMode ? (
           <SearchResultsView
             filters={filters}
@@ -211,13 +228,15 @@ export const App: React.FC = () => {
         ) : (
           <HomeScreen
             filters={filters}
-            onOpenHostTab={() => handleChangeTab('publicar')}
+            onOpenHostTab={() => setActiveScreen('anfitriones')}
             onOpenSearch={handleOpenSearch}
             onOpenQuickFilter={(key) => handleOpenQuickFilter(key)}
           />
         )
       ) : (
-        renderPlaceholder(activeTab)
+        renderPlaceholder(
+          activeScreen === 'buscar' ? 'reservas' : activeScreen
+        )
       )}
     </DevicePreviewShell>
   );

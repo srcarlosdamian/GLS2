@@ -1,10 +1,10 @@
 import React from 'react';
-import { Bell, CalendarCheck, Home, PlusCircle, User } from 'lucide-react';
+import { Bell, CalendarCheck, Home, Search, User } from 'lucide-react';
 
 export type MobileTabId =
   | 'inicio'
   | 'reservas'
-  | 'publicar'
+  | 'buscar'
   | 'notificaciones'
   | 'perfil';
 
@@ -21,7 +21,7 @@ const TABS: {
 }[] = [
   { id: 'inicio', label: 'Inicio', icon: Home },
   { id: 'reservas', label: 'Mis reservas', icon: CalendarCheck },
-  { id: 'publicar', label: 'Publicar', icon: PlusCircle },
+  { id: 'buscar', label: 'Buscar', icon: Search },
   { id: 'notificaciones', label: 'Notificaciones', icon: Bell },
   { id: 'perfil', label: 'Perfil', icon: User },
 ];
