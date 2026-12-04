@@ -12,7 +12,6 @@ interface OnboardingSlide {
   image: string;
   title: string;
   description: string;
-  imageBg: string;
 }
 
 const SLIDES: OnboardingSlide[] = [
@@ -22,7 +21,6 @@ const SLIDES: OnboardingSlide[] = [
     title: 'Renta tu auto 100% en línea',
     description:
       'Elige tu modelo, firma tu contrato digital desde el celular y recógelo sin filas en Durango.',
-    imageBg: 'bg-cta-50/70',
   },
   {
     id: 'seguro-verificado',
@@ -30,23 +28,13 @@ const SLIDES: OnboardingSlide[] = [
     title: 'Seguro y verificación incluidos',
     description:
       'Unidades inspeccionadas con cobertura incluida y depósito en garantía 100% reembolsable.',
-    imageBg: 'bg-emerald-50/70',
   },
   {
     id: 'kilometraje-libre',
-    image: 'images/onboarding/slide-3-transparente.png',
+    image: 'images/onboarding/slide-3-kilometraje.png',
     title: 'Kilometraje libre y precios claros',
     description:
       'Sin cobros sorpresa en mostrador ni letras chiquitas. Reserva por los días que necesites.',
-    imageBg: 'bg-cta-50/70',
-  },
-  {
-    id: 'anfitriones',
-    image: 'images/onboarding/slide-4-anfitrion.png',
-    title: 'O pon tu auto a trabajar',
-    description:
-      'Publica tu vehículo en GALSA Rent, fija tu tarifa diaria y recibe el 100% de tus ganancias.',
-    imageBg: 'bg-amber-50/70',
   },
 ];
 
@@ -114,8 +102,8 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({
         <GalsaLogo className="h-[26px] w-auto" color="#3D63FF" />
       </header>
 
-      {/* Slider central de beneficios con ilustraciones 3D */}
-      <div className="flex-1 min-h-0 flex flex-col justify-center py-4">
+      {/* Slider central de beneficios con las 3 ilustraciones 3D en gran formato */}
+      <div className="flex-1 min-h-0 flex flex-col justify-center py-3">
         <div
           ref={sliderRef}
           onScroll={handleScroll}
@@ -131,14 +119,12 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({
               key={slide.id}
               className="w-full shrink-0 snap-center px-6 flex flex-col items-center text-center"
             >
-              <div
-                className={`w-[280px] h-[280px] rounded-[36px] ${slide.imageBg} flex items-center justify-center p-2 mb-6`}
-              >
+              <div className="w-full max-w-[300px] h-[290px] flex items-center justify-center mb-5">
                 <img
                   src={`${baseUrl}${slide.image}`}
                   alt={slide.title}
                   draggable={false}
-                  className="w-full h-full object-contain pointer-events-none scale-105"
+                  className="w-full h-full object-contain pointer-events-none"
                 />
               </div>
 
@@ -155,7 +141,7 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({
 
         {/* Indicadores de página del slider */}
         <div
-          className="flex items-center justify-center gap-2 mt-7"
+          className="flex items-center justify-center gap-2 mt-6"
           role="tablist"
           aria-label="Beneficios de GALSA Rent"
         >
