@@ -131,9 +131,7 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({
               key={slide.id}
               className="w-full shrink-0 snap-center px-6 flex flex-col items-center text-center"
             >
-              <div
-                className={`w-[280px] h-[280px] rounded-[36px] ${slide.cardBg} border border-edge flex items-center justify-center p-3 mb-6`}
-              >
+              <div className="w-[304px] h-[324px] rounded-[36px] bg-cta-50 flex items-center justify-center p-3 mb-5">
                 <img
                   src={`${baseUrl}${slide.image}`}
                   alt={slide.title}
