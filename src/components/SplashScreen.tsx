@@ -132,13 +132,13 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({
               className="w-full shrink-0 snap-center px-6 flex flex-col items-center text-center"
             >
               <div
-                className={`w-52 h-52 rounded-[32px] ${slide.imageBg} flex items-center justify-center p-5 mb-7`}
+                className={`w-[280px] h-[280px] rounded-[36px] ${slide.imageBg} flex items-center justify-center p-2 mb-6`}
               >
                 <img
                   src={`${baseUrl}${slide.image}`}
                   alt={slide.title}
                   draggable={false}
-                  className="w-full h-full object-contain pointer-events-none"
+                  className="w-full h-full object-contain pointer-events-none scale-105"
                 />
               </div>
 
