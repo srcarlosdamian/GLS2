@@ -293,7 +293,7 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({
     'Todos los vehículos';
 
   return (
-    <div className="w-full h-full bg-subtle flex flex-col">
+    <div className="w-full h-full bg-surface flex flex-col">
       {/* Cabecera superior: Logo GALSA a la izquierda + botón X a la derecha */}
       <header className="shrink-0 px-4 pt-3 pb-3 flex items-center justify-between">
         <GalsaLogo className="h-[22px] w-auto" color="#3D63FF" />
@@ -310,7 +310,7 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({
       {/* Acordeones de búsqueda */}
       <div className="flex-1 overflow-y-auto no-scrollbar px-4 pb-6 space-y-3">
         {/* ACORDEÓN 1: Ubicación / Sucursal */}
-        <section className="bg-surface rounded-[20px] border border-edge overflow-hidden">
+        <section className="bg-transparent rounded-[20px] border border-edge overflow-hidden">
           {openSection === 'location' ? (
             <div className="p-4 space-y-3.5">
               <h2 className="font-heading font-bold text-[20px] text-ink-900 tracking-tight leading-tight">
@@ -400,7 +400,7 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({
         </section>
 
         {/* ACORDEÓN 2: Fechas */}
-        <section className="bg-surface rounded-[20px] border border-edge overflow-hidden">
+        <section className="bg-transparent rounded-[20px] border border-edge overflow-hidden">
           {openSection === 'dates' ? (
             <div className="p-4 space-y-3.5">
               <div className="flex items-center justify-between">
@@ -516,7 +516,7 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({
         </section>
 
         {/* ACORDEÓN 3: Tipo de vehículo */}
-        <section className="bg-surface rounded-[20px] border border-edge overflow-hidden">
+        <section className="bg-transparent rounded-[20px] border border-edge overflow-hidden">
           {openSection === 'type' ? (
             <div className="p-4 space-y-3">
               <h2 className="font-heading font-bold text-[20px] text-ink-900 tracking-tight leading-tight">
@@ -584,8 +584,8 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({
         </section>
       </div>
 
-      {/* Barra inferior fija: Borrar todo / Restablecer + Siguiente / Buscar */}
-      <footer className="shrink-0 bg-surface border-t border-edge px-4 py-3 flex items-center justify-between gap-3">
+      {/* Barra inferior fija: sin línea superior ni fondo separado */}
+      <footer className="shrink-0 bg-transparent px-4 py-3 flex items-center justify-between gap-3">
         {openSection === 'dates' ? (
           <>
             <button
