@@ -6,13 +6,15 @@ interface HostPromoBannerProps {
 }
 
 export const HostPromoBanner: React.FC<HostPromoBannerProps> = ({ onAction }) => {
+  const bannerImgUrl = `${import.meta.env.BASE_URL}images/anfitriones/como-ganar-dinero.webp`;
+
   return (
     <section className="px-4">
       <div className="bg-cta-100 rounded-[20px] p-4 flex items-center justify-between gap-3 overflow-hidden">
         <div className="flex-1 min-w-0 space-y-1.5">
-          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-surface/80 text-cta font-heading font-semibold text-[10.5px]">
+          <p className="font-heading font-semibold text-[11px] text-ink-900">
             Anfitriones GALSA
-          </span>
+          </p>
           <h3 className="font-heading font-bold text-[16px] text-ink-900 leading-tight tracking-tight">
             Pon tu auto a trabajar
           </h3>
@@ -31,9 +33,9 @@ export const HostPromoBanner: React.FC<HostPromoBannerProps> = ({ onAction }) =>
           </div>
         </div>
 
-        <div className="w-24 h-24 shrink-0 flex items-center justify-center">
+        <div className="w-28 h-28 shrink-0 flex items-center justify-center">
           <img
-            src="https://uurhxdxqtlistawucaqs.supabase.co/storage/v1/object/public/services/nocode-1793603910333-0-348390.webp"
+            src={bannerImgUrl}
             alt="Pon tu auto a trabajar en GALSA Rent"
             loading="lazy"
             className="w-full h-full object-contain"
