@@ -2,13 +2,14 @@ import React, { useMemo, useRef } from 'react';
 import { ArrowRight, Search } from 'lucide-react';
 import { VEHICLES } from '../data/vehicles';
 import { Vehicle } from '../types/vehicle';
-import { GalsaLogo } from './GalsaLogo';
 import { MobileVehicleCard } from './MobileVehicleCard';
 import { HostPromoBanner } from './HostPromoBanner';
 import { HorizontalSlider } from './HorizontalSlider';
 import { AccordionSection } from './SearchOverlay';
 
 interface HomeScreenProps {
+  favoriteIds: string[];
+  onToggleFavorite: (id: string) => void;
   onOpenHostTab: () => void;
   onOpenSearch: (section?: AccordionSection) => void;
 }
@@ -16,9 +17,16 @@ interface HomeScreenProps {
 interface VehicleShelfProps {
   title: string;
   vehicles: Vehicle[];
+  favoriteIds: string[];
+  onToggleFavorite: (id: string) => void;
 }
 
-const VehicleShelf: React.FC<VehicleShelfProps> = ({ title, vehicles }) => {
+const VehicleShelf: React.FC<VehicleShelfProps> = ({
+  title,
+  vehicles,
+  favoriteIds,
+  onToggleFavorite,
+}) => {
   const sliderRef = useRef<HTMLDivElement>(null);
 
   if (vehicles.length === 0) return null;
@@ -57,7 +65,12 @@ const VehicleShelf: React.FC<VehicleShelfProps> = ({ title, vehicles }) => {
         className="items-start gap-4 px-4 pb-1"
       >
         {vehicles.map((vehicle) => (
-          <MobileVehicleCard key={vehicle.id} vehicle={vehicle} />
+          <MobileVehicleCard
+            key={vehicle.id}
+            vehicle={vehicle}
+            isFavorite={favoriteIds.includes(vehicle.id)}
+            onToggleFavorite={() => onToggleFavorite(vehicle.id)}
+          />
         ))}
       </HorizontalSlider>
     </section>
@@ -65,6 +78,8 @@ const VehicleShelf: React.FC<VehicleShelfProps> = ({ title, vehicles }) => {
 };
 
 export const HomeScreen: React.FC<HomeScreenProps> = ({
+  favoriteIds,
+  onToggleFavorite,
   onOpenHostTab,
   onOpenSearch,
 }) => {
@@ -116,11 +131,6 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 
   return (
     <div className="w-full min-h-full bg-surface pb-10">
-      {/* Cabecera superior con logotipo GALSA en azul de marca */}
-      <header className="px-4 pt-4 pb-3 flex items-center">
-        <GalsaLogo className="h-[22px] w-auto" color="#3D63FF" />
-      </header>
-
       {/* Fondo hero de GALSA 1 con un único buscador */}
       <section className="px-4 pt-1 pb-6">
         <div className="relative rounded-2xl overflow-hidden p-3.5 bg-slate-100">
@@ -146,21 +156,56 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 
       {/* Listados horizontales de recomendaciones GALSA */}
       <div className="space-y-8">
-        <VehicleShelf title="Autos destacados" vehicles={destacadosVehicles} />
+        <VehicleShelf
+          title="Autos destacados"
+          vehicles={destacadosVehicles}
+          favoriteIds={favoriteIds}
+          onToggleFavorite={onToggleFavorite}
+        />
 
         <HostPromoBanner onAction={onOpenHostTab} />
 
-        <VehicleShelf title="Autos nuevos" vehicles={nuevosVehicles} />
+        <VehicleShelf
+          title="Autos nuevos"
+          vehicles={nuevosVehicles}
+          favoriteIds={favoriteIds}
+          onToggleFavorite={onToggleFavorite}
+        />
 
-        <VehicleShelf title="Autos económicos" vehicles={economicosVehicles} />
+        <VehicleShelf
+          title="Autos económicos"
+          vehicles={economicosVehicles}
+          favoriteIds={favoriteIds}
+          onToggleFavorite={onToggleFavorite}
+        />
 
-        <VehicleShelf title="Cerca de ti" vehicles={cercaDeTiVehicles} />
+        <VehicleShelf
+          title="Cerca de ti"
+          vehicles={cercaDeTiVehicles}
+          favoriteIds={favoriteIds}
+          onToggleFavorite={onToggleFavorite}
+        />
 
-        <VehicleShelf title="Negocios" vehicles={negociosVehicles} />
+        <VehicleShelf
+          title="Negocios"
+          vehicles={negociosVehicles}
+          favoriteIds={favoriteIds}
+          onToggleFavorite={onToggleFavorite}
+        />
 
-        <VehicleShelf title="Aventura" vehicles={aventuraVehicles} />
+        <VehicleShelf
+          title="Aventura"
+          vehicles={aventuraVehicles}
+          favoriteIds={favoriteIds}
+          onToggleFavorite={onToggleFavorite}
+        />
 
-        <VehicleShelf title="Movilidad" vehicles={movilidadVehicles} />
+        <VehicleShelf
+          title="Movilidad"
+          vehicles={movilidadVehicles}
+          favoriteIds={favoriteIds}
+          onToggleFavorite={onToggleFavorite}
+        />
       </div>
     </div>
   );

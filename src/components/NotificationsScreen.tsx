@@ -126,7 +126,7 @@ export const NotificationsScreen: React.FC<NotificationsScreenProps> = ({
 
   return (
     <div className="w-full min-h-full bg-surface pb-10">
-      <header className="px-4 pt-5 pb-3 flex items-center justify-between gap-2">
+      <header className="px-4 pt-2 pb-3 flex items-center justify-between gap-2">
         <h1 className="font-heading font-extrabold text-[24px] text-ink-900 tracking-tight leading-tight">
           Notificaciones
         </h1>

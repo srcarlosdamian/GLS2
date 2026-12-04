@@ -1,17 +1,16 @@
 import React from 'react';
-import { Bell, CalendarCheck, Home, Search, User } from 'lucide-react';
+import { Bell, CalendarCheck, Heart, Home, Search, User } from 'lucide-react';
 
 export type MobileTabId =
   | 'inicio'
   | 'reservas'
   | 'buscar'
-  | 'notificaciones'
+  | 'favoritos'
   | 'perfil';
 
 interface BottomTabBarProps {
-  activeTab: MobileTabId;
+  activeTab: MobileTabId | null;
   onChangeTab: (tab: MobileTabId) => void;
-  unreadNotifications?: number;
 }
 
 const TABS: {
@@ -22,14 +21,13 @@ const TABS: {
   { id: 'inicio', label: 'Inicio', icon: Home },
   { id: 'reservas', label: 'Mis reservas', icon: CalendarCheck },
   { id: 'buscar', label: 'Buscar', icon: Search },
-  { id: 'notificaciones', label: 'Notificaciones', icon: Bell },
+  { id: 'favoritos', label: 'Favoritos', icon: Heart },
   { id: 'perfil', label: 'Perfil', icon: User },
 ];
 
 export const BottomTabBar: React.FC<BottomTabBarProps> = ({
   activeTab,
   onChangeTab,
-  unreadNotifications = 2,
 }) => {
   return (
     <nav
@@ -41,8 +39,6 @@ export const BottomTabBar: React.FC<BottomTabBarProps> = ({
           const Icon = tab.icon;
           const isActive = activeTab === tab.id;
           const isHomePill = tab.id === 'inicio' && isActive;
-          const showBadge =
-            tab.id === 'notificaciones' && unreadNotifications > 0;
 
           return (
             <button
@@ -63,9 +59,6 @@ export const BottomTabBar: React.FC<BottomTabBarProps> = ({
                   className="w-[20px] h-[20px]"
                   strokeWidth={isActive ? 2.1 : 1.65}
                 />
-                {showBadge && (
-                  <span className="absolute top-0.5 right-2.5 w-2 h-2 rounded-full bg-cta ring-2 ring-surface" />
-                )}
               </span>
               <span
                 className={`text-[10px] font-heading leading-none tracking-tight truncate max-w-full px-0.5 ${

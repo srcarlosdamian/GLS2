@@ -222,7 +222,7 @@ export const ReservationsScreen: React.FC<ReservationsScreenProps> = ({
 
   return (
     <div className="w-full min-h-full bg-surface pb-10">
-      <header className="px-4 pt-5 pb-3">
+      <header className="px-4 pt-2 pb-3">
         <h1 className="font-heading font-extrabold text-[24px] text-ink-900 tracking-tight leading-tight">
           Mis reservas
         </h1>

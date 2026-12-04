@@ -27,15 +27,15 @@ type ProfileSubView =
   | 'legal';
 
 interface ProfileScreenProps {
-  unreadNotifications: number;
-  onOpenNotifications: () => void;
+  favoritesCount: number;
+  onOpenFavorites: () => void;
   onOpenReservations: () => void;
   onLogout: () => void;
 }
 
 export const ProfileScreen: React.FC<ProfileScreenProps> = ({
-  unreadNotifications,
-  onOpenNotifications,
+  favoritesCount,
+  onOpenFavorites,
   onOpenReservations,
   onLogout,
 }) => {
@@ -354,23 +354,12 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
 
   return (
     <div className="w-full min-h-full bg-surface pb-10">
-      {/* Header Perfil + acceso rápido a Notificaciones */}
-      <header className="px-4 pt-5 pb-4 flex items-center justify-between">
-        <h1 className="font-heading font-extrabold text-[26px] text-ink-900 tracking-tight leading-tight">
+      {/* Título de Perfil */}
+      <div className="px-4 pt-2 pb-4">
+        <h1 className="font-heading font-extrabold text-[24px] text-ink-900 tracking-tight leading-tight">
           Perfil
         </h1>
-        <button
-          type="button"
-          onClick={onOpenNotifications}
-          aria-label="Ver notificaciones"
-          className="relative w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-ink-900 active:scale-95 transition-transform shadow-none"
-        >
-          <Bell className="w-[18px] h-[18px]" strokeWidth={1.8} />
-          {unreadNotifications > 0 && (
-            <span className="absolute top-2 right-2.5 w-2 h-2 rounded-full bg-cta ring-2 ring-slate-100" />
-          )}
-        </button>
-      </header>
+      </div>
 
       <div className="px-4 space-y-5">
         {/* Tarjeta principal de perfil */}
@@ -409,7 +398,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
 
           <button
             type="button"
-            onClick={() => setSubView('favoritos')}
+            onClick={onOpenFavorites}
             className="rounded-[20px] border border-edge bg-surface p-4 text-left flex flex-col justify-between gap-3 active:scale-[0.98] transition-transform shadow-none"
           >
             <div className="w-10 h-10 rounded-xl bg-cta-50 text-cta flex items-center justify-center">
@@ -420,7 +409,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                 Autos favoritos
               </p>
               <p className="font-sans text-[11px] text-ink-500 mt-0.5">
-                {favoriteVehicles.length} guardados
+                {favoritesCount} {favoritesCount === 1 ? 'guardado' : 'guardados'}
               </p>
             </div>
           </button>

@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { PlusCircle } from 'lucide-react';
 import { DevicePreviewShell } from './components/DevicePreviewShell';
+import { AppHeader } from './components/AppHeader';
 import { HomeScreen } from './components/HomeScreen';
 import { BottomTabBar, MobileTabId } from './components/BottomTabBar';
 import { AccordionSection, SearchOverlay } from './components/SearchOverlay';
@@ -15,11 +16,12 @@ import {
   INITIAL_NOTIFICATIONS,
   NotificationsScreen,
 } from './components/NotificationsScreen';
+import { FavoritesScreen } from './components/FavoritesScreen';
 import { ProfileScreen } from './components/ProfileScreen';
 import { VEHICLES } from './data/vehicles';
 
 type AppStage = 'splash' | 'auth' | 'main';
-type ActiveScreen = MobileTabId | 'anfitriones';
+type ActiveScreen = MobileTabId | 'notificaciones' | 'anfitriones';
 
 const DEFAULT_FILTERS: CatalogFiltersState = {
   location: '',
@@ -49,6 +51,10 @@ export const App: React.FC = () => {
   const [notifications, setNotifications] = useState<AppNotification[]>(
     INITIAL_NOTIFICATIONS
   );
+  const [favoriteIds, setFavoriteIds] = useState<string[]>([
+    VEHICLES[0].id,
+    VEHICLES[2].id,
+  ]);
 
   const unreadCount = useMemo(
     () => notifications.filter((n) => n.unread).length,
@@ -93,6 +99,12 @@ export const App: React.FC = () => {
     });
   }, [filters]);
 
+  const handleToggleFavorite = (id: string) => {
+    setFavoriteIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
+
   const handleOpenSearch = (section: AccordionSection = 'location') => {
     setSearchInitialSection(section);
     setActiveFilterSheet(null);
@@ -118,6 +130,13 @@ export const App: React.FC = () => {
     }
   };
 
+  const handleOpenNotifications = () => {
+    setIsSearchOverlayOpen(false);
+    setActiveFilterSheet(null);
+    setIsSearchResultsMode(false);
+    setActiveScreen('notificaciones');
+  };
+
   const handleMarkNotificationRead = (id: string) => {
     setNotifications((prev) =>
       prev.map((item) => (item.id === id ? { ...item, unread: false } : item))
@@ -140,9 +159,13 @@ export const App: React.FC = () => {
     setStage('splash');
   };
 
-  const highlightedTab: MobileTabId =
+  const showGlobalHeader = !(activeScreen === 'inicio' && isSearchResultsMode);
+
+  const highlightedTab: MobileTabId | null =
     isSearchOverlayOpen || (activeScreen === 'inicio' && isSearchResultsMode)
       ? 'buscar'
+      : activeScreen === 'notificaciones'
+      ? null
       : activeScreen === 'anfitriones'
       ? 'inicio'
       : activeScreen;
@@ -224,6 +247,8 @@ export const App: React.FC = () => {
         <SearchResultsView
           filters={filters}
           vehicles={filteredVehicles}
+          favoriteIds={favoriteIds}
+          onToggleFavorite={handleToggleFavorite}
           onBack={() => setIsSearchResultsMode(false)}
           onEditSearch={(section) => handleOpenSearch(section ?? 'location')}
           onOpenQuickFilter={handleOpenQuickFilter}
@@ -231,6 +256,8 @@ export const App: React.FC = () => {
         />
       ) : (
         <HomeScreen
+          favoriteIds={favoriteIds}
+          onToggleFavorite={handleToggleFavorite}
           onOpenHostTab={() => setActiveScreen('anfitriones')}
           onOpenSearch={handleOpenSearch}
         />
@@ -240,6 +267,17 @@ export const App: React.FC = () => {
     if (activeScreen === 'reservas') {
       return (
         <ReservationsScreen
+          onExploreVehicles={() => handleChangeTab('inicio')}
+        />
+      );
+    }
+
+    if (activeScreen === 'favoritos') {
+      return (
+        <FavoritesScreen
+          vehicles={VEHICLES}
+          favoriteIds={favoriteIds}
+          onToggleFavorite={handleToggleFavorite}
           onExploreVehicles={() => handleChangeTab('inicio')}
         />
       );
@@ -258,8 +296,8 @@ export const App: React.FC = () => {
     if (activeScreen === 'perfil') {
       return (
         <ProfileScreen
-          unreadNotifications={unreadCount}
-          onOpenNotifications={() => handleChangeTab('notificaciones')}
+          favoritesCount={favoriteIds.length}
+          onOpenFavorites={() => handleChangeTab('favoritos')}
           onOpenReservations={() => handleChangeTab('reservas')}
           onLogout={handleLogout}
         />
@@ -295,12 +333,21 @@ export const App: React.FC = () => {
         <BottomTabBar
           activeTab={highlightedTab}
           onChangeTab={handleChangeTab}
-          unreadNotifications={unreadCount}
         />
       }
       overlay={activeOverlay}
     >
-      {renderMainScreen()}
+      <div className="w-full min-h-full flex flex-col bg-surface">
+        {showGlobalHeader && (
+          <AppHeader
+            unreadNotifications={unreadCount}
+            isNotificationsOpen={activeScreen === 'notificaciones'}
+            onOpenNotifications={handleOpenNotifications}
+            onLogoClick={() => handleChangeTab('inicio')}
+          />
+        )}
+        <div className="flex-1">{renderMainScreen()}</div>
+      </div>
     </DevicePreviewShell>
   );
 };

@@ -5,6 +5,9 @@ import { Vehicle } from '../types/vehicle';
 interface MobileVehicleCardProps {
   vehicle: Vehicle;
   onSelect?: (vehicle: Vehicle) => void;
+  isFavorite?: boolean;
+  onToggleFavorite?: () => void;
+  fluid?: boolean;
 }
 
 const STUDIO_WRANGLER_THUMB =
@@ -13,9 +16,15 @@ const STUDIO_WRANGLER_THUMB =
 export const MobileVehicleCard: React.FC<MobileVehicleCardProps> = ({
   vehicle,
   onSelect,
+  isFavorite: controlledFavorite,
+  onToggleFavorite,
+  fluid = false,
 }) => {
-  const [isFavorite, setIsFavorite] = useState(false);
+  const [internalFavorite, setInternalFavorite] = useState(false);
   const [imageLoaded, setImageLoaded] = useState(false);
+
+  const isFavorite =
+    controlledFavorite !== undefined ? controlledFavorite : internalFavorite;
 
   const displayImage =
     vehicle.id === 'jeep-wrangler-rubicon-2018'
@@ -26,13 +35,19 @@ export const MobileVehicleCard: React.FC<MobileVehicleCardProps> = ({
 
   const toggleFavorite = (e: React.MouseEvent) => {
     e.stopPropagation();
-    setIsFavorite((prev) => !prev);
+    if (onToggleFavorite) {
+      onToggleFavorite();
+    } else {
+      setInternalFavorite((prev) => !prev);
+    }
   };
 
   return (
     <article
       onClick={() => onSelect?.(vehicle)}
-      className="w-[158px] shrink-0 flex flex-col gap-2 cursor-pointer select-none"
+      className={`${
+        fluid ? 'w-full' : 'w-[158px] shrink-0'
+      } flex flex-col gap-2 cursor-pointer select-none`}
     >
       {/* Imagen sin contenedor envolvente para dar mayor amplitud en mobile */}
       <div className="relative aspect-square w-full rounded-[14px] overflow-hidden bg-slate-100">
