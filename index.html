@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+
+    <title>GALSA Rent — App Móvil</title>
+    <meta
+      name="description"
+      content="Versión móvil de GALSA Rent — Renta de autos en México."
+    />
+
+    <!-- PWA & Mobile App Capabilities -->
+    <link rel="manifest" href="/GLS2/manifest.json" />
+    <meta name="theme-color" content="#F3F4F6" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="GALSA Rent" />
+    <meta name="format-detection" content="telephone=no" />
+
+    <!-- Icons -->
+    <link rel="icon" type="image/png" sizes="32x32" href="/GLS2/favicon-32x32.png" />
+    <link rel="icon" type="image/png" href="/GLS2/favicon.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/GLS2/apple-touch-icon.png" />
+
+    <!-- Google Fonts: Inter (Cuerpo) + Google Sans (Títulos) from GALSA Rent Design System -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      @font-face {
+        font-family: 'Google Sans';
+        font-style: normal;
+        font-weight: 400;
+        font-display: swap;
+        src: local('Google Sans Regular'), local('GoogleSans-Regular'),
+          url('https://fonts.gstatic.com/s/googlesans/v58/4UaGrEJv9VQZgwx6m457zRPf5bQ.woff2')
+            format('woff2');
+      }
+      @font-face {
+        font-family: 'Google Sans';
+        font-style: normal;
+        font-weight: 500;
+        font-display: swap;
+        src: local('Google Sans Medium'), local('GoogleSans-Medium'),
+          url('https://fonts.gstatic.com/s/googlesans/v58/4UabrEJv9VQZgwx6m452_zvX7YVb.woff2')
+            format('woff2');
+      }
+      @font-face {
+        font-family: 'Google Sans';
+        font-style: normal;
+        font-weight: 600;
+        font-display: swap;
+        src: local('Google Sans SemiBold'), local('GoogleSans-SemiBold'),
+          url('https://fonts.gstatic.com/s/googlesans/v58/4UabrEJv9VQZgwx6m452_73S7YVb.woff2')
+            format('woff2');
+      }
+      @font-face {
+        font-family: 'Google Sans';
+        font-style: normal;
+        font-weight: 700;
+        font-display: swap;
+        src: local('Google Sans Bold'), local('GoogleSans-Bold'),
+          url('https://fonts.gstatic.com/s/googlesans/v58/4UabrEJv9VQZgwx6m452_73S7YVb.woff2')
+            format('woff2');
+      }
+      @font-face {
+        font-family: 'Google Sans';
+        font-style: normal;
+        font-weight: 800;
+        font-display: swap;
+        src: local('Google Sans Bold'), local('GoogleSans-Bold'),
+          url('https://fonts.gstatic.com/s/googlesans/v58/4UabrEJv9VQZgwx6m452_73S7YVb.woff2')
+            format('woff2');
+      }
+    </style>
+  </head>
+  <body class="bg-canvas text-ink-900 antialiased">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

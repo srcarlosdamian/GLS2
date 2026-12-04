@@ -1,0 +1,40 @@
+{
+  "name": "GALSA Rent Mobile",
+  "short_name": "GALSA Rent",
+  "description": "App móvil de GALSA Rent — Renta de autos en México.",
+  "id": "/GLS2/",
+  "start_url": "/GLS2/",
+  "scope": "/GLS2/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait",
+  "background_color": "#F3F4F6",
+  "theme_color": "#F3F4F6",
+  "lang": "es-MX",
+  "icons": [
+    {
+      "src": "/GLS2/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/GLS2/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/GLS2/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/GLS2/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
