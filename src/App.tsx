@@ -383,6 +383,7 @@ export const App: React.FC = () => {
             isNotificationsOpen={activeScreen === 'notificaciones'}
             onOpenNotifications={handleOpenNotifications}
             onLogoClick={() => handleChangeTab('inicio')}
+            resetKey={`${activeScreen}-${isSearchResultsMode}`}
           />
         )}
         <div className="flex-1">{renderMainScreen()}</div>

@@ -7,6 +7,7 @@ interface AppHeaderProps {
   isNotificationsOpen: boolean;
   onOpenNotifications: () => void;
   onLogoClick: () => void;
+  resetKey?: string;
 }
 
 type LanguageCode = 'es' | 'en';
@@ -69,10 +70,92 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
   isNotificationsOpen,
   onOpenNotifications,
   onLogoClick,
+  resetKey,
 }) => {
   const [langOpen, setLangOpen] = useState(false);
   const [selectedLang, setSelectedLang] = useState<LanguageCode>('es');
+  const [isHidden, setIsHidden] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
+
+  const headerRef = useRef<HTMLElement>(null);
   const langRef = useRef<HTMLDivElement>(null);
+  const lastScrollTopRef = useRef(0);
+
+  // Al cambiar de pantalla, volver a mostrar el header y reiniciar el scroll del contenedor
+  useEffect(() => {
+    setIsHidden(false);
+    setIsScrolled(false);
+    setLangOpen(false);
+    lastScrollTopRef.current = 0;
+
+    const scrollContainer = headerRef.current?.closest('main');
+    if (scrollContainer) {
+      scrollContainer.scrollTop = 0;
+    }
+  }, [resetKey]);
+
+  // Patrón Headroom: fijo arriba, se oculta al scrollear hacia abajo y reaparece al scrollear hacia arriba
+  useEffect(() => {
+    const scrollContainer = headerRef.current?.closest('main') ?? null;
+    const target: EventTarget = scrollContainer ?? window;
+    let rafId: number | null = null;
+
+    const getScrollTop = () =>
+      scrollContainer ? scrollContainer.scrollTop : window.scrollY;
+
+    const getMaxScroll = () =>
+      scrollContainer
+        ? scrollContainer.scrollHeight - scrollContainer.clientHeight
+        : document.documentElement.scrollHeight - window.innerHeight;
+
+    const handleScroll = () => {
+      if (rafId !== null) return;
+      rafId = window.requestAnimationFrame(() => {
+        rafId = null;
+        const currentY = Math.max(0, getScrollTop());
+        const maxScroll = Math.max(0, getMaxScroll());
+        const prevY = lastScrollTopRef.current;
+        const delta = currentY - prevY;
+
+        setIsScrolled(currentY > 8);
+
+        // Siempre visible cerca del tope superior
+        if (currentY <= 16) {
+          setIsHidden(false);
+          lastScrollTopRef.current = currentY;
+          return;
+        }
+
+        // Ignorar rebote elástico al final de la pantalla (iOS overscroll)
+        if (maxScroll > 0 && currentY >= maxScroll - 4) {
+          lastScrollTopRef.current = currentY;
+          return;
+        }
+
+        // Zona muerta (histeresis) de 6px para evitar parpadeos
+        if (Math.abs(delta) < 6) {
+          return;
+        }
+
+        if (delta > 0 && currentY > 56) {
+          // Scroll hacia abajo -> ocultar
+          setIsHidden(true);
+          setLangOpen(false);
+        } else if (delta < 0) {
+          // Scroll hacia arriba -> mostrar inmediatamente
+          setIsHidden(false);
+        }
+
+        lastScrollTopRef.current = currentY;
+      });
+    };
+
+    target.addEventListener('scroll', handleScroll, { passive: true });
+    return () => {
+      target.removeEventListener('scroll', handleScroll);
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+    };
+  }, []);
 
   useEffect(() => {
     const handleOutsideClick = (event: MouseEvent) => {
@@ -95,7 +178,12 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
   }, [langOpen]);
 
   return (
-    <header className="relative shrink-0 bg-surface px-4 pt-3.5 pb-2.5 flex items-center justify-between z-30">
+    <header
+      ref={headerRef}
+      className={`sticky top-0 shrink-0 bg-surface/95 backdrop-blur-md px-4 pt-3.5 pb-2.5 flex items-center justify-between z-30 transition-transform duration-200 ease-out will-change-transform ${
+        isHidden ? '-translate-y-full pointer-events-none' : 'translate-y-0'
+      } ${isScrolled && !isHidden ? 'border-b border-edge-light/80' : 'border-b border-transparent'}`}
+    >
       <button
         type="button"
         onClick={onLogoClick}
