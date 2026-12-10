@@ -18,9 +18,36 @@ import { GalsaLogo } from './GalsaLogo';
 interface ReservationCheckoutFlowProps {
   vehicle: Vehicle;
   initialDays: number;
+  initialStartDate?: string;
+  initialEndDate?: string;
+  initialPickupTime?: string;
+  initialReturnTime?: string;
   onClose: () => void;
   onComplete: () => void;
   onGoHome?: () => void;
+}
+
+const MONTH_SHORT = [
+  'ene',
+  'feb',
+  'mar',
+  'abr',
+  'may',
+  'jun',
+  'jul',
+  'ago',
+  'sep',
+  'oct',
+  'nov',
+  'dic',
+];
+
+function formatShortIso(iso: string): string {
+  const parts = iso.split('-');
+  if (parts.length !== 3) return iso;
+  const m = parseInt(parts[1], 10) - 1;
+  const d = parseInt(parts[2], 10);
+  return `${d} ${MONTH_SHORT[m] ?? ''}`;
 }
 
 const STUDIO_WRANGLER_THUMB =
@@ -31,19 +58,35 @@ const TOTAL_STEPS = 4;
 export const ReservationCheckoutFlow: React.FC<ReservationCheckoutFlowProps> = ({
   vehicle,
   initialDays,
+  initialStartDate = '2026-11-19',
+  initialEndDate = '2026-11-22',
+  initialPickupTime = '10:00',
+  initialReturnTime = '10:00',
   onClose,
   onComplete,
   onGoHome,
 }) => {
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
   const [days, setDays] = useState(initialDays);
+  const [pickupTime, setPickupTime] = useState(initialPickupTime);
+  const [returnTime, setReturnTime] = useState(initialReturnTime);
   const [editingDates, setEditingDates] = useState(false);
   const [showBreakdown, setShowBreakdown] = useState(false);
 
   const [driverName, setDriverName] = useState('Carlos Damián');
   const [driverEmail, setDriverEmail] = useState('contact@carlosdamian.com');
   const [driverPhone, setDriverPhone] = useState('2281381278');
+  const [driverAddress, setDriverAddress] = useState('Blvd. Guadiana, Durango, Dgo.');
+  const [driverRfc, setDriverRfc] = useState('');
+  const [driverNotes, setDriverNotes] = useState('');
   const [driverLicense, setDriverLicense] = useState('DGO-984321-A');
+
+  const computedEndDate = (() => {
+    const d = new Date(`${initialStartDate}T00:00:00`);
+    if (Number.isNaN(d.getTime())) return initialEndDate;
+    d.setDate(d.getDate() + days);
+    return d.toISOString().slice(0, 10);
+  })();
 
   const [contractAccepted, setContractAccepted] = useState(true);
   const [paymentMethod, setPaymentMethod] = useState<'card' | 'spei'>('card');
@@ -228,14 +271,14 @@ export const ReservationCheckoutFlow: React.FC<ReservationCheckoutFlowProps> = (
 
   return (
     <div className="relative w-full h-full bg-surface flex flex-col overflow-hidden">
-      {/* Header superior con Back, Close y Slider de progreso ARRIBA */}
+      {/* Header superior: solo botón Back a la izquierda y progreso arriba */}
       <header className="shrink-0 bg-surface px-4 pt-3 pb-3 space-y-3">
-        <div className="flex items-center justify-between">
+        <div className="relative flex items-center justify-between min-h-[36px]">
           <button
             type="button"
             onClick={handlePrev}
             aria-label="Paso anterior"
-            className="w-9 h-9 rounded-full bg-slate-100 flex items-center justify-center text-ink-900 active:scale-95 transition-transform shadow-none"
+            className="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-ink-900 active:scale-95 transition-all shadow-none"
           >
             <ArrowLeft className="w-4 h-4" strokeWidth={2} />
           </button>
@@ -243,15 +286,6 @@ export const ReservationCheckoutFlow: React.FC<ReservationCheckoutFlowProps> = (
           <span className="font-heading font-semibold text-xs text-ink-500 tabular-nums">
             Paso {step} de {TOTAL_STEPS}
           </span>
-
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Cerrar reserva"
-            className="w-9 h-9 rounded-full bg-slate-100 flex items-center justify-center text-ink-900 active:scale-95 transition-transform shadow-none"
-          >
-            <X className="w-4 h-4" strokeWidth={2} />
-          </button>
         </div>
 
         {/* Barra de progreso segmentada en la parte superior */}
@@ -274,14 +308,14 @@ export const ReservationCheckoutFlow: React.FC<ReservationCheckoutFlowProps> = (
 
       {/* Contenido scrollable de cada paso */}
       <div className="flex-1 overflow-y-auto no-scrollbar px-4 pt-2 pb-28">
-        {/* PASO 1: EVALUAR Y CONTINUAR */}
+        {/* PASO 1: EVALUAR Y CONTINUAR (sin bordes innecesarios sobre fondo blanco) */}
         {step === 1 && (
           <div className="space-y-4">
             <h1 className="font-heading font-extrabold text-[23px] text-ink-900 tracking-tight leading-tight">
               Evaluar y continuar
             </h1>
 
-            <div className="rounded-[20px] border border-edge bg-surface p-4 divide-y divide-edge-light">
+            <div className="divide-y divide-edge-light">
               {/* Resumen del auto */}
               <div className="pb-4 flex items-center gap-3.5">
                 <div className="w-20 h-20 rounded-2xl overflow-hidden bg-slate-100 shrink-0">
@@ -293,32 +327,32 @@ export const ReservationCheckoutFlow: React.FC<ReservationCheckoutFlowProps> = (
                 </div>
                 <div className="min-w-0 space-y-1">
                   <h2 className="font-heading font-bold text-base text-ink-900 leading-snug truncate">
-                    {vehicle.make} {vehicle.model}
+                    {vehicle.make} {vehicle.model} {vehicle.year}
                   </h2>
                   <div className="flex items-center gap-1 text-xs font-heading font-semibold text-ink-900 tabular-nums">
                     <Star className="w-3.5 h-3.5 fill-cta-300 text-cta-300" />
                     <span>{vehicle.rating?.toFixed(2) ?? '4.95'}</span>
                     <span className="text-ink-400 font-normal">
-                      ({vehicle.reviewCount ?? 24})
+                      ({vehicle.reviewCount ?? 24} evaluaciones)
                     </span>
                   </div>
-                  <div className="inline-flex items-center gap-1 text-[11px] font-heading font-semibold text-cta">
-                    <ShieldCheck className="w-3.5 h-3.5" strokeWidth={1.8} />
-                    <span>Unidad verificada GALSA</span>
-                  </div>
+                  <p className="text-[11px] font-sans text-ink-500">
+                    Durango, México · Sucursal Plaza 450
+                  </p>
                 </div>
               </div>
 
-              {/* Fechas */}
+              {/* Fechas y horarios */}
               <div className="py-4 space-y-2.5">
                 <div className="flex items-center justify-between gap-2">
                   <div>
                     <p className="font-heading font-bold text-sm text-ink-900">
-                      Fechas
+                      Fechas y horarios
                     </p>
                     <p className="font-sans text-xs text-ink-600 mt-0.5">
-                      19 nov – {19 + days} nov 2026 ({days}{' '}
-                      {days === 1 ? 'día' : 'días'})
+                      {formatShortIso(initialStartDate)} ({pickupTime} h) –{' '}
+                      {formatShortIso(computedEndDate)} ({returnTime} h) · {days}{' '}
+                      {days === 1 ? 'día' : 'días'}
                     </p>
                   </div>
                   <button
@@ -331,28 +365,55 @@ export const ReservationCheckoutFlow: React.FC<ReservationCheckoutFlowProps> = (
                 </div>
 
                 {editingDates && (
-                  <div className="flex items-center justify-between rounded-xl bg-subtle p-2.5 border border-edge">
-                    <span className="font-sans text-xs text-ink-600">
-                      Duración de la renta
-                    </span>
-                    <div className="flex items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => setDays((d) => Math.max(1, d - 1))}
-                        className="w-7 h-7 rounded-full bg-surface border border-edge flex items-center justify-center text-ink-800 shadow-none"
-                      >
-                        <Minus className="w-3.5 h-3.5" strokeWidth={2} />
-                      </button>
-                      <span className="font-heading font-bold text-xs text-ink-900 tabular-nums min-w-[44px] text-center">
-                        {days} {days === 1 ? 'día' : 'días'}
+                  <div className="rounded-xl bg-subtle p-3 space-y-2.5">
+                    <div className="flex items-center justify-between">
+                      <span className="font-sans text-xs text-ink-600">
+                        Duración de la renta
                       </span>
-                      <button
-                        type="button"
-                        onClick={() => setDays((d) => Math.min(30, d + 1))}
-                        className="w-7 h-7 rounded-full bg-surface border border-edge flex items-center justify-center text-ink-800 shadow-none"
-                      >
-                        <Plus className="w-3.5 h-3.5" strokeWidth={2} />
-                      </button>
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setDays((d) => Math.max(1, d - 1))}
+                          className="w-7 h-7 rounded-full bg-surface flex items-center justify-center text-ink-800 shadow-none"
+                        >
+                          <Minus className="w-3.5 h-3.5" strokeWidth={2} />
+                        </button>
+                        <span className="font-heading font-bold text-xs text-ink-900 tabular-nums min-w-[44px] text-center">
+                          {days} {days === 1 ? 'día' : 'días'}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setDays((d) => Math.min(30, d + 1))}
+                          className="w-7 h-7 rounded-full bg-surface flex items-center justify-center text-ink-800 shadow-none"
+                        >
+                          <Plus className="w-3.5 h-3.5" strokeWidth={2} />
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-2">
+                      <div>
+                        <label className="block text-[10.5px] font-sans text-ink-500 mb-1">
+                          Hora de entrega
+                        </label>
+                        <input
+                          type="time"
+                          value={pickupTime}
+                          onChange={(e) => setPickupTime(e.target.value)}
+                          className="w-full h-9 px-2.5 rounded-lg border border-edge bg-surface text-xs font-sans text-ink-900"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[10.5px] font-sans text-ink-500 mb-1">
+                          Hora de devolución
+                        </label>
+                        <input
+                          type="time"
+                          value={returnTime}
+                          onChange={(e) => setReturnTime(e.target.value)}
+                          className="w-full h-9 px-2.5 rounded-lg border border-edge bg-surface text-xs font-sans text-ink-900"
+                        />
+                      </div>
                     </div>
                   </div>
                 )}
@@ -364,7 +425,7 @@ export const ReservationCheckoutFlow: React.FC<ReservationCheckoutFlowProps> = (
                   Punto de entrega
                 </p>
                 <p className="font-sans text-xs text-ink-600 mt-0.5">
-                  {vehicle.location}
+                  Sucursal Plaza 450, Blvd. Guadiana, Durango, Dgo.
                 </p>
               </div>
 
@@ -395,7 +456,7 @@ export const ReservationCheckoutFlow: React.FC<ReservationCheckoutFlowProps> = (
                 </div>
 
                 {showBreakdown && (
-                  <div className="rounded-xl bg-subtle border border-edge p-3 space-y-1.5 text-xs">
+                  <div className="rounded-xl bg-subtle p-3 space-y-1.5 text-xs">
                     <div className="flex justify-between text-ink-600">
                       <span>
                         ${vehicle.pricePerDay.toLocaleString('es-MX')} × {days}{' '}
@@ -428,7 +489,7 @@ export const ReservationCheckoutFlow: React.FC<ReservationCheckoutFlowProps> = (
           </div>
         )}
 
-        {/* PASO 2: DATOS DEL CONDUCTOR */}
+        {/* PASO 2: DATOS DEL CONDUCTOR (Campos completos de GALSA v1) */}
         {step === 2 && (
           <div className="space-y-4">
             <div>
@@ -440,8 +501,8 @@ export const ReservationCheckoutFlow: React.FC<ReservationCheckoutFlowProps> = (
               </p>
             </div>
 
-            <div className="space-y-3.5">
-              <div className="space-y-1.5">
+            <div className="space-y-3">
+              <div className="space-y-1">
                 <label className="block text-xs font-heading font-semibold text-ink-800">
                   Nombre completo
                 </label>
@@ -449,11 +510,11 @@ export const ReservationCheckoutFlow: React.FC<ReservationCheckoutFlowProps> = (
                   type="text"
                   value={driverName}
                   onChange={(e) => setDriverName(e.target.value)}
-                  className="w-full h-11 px-3.5 rounded-xl border border-slate-200 text-sm font-sans text-ink-900 focus:border-cta focus:ring-1 focus:ring-cta focus:outline-none"
+                  className="w-full h-11 px-3.5 rounded-xl border border-slate-200 bg-surface text-sm font-sans text-ink-900 focus:border-cta focus:ring-1 focus:ring-cta focus:outline-none"
                 />
               </div>
 
-              <div className="space-y-1.5">
+              <div className="space-y-1">
                 <label className="block text-xs font-heading font-semibold text-ink-800">
                   Correo electrónico
                 </label>
@@ -461,50 +522,109 @@ export const ReservationCheckoutFlow: React.FC<ReservationCheckoutFlowProps> = (
                   type="email"
                   value={driverEmail}
                   onChange={(e) => setDriverEmail(e.target.value)}
-                  className="w-full h-11 px-3.5 rounded-xl border border-slate-200 text-sm font-sans text-ink-900 focus:border-cta focus:ring-1 focus:ring-cta focus:outline-none"
+                  className="w-full h-11 px-3.5 rounded-xl border border-slate-200 bg-surface text-sm font-sans text-ink-900 focus:border-cta focus:ring-1 focus:ring-cta focus:outline-none"
                 />
               </div>
 
-              <div className="space-y-1.5">
-                <label className="block text-xs font-heading font-semibold text-ink-800">
-                  Teléfono celular
-                </label>
-                <input
-                  type="tel"
-                  value={driverPhone}
-                  onChange={(e) => setDriverPhone(e.target.value)}
-                  className="w-full h-11 px-3.5 rounded-xl border border-slate-200 text-sm font-sans text-ink-900 tabular-nums focus:border-cta focus:ring-1 focus:ring-cta focus:outline-none"
-                />
+              <div className="grid grid-cols-2 gap-2.5">
+                <div className="space-y-1">
+                  <label className="block text-xs font-heading font-semibold text-ink-800">
+                    Teléfono (10 dígitos)
+                  </label>
+                  <input
+                    type="tel"
+                    value={driverPhone}
+                    onChange={(e) => setDriverPhone(e.target.value)}
+                    className="w-full h-11 px-3.5 rounded-xl border border-slate-200 bg-surface text-sm font-sans text-ink-900 tabular-nums focus:border-cta focus:ring-1 focus:ring-cta focus:outline-none"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="block text-xs font-heading font-semibold text-ink-800">
+                    RFC (opcional)
+                  </label>
+                  <input
+                    type="text"
+                    value={driverRfc}
+                    onChange={(e) => setDriverRfc(e.target.value)}
+                    placeholder="Para facturación"
+                    className="w-full h-11 px-3.5 rounded-xl border border-slate-200 bg-surface text-sm font-sans text-ink-900 focus:border-cta focus:ring-1 focus:ring-cta focus:outline-none"
+                  />
+                </div>
               </div>
 
-              <div className="space-y-1.5">
+              <div className="space-y-1">
                 <label className="block text-xs font-heading font-semibold text-ink-800">
-                  Número de licencia vigente
+                  Dirección
                 </label>
                 <input
                   type="text"
-                  value={driverLicense}
-                  onChange={(e) => setDriverLicense(e.target.value)}
-                  className="w-full h-11 px-3.5 rounded-xl border border-slate-200 text-sm font-sans text-ink-900 focus:border-cta focus:ring-1 focus:ring-cta focus:outline-none"
+                  value={driverAddress}
+                  onChange={(e) => setDriverAddress(e.target.value)}
+                  className="w-full h-11 px-3.5 rounded-xl border border-slate-200 bg-surface text-sm font-sans text-ink-900 focus:border-cta focus:ring-1 focus:ring-cta focus:outline-none"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <label className="block text-xs font-heading font-semibold text-ink-800">
+                  Notas para tu renta (opcional)
+                </label>
+                <textarea
+                  rows={2}
+                  value={driverNotes}
+                  onChange={(e) => setDriverNotes(e.target.value)}
+                  placeholder="Horario de llegada o requerimientos de entrega..."
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-surface text-xs font-sans text-ink-900 focus:border-cta focus:ring-1 focus:ring-cta focus:outline-none resize-none"
                 />
               </div>
             </div>
           </div>
         )}
 
-        {/* PASO 3: CONTRATO DIGITAL Y DOCUMENTOS */}
+        {/* PASO 3: DOCUMENTACIÓN Y CONTRATO DIGITAL */}
         {step === 3 && (
           <div className="space-y-4">
             <div>
               <h1 className="font-heading font-extrabold text-[23px] text-ink-900 tracking-tight leading-tight">
-                Contrato digital
+                Documentación y contrato
               </h1>
               <p className="font-sans text-xs text-ink-500 mt-1">
-                Tus documentos verificados se vinculan automáticamente al contrato.
+                Requisitos obligatorios para recoger la unidad en Sucursal Plaza 450.
               </p>
             </div>
 
-            <div className="rounded-[20px] border border-edge p-4 space-y-3">
+            <div className="space-y-1">
+              <label className="block text-xs font-heading font-semibold text-ink-800">
+                Número de licencia vigente
+              </label>
+              <input
+                type="text"
+                value={driverLicense}
+                onChange={(e) => setDriverLicense(e.target.value)}
+                className="w-full h-11 px-3.5 rounded-xl border border-slate-200 bg-surface text-sm font-sans text-ink-900 focus:border-cta focus:ring-1 focus:ring-cta focus:outline-none"
+              />
+            </div>
+
+            <div className="rounded-2xl bg-slate-50 dark:bg-subtle p-4 space-y-2.5 text-xs">
+              <p className="font-heading font-bold text-ink-900">
+                Documentación vinculada a tu perfil
+              </p>
+              <ul className="space-y-1.5 text-ink-600 font-sans">
+                <li className="flex items-center gap-2">
+                  <Check className="w-3.5 h-3.5 text-ink-700 shrink-0" strokeWidth={2} />
+                  <span>Licencia de conducir vigente (mínimo 2 años).</span>
+                </li>
+                <li className="flex items-center gap-2">
+                  <Check className="w-3.5 h-3.5 text-ink-700 shrink-0" strokeWidth={2} />
+                  <span>Identificación oficial (INE o pasaporte).</span>
+                </li>
+                <li className="flex items-center gap-2">
+                  <Check className="w-3.5 h-3.5 text-ink-700 shrink-0" strokeWidth={2} />
+                  <span>Comprobante de domicilio reciente (máximo 3 meses).</span>
+                </li>
+              </ul>
+            </div>
+
+            <div className="pt-2 space-y-3">
               <div className="flex items-center gap-2">
                 <FileText className="w-4 h-4 text-cta" strokeWidth={1.8} />
                 <span className="font-heading font-bold text-sm text-ink-900">
@@ -516,9 +636,9 @@ export const ReservationCheckoutFlow: React.FC<ReservationCheckoutFlowProps> = (
                 <strong className="text-ink-900">
                   {vehicle.make} {vehicle.model} {vehicle.year}
                 </strong>{' '}
-                · Kilometraje libre · Entrega y devolución en {vehicle.location}.
+                · Kilometraje libre · Entrega en Plaza 450, Durango.
               </p>
-              <label className="flex items-start gap-2.5 pt-2 border-t border-edge-light cursor-pointer">
+              <label className="flex items-start gap-2.5 pt-2 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={contractAccepted}
@@ -606,8 +726,8 @@ export const ReservationCheckoutFlow: React.FC<ReservationCheckoutFlowProps> = (
         )}
       </div>
 
-      {/* Botón flotante inferior fijo ("Siguiente" / "Confirmar y pagar") */}
-      <footer className="absolute bottom-0 inset-x-0 z-30 bg-surface px-4 py-3.5 border-t border-edge-light">
+      {/* Botón flotante inferior fijo sin línea separadora ("Siguiente" / "Confirmar y pagar") */}
+      <footer className="absolute bottom-0 inset-x-0 z-30 bg-surface px-4 py-3.5">
         <button
           type="button"
           onClick={handleNext}

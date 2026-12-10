@@ -17,7 +17,10 @@ import {
 } from './components/NotificationsScreen';
 import { FavoritesScreen } from './components/FavoritesScreen';
 import { ProfileScreen } from './components/ProfileScreen';
-import { VehicleDetailScreen } from './components/VehicleDetailScreen';
+import {
+  ReservationDraftConfig,
+  VehicleDetailScreen,
+} from './components/VehicleDetailScreen';
 import { ReservationCheckoutFlow } from './components/ReservationCheckoutFlow';
 import { HostIncomeView } from './components/HostIncomeView';
 import { HostRegistrationOverlay } from './components/HostRegistrationOverlay';
@@ -86,7 +89,7 @@ export const App: React.FC = () => {
   const [selectedVehicle, setSelectedVehicle] = useState<Vehicle | null>(null);
   const [checkoutState, setCheckoutState] = useState<{
     vehicle: Vehicle;
-    days: number;
+    draft: ReservationDraftConfig;
   } | null>(null);
 
   const unreadCount = useMemo(
@@ -240,7 +243,11 @@ export const App: React.FC = () => {
   const activeOverlay = checkoutState ? (
     <ReservationCheckoutFlow
       vehicle={checkoutState.vehicle}
-      initialDays={checkoutState.days}
+      initialDays={checkoutState.draft.days}
+      initialStartDate={checkoutState.draft.startDate}
+      initialEndDate={checkoutState.draft.endDate}
+      initialPickupTime={checkoutState.draft.pickupTime}
+      initialReturnTime={checkoutState.draft.returnTime}
       onClose={() => setCheckoutState(null)}
       onComplete={() => {
         setCheckoutState(null);
@@ -261,8 +268,8 @@ export const App: React.FC = () => {
       isFavorite={favoriteIds.includes(selectedVehicle.id)}
       onToggleFavorite={() => handleToggleFavorite(selectedVehicle.id)}
       onBack={() => setSelectedVehicle(null)}
-      onContinue={(days) =>
-        setCheckoutState({ vehicle: selectedVehicle, days })
+      onContinue={(draft) =>
+        setCheckoutState({ vehicle: selectedVehicle, draft })
       }
     />
   ) : isHostRegistrationOpen ? (

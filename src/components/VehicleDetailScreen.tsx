@@ -19,12 +19,43 @@ import {
 } from 'lucide-react';
 import { Vehicle } from '../types/vehicle';
 
+export interface ReservationDraftConfig {
+  days: number;
+  startDate: string;
+  endDate: string;
+  pickupTime: string;
+  returnTime: string;
+}
+
 interface VehicleDetailScreenProps {
   vehicle: Vehicle;
   isFavorite: boolean;
   onToggleFavorite: () => void;
   onBack: () => void;
-  onContinue: (days: number) => void;
+  onContinue: (config: ReservationDraftConfig) => void;
+}
+
+const TIME_OPTIONS = [
+  '08:00',
+  '09:00',
+  '10:00',
+  '11:00',
+  '12:00',
+  '13:00',
+  '14:00',
+  '15:00',
+  '16:00',
+  '17:00',
+  '18:00',
+  '19:00',
+  '20:00',
+];
+
+function diffDays(startIso: string, endIso: string): number {
+  const s = new Date(`${startIso}T00:00:00`);
+  const e = new Date(`${endIso}T00:00:00`);
+  const diff = Math.round((e.getTime() - s.getTime()) / (1000 * 60 * 60 * 24));
+  return Math.max(1, Number.isNaN(diff) ? 3 : diff);
 }
 
 const STUDIO_WRANGLER_THUMB =
@@ -38,10 +69,41 @@ export const VehicleDetailScreen: React.FC<VehicleDetailScreenProps> = ({
   onContinue,
 }) => {
   const [activePhotoIndex, setActivePhotoIndex] = useState(0);
-  const [days, setDays] = useState(3);
+  const [startDate, setStartDate] = useState('2026-11-19');
+  const [endDate, setEndDate] = useState('2026-11-22');
+  const [pickupTime, setPickupTime] = useState('10:00');
+  const [returnTime, setReturnTime] = useState('10:00');
   const [summaryExpanded, setSummaryExpanded] = useState(false);
   const [copied, setCopied] = useState(false);
   const [termsModalOpen, setTermsModalOpen] = useState(false);
+
+  const days = diffDays(startDate, endDate);
+
+  const handleStartDateChange = (nextStart: string) => {
+    setStartDate(nextStart);
+    if (nextStart >= endDate) {
+      const d = new Date(`${nextStart}T00:00:00`);
+      d.setDate(d.getDate() + 1);
+      setEndDate(d.toISOString().slice(0, 10));
+    }
+  };
+
+  const handleEndDateChange = (nextEnd: string) => {
+    if (nextEnd <= startDate) {
+      const d = new Date(`${startDate}T00:00:00`);
+      d.setDate(d.getDate() + 1);
+      setEndDate(d.toISOString().slice(0, 10));
+    } else {
+      setEndDate(nextEnd);
+    }
+  };
+
+  const adjustDays = (delta: number) => {
+    const nextDays = Math.min(30, Math.max(1, days + delta));
+    const d = new Date(`${startDate}T00:00:00`);
+    d.setDate(d.getDate() + nextDays);
+    setEndDate(d.toISOString().slice(0, 10));
+  };
 
   const photos =
     vehicle.id === 'jeep-wrangler-rubicon-2018'
@@ -366,18 +428,18 @@ export const VehicleDetailScreen: React.FC<VehicleDetailScreenProps> = ({
         />
       )}
 
-      {/* Barra flotante inferior con acordeón expandible de resumen (patrón oficial GALSA 1) */}
+      {/* Barra flotante inferior con acordeón expandible de configuración y resumen (patrón oficial GALSA 1) */}
       <div className="absolute bottom-0 inset-x-0 z-40 bg-surface rounded-t-[24px] shadow-float border-t border-edge">
         {summaryExpanded && (
-          <div className="px-4 pt-4 pb-3 border-b border-edge-light space-y-3.5">
+          <div className="px-4 pt-4 pb-3 border-b border-edge-light space-y-3.5 max-h-[62vh] overflow-y-auto no-scrollbar">
             <div className="flex items-center justify-between">
               <span className="font-heading font-bold text-sm text-ink-900">
-                Resumen estimado
+                Configura tu renta
               </span>
               <div className="flex items-center gap-2">
                 <button
                   type="button"
-                  onClick={() => setDays((d) => Math.max(1, d - 1))}
+                  onClick={() => adjustDays(-1)}
                   aria-label="Restar un día"
                   className="w-7 h-7 rounded-full border border-edge flex items-center justify-center text-ink-700 shadow-none"
                 >
@@ -388,7 +450,7 @@ export const VehicleDetailScreen: React.FC<VehicleDetailScreenProps> = ({
                 </span>
                 <button
                   type="button"
-                  onClick={() => setDays((d) => Math.min(30, d + 1))}
+                  onClick={() => adjustDays(1)}
                   aria-label="Sumar un día"
                   className="w-7 h-7 rounded-full border border-edge flex items-center justify-center text-ink-700 shadow-none"
                 >
@@ -397,7 +459,87 @@ export const VehicleDetailScreen: React.FC<VehicleDetailScreenProps> = ({
               </div>
             </div>
 
-            <div className="space-y-2 text-xs">
+            {/* Ciudad & Sucursal */}
+            <div className="grid grid-cols-2 gap-2 text-xs">
+              <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-subtle">
+                <span className="text-[10px] font-sans text-ink-400 block">Ciudad</span>
+                <span className="font-heading font-bold text-ink-900 block mt-0.5">
+                  Durango
+                </span>
+              </div>
+              <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-subtle">
+                <span className="text-[10px] font-sans text-ink-400 block">Sucursal</span>
+                <span className="font-heading font-bold text-ink-900 block mt-0.5">
+                  Plaza 450
+                </span>
+              </div>
+            </div>
+
+            {/* Fechas y horarios de recogida / devolución */}
+            <div className="space-y-2">
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="block text-[10.5px] font-sans text-ink-500 mb-1">
+                    Fecha de recogida
+                  </label>
+                  <input
+                    type="date"
+                    value={startDate}
+                    onChange={(e) => handleStartDateChange(e.target.value)}
+                    className="w-full h-9 px-2.5 rounded-xl border border-edge bg-surface text-xs font-sans text-ink-900 focus:border-cta focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[10.5px] font-sans text-ink-500 mb-1">
+                    Hora de entrega
+                  </label>
+                  <select
+                    value={pickupTime}
+                    onChange={(e) => setPickupTime(e.target.value)}
+                    className="w-full h-9 px-2.5 rounded-xl border border-edge bg-surface text-xs font-sans text-ink-900 focus:border-cta focus:outline-none"
+                  >
+                    {TIME_OPTIONS.map((t) => (
+                      <option key={t} value={t}>
+                        {t} hrs
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="block text-[10.5px] font-sans text-ink-500 mb-1">
+                    Fecha de devolución
+                  </label>
+                  <input
+                    type="date"
+                    value={endDate}
+                    min={startDate}
+                    onChange={(e) => handleEndDateChange(e.target.value)}
+                    className="w-full h-9 px-2.5 rounded-xl border border-edge bg-surface text-xs font-sans text-ink-900 focus:border-cta focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[10.5px] font-sans text-ink-500 mb-1">
+                    Hora de devolución
+                  </label>
+                  <select
+                    value={returnTime}
+                    onChange={(e) => setReturnTime(e.target.value)}
+                    className="w-full h-9 px-2.5 rounded-xl border border-edge bg-surface text-xs font-sans text-ink-900 focus:border-cta focus:outline-none"
+                  >
+                    {TIME_OPTIONS.map((t) => (
+                      <option key={t} value={t}>
+                        {t} hrs
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div className="space-y-2 text-xs pt-1">
               <div className="flex items-center justify-between text-ink-600">
                 <span>
                   ${vehicle.pricePerDay.toLocaleString('es-MX')} × {days}{' '}
@@ -441,14 +583,22 @@ export const VehicleDetailScreen: React.FC<VehicleDetailScreenProps> = ({
                 ${totalEstimated.toLocaleString('es-MX')} MXN
               </div>
               <div className="font-sans text-[11px] text-ink-500 leading-tight mt-0.5 truncate">
-                {days} {days === 1 ? 'día' : 'días'} · Ver desglose
+                {days} {days === 1 ? 'día' : 'días'} · Configura o ver desglose
               </div>
             </div>
           </button>
 
           <button
             type="button"
-            onClick={() => onContinue(days)}
+            onClick={() =>
+              onContinue({
+                days,
+                startDate,
+                endDate,
+                pickupTime,
+                returnTime,
+              })
+            }
             className="btn-primary h-11 px-6 text-sm shrink-0"
           >
             Continuar
