@@ -25,7 +25,7 @@ import { VEHICLES } from './data/vehicles';
 import { Vehicle } from './types/vehicle';
 
 type AppStage = 'splash' | 'auth' | 'main';
-type ActiveScreen = MobileTabId | 'notificaciones' | 'anfitriones';
+type ActiveScreen = MobileTabId | 'notificaciones';
 export type AppTheme = 'light' | 'dark';
 
 const DEFAULT_FILTERS: CatalogFiltersState = {
@@ -66,6 +66,7 @@ export const App: React.FC = () => {
   const [activeScreen, setActiveScreen] = useState<ActiveScreen>('inicio');
   const [isSearchResultsMode, setIsSearchResultsMode] = useState(false);
   const [isSearchOverlayOpen, setIsSearchOverlayOpen] = useState(false);
+  const [isHostIncomeOpen, setIsHostIncomeOpen] = useState(false);
   const [isHostRegistrationOpen, setIsHostRegistrationOpen] = useState(false);
   const [searchInitialSection, setSearchInitialSection] =
     useState<AccordionSection>('location');
@@ -149,6 +150,7 @@ export const App: React.FC = () => {
 
   const handleChangeTab = (tab: MobileTabId) => {
     setIsSearchOverlayOpen(false);
+    setIsHostIncomeOpen(false);
     setIsHostRegistrationOpen(false);
     setActiveFilterSheet(null);
     if (tab === 'buscar') {
@@ -164,6 +166,7 @@ export const App: React.FC = () => {
 
   const handleOpenNotifications = () => {
     setIsSearchOverlayOpen(false);
+    setIsHostIncomeOpen(false);
     setIsHostRegistrationOpen(false);
     setActiveFilterSheet(null);
     setIsSearchResultsMode(false);
@@ -199,8 +202,6 @@ export const App: React.FC = () => {
       ? 'buscar'
       : activeScreen === 'notificaciones'
       ? null
-      : activeScreen === 'anfitriones'
-      ? 'inicio'
       : activeScreen;
 
   if (stage === 'splash') {
@@ -267,8 +268,14 @@ export const App: React.FC = () => {
       onClose={() => setIsHostRegistrationOpen(false)}
       onFinishToHome={() => {
         setIsHostRegistrationOpen(false);
+        setIsHostIncomeOpen(false);
         handleChangeTab('inicio');
       }}
+    />
+  ) : isHostIncomeOpen ? (
+    <HostIncomeView
+      onBack={() => setIsHostIncomeOpen(false)}
+      onStartRegistration={() => setIsHostRegistrationOpen(true)}
     />
   ) : isSearchOverlayOpen ? (
     <SearchOverlay
@@ -329,7 +336,7 @@ export const App: React.FC = () => {
           favoriteIds={favoriteIds}
           onToggleFavorite={handleToggleFavorite}
           onSelectVehicle={setSelectedVehicle}
-          onOpenHostTab={() => setActiveScreen('anfitriones')}
+          onOpenHostTab={() => setIsHostIncomeOpen(true)}
           onOpenSearch={handleOpenSearch}
         />
       );
@@ -365,25 +372,15 @@ export const App: React.FC = () => {
       );
     }
 
-    if (activeScreen === 'perfil') {
-      return (
-        <ProfileScreen
-          favoritesCount={favoriteIds.length}
-          onOpenFavorites={() => handleChangeTab('favoritos')}
-          onOpenReservations={() => handleChangeTab('reservas')}
-          onOpenHost={() => setActiveScreen('anfitriones')}
-          onLogout={handleLogout}
-          theme={theme}
-          onChangeTheme={setTheme}
-        />
-      );
-    }
-
-    // Pantalla de anfitriones: "Convierte tu auto en ingresos"
     return (
-      <HostIncomeView
-        onBack={() => handleChangeTab('inicio')}
-        onStartRegistration={() => setIsHostRegistrationOpen(true)}
+      <ProfileScreen
+        favoritesCount={favoriteIds.length}
+        onOpenFavorites={() => handleChangeTab('favoritos')}
+        onOpenReservations={() => handleChangeTab('reservas')}
+        onOpenHost={() => setIsHostIncomeOpen(true)}
+        onLogout={handleLogout}
+        theme={theme}
+        onChangeTheme={setTheme}
       />
     );
   };

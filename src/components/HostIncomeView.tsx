@@ -59,10 +59,10 @@ export const HostIncomeView: React.FC<HostIncomeViewProps> = ({
   const monthlyEarnings = pricePerDay * daysRented;
 
   return (
-    <div className="w-full min-h-full bg-surface pb-10">
-      <div className="px-4 pt-2 space-y-6">
-        {/* Cabecera minimalista con botón Back */}
-        <header className="flex items-center gap-2.5">
+    <div className="w-full h-full bg-surface overflow-y-auto no-scrollbar pb-10">
+      <div className="px-4 pt-3 space-y-6">
+        {/* Cabecera minimalista solo con botón Back */}
+        <header className="flex items-center">
           <button
             type="button"
             onClick={onBack}
@@ -71,9 +71,6 @@ export const HostIncomeView: React.FC<HostIncomeViewProps> = ({
           >
             <ArrowLeft className="w-4 h-4" strokeWidth={2} />
           </button>
-          <span className="font-heading font-semibold text-xs text-ink-500">
-            Anfitriones GALSA
-          </span>
         </header>
 
         {/* Título directo al grano */}
