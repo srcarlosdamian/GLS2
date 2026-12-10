@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import {
   Briefcase,
   Building2,
+  CarFront,
   Check,
   ChevronLeft,
   ChevronRight,
@@ -12,7 +13,6 @@ import {
   Navigation,
   Plane,
   Search,
-  Sparkles,
   Train,
   X,
   Zap,
@@ -93,7 +93,7 @@ const VEHICLE_TYPE_OPTIONS = [
     title: 'Todos los vehículos',
     subtitle: 'Ver toda la flota disponible',
     value: 'Todos',
-    icon: Sparkles,
+    icon: CarFront,
   },
   {
     id: 'suv',
@@ -600,7 +600,24 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({
               onClick={() => setOpenSection('type')}
               className="btn-primary h-11 px-6 text-sm"
             >
-              Siguiente
+              Continuar
+            </button>
+          </>
+        ) : openSection === 'location' ? (
+          <>
+            <button
+              type="button"
+              onClick={handleClearAll}
+              className="font-heading font-semibold text-sm text-ink-900 underline underline-offset-4 px-1 py-2 shadow-none"
+            >
+              Borrar todo
+            </button>
+            <button
+              type="button"
+              onClick={() => setOpenSection('dates')}
+              className="btn-primary h-11 px-6 text-sm"
+            >
+              Continuar
             </button>
           </>
         ) : (
