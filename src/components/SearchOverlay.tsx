@@ -592,7 +592,7 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({
             <button
               type="button"
               onClick={handleResetDates}
-              className="font-heading font-semibold text-sm text-ink-900 underline underline-offset-4 px-1 py-2 shadow-none"
+              className="btn-base bg-slate-100 hover:bg-slate-200 text-ink-700 h-11 px-5 text-sm focus:outline-none"
             >
               Restablecer
             </button>
@@ -608,10 +608,10 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({
           <>
             <button
               type="button"
-              onClick={handleClearAll}
-              className="font-heading font-semibold text-sm text-ink-900 underline underline-offset-4 px-1 py-2 shadow-none"
+              onClick={onClose}
+              className="btn-base bg-slate-100 hover:bg-slate-200 text-ink-700 h-11 px-5 text-sm focus:outline-none"
             >
-              Borrar todo
+              Cancelar
             </button>
             <button
               type="button"
@@ -625,10 +625,10 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({
           <>
             <button
               type="button"
-              onClick={handleClearAll}
-              className="font-heading font-semibold text-sm text-ink-900 underline underline-offset-4 px-1 py-2 shadow-none"
+              onClick={onClose}
+              className="btn-base bg-slate-100 hover:bg-slate-200 text-ink-700 h-11 px-5 text-sm focus:outline-none"
             >
-              Borrar todo
+              Cancelar
             </button>
             <button
               type="button"
