@@ -58,10 +58,7 @@ const FullWidthVehicleCard: React.FC<{
 }> = ({ vehicle, isFavorite, onToggleFavorite, onSelect }) => {
   const [imageLoaded, setImageLoaded] = useState(false);
 
-  const displayImage =
-    vehicle.id === 'jeep-wrangler-rubicon-2018'
-      ? STUDIO_WRANGLER_THUMB
-      : vehicle.images[0]?.url || STUDIO_WRANGLER_THUMB;
+  const displayImage = vehicle.images[0]?.url || STUDIO_WRANGLER_THUMB;
 
   const primaryType = vehicle.category.split('/')[0].trim();
   const secondaryTag = vehicle.category.split('/')[1]?.trim() || vehicle.useCase;

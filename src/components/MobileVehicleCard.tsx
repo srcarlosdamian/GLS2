@@ -26,10 +26,7 @@ export const MobileVehicleCard: React.FC<MobileVehicleCardProps> = ({
   const isFavorite =
     controlledFavorite !== undefined ? controlledFavorite : internalFavorite;
 
-  const displayImage =
-    vehicle.id === 'jeep-wrangler-rubicon-2018'
-      ? STUDIO_WRANGLER_THUMB
-      : vehicle.images[0]?.url || STUDIO_WRANGLER_THUMB;
+  const displayImage = vehicle.images[0]?.url || STUDIO_WRANGLER_THUMB;
 
   const primaryType = vehicle.category.split('/')[0].trim();
 
@@ -71,7 +68,7 @@ export const MobileVehicleCard: React.FC<MobileVehicleCardProps> = ({
           type="button"
           onClick={toggleFavorite}
           aria-label={isFavorite ? 'Quitar de favoritos' : 'Guardar en favoritos'}
-          className="absolute top-2.5 right-2.5 w-7 h-7 rounded-full bg-white/80 backdrop-blur-sm flex items-center justify-center text-ink-800 shadow-none"
+          className="absolute top-2.5 right-2.5 w-7 h-7 rounded-full bg-surface/85 backdrop-blur-sm flex items-center justify-center text-ink-800 shadow-none"
         >
           <Heart
             className={`w-3.5 h-3.5 transition-colors ${
