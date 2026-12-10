@@ -1,21 +1,21 @@
 import React, { useState } from 'react';
 import {
   ArrowLeft,
+  Calendar,
+  Car,
   Check,
   ChevronDown,
   ChevronUp,
-  DoorOpen,
   Fuel,
   Gauge,
   Heart,
-  Luggage,
   MapPin,
   Minus,
   Plus,
   Share2,
-  ShieldCheck,
   Star,
   Users,
+  X,
 } from 'lucide-react';
 import { Vehicle } from '../types/vehicle';
 
@@ -41,6 +41,7 @@ export const VehicleDetailScreen: React.FC<VehicleDetailScreenProps> = ({
   const [days, setDays] = useState(3);
   const [summaryExpanded, setSummaryExpanded] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [termsModalOpen, setTermsModalOpen] = useState(false);
 
   const photos =
     vehicle.id === 'jeep-wrangler-rubicon-2018'
@@ -59,8 +60,9 @@ export const VehicleDetailScreen: React.FC<VehicleDetailScreenProps> = ({
   const serviceFee = Math.round(baseSubtotal * 0.33);
   const totalEstimated = baseSubtotal + serviceFee;
 
-  const primaryType = vehicle.category.split('/')[0].trim();
-  const secondaryTag = vehicle.category.split('/')[1]?.trim() || vehicle.useCase;
+  const ratingScore = vehicle.rating?.toFixed(2) ?? '4.95';
+  const reviewCount = vehicle.reviewCount ?? 42;
+  const primaryCategory = vehicle.category.split('/')[0].trim();
 
   const handleShare = () => {
     if (typeof navigator !== 'undefined' && navigator.clipboard) {
@@ -149,141 +151,207 @@ export const VehicleDetailScreen: React.FC<VehicleDetailScreenProps> = ({
           </div>
         </div>
 
-        {/* Información principal del vehículo */}
+        {/* Información principal del vehículo (1:1 con GALSA v1) */}
         <div className="px-4 pt-5 space-y-6">
-          <section className="space-y-2.5">
-            <div className="flex items-center justify-between gap-2 text-xs font-heading font-medium text-ink-500">
-              <span>
-                {primaryType} · {vehicle.year} · {secondaryTag}
-              </span>
-              <span className="inline-flex items-center gap-1 text-ink-900 font-semibold tabular-nums">
-                <Star className="w-3.5 h-3.5 fill-cta-300 text-cta-300" />
-                {vehicle.rating?.toFixed(2) ?? '4.95'}
-                {vehicle.reviewCount ? (
-                  <span className="text-ink-400 font-normal">
-                    ({vehicle.reviewCount})
-                  </span>
-                ) : null}
-              </span>
-            </div>
-
-            <h1 className="font-heading font-extrabold text-[24px] text-ink-900 leading-tight tracking-tight">
-              {vehicle.make} {vehicle.model}
-            </h1>
-
-            <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-              <span className="inline-flex items-center gap-1 bg-slate-100 text-ink-700 text-[11.5px] font-heading px-2.5 py-1 rounded-lg">
-                <Users className="w-3.5 h-3.5 text-ink-500" strokeWidth={1.6} />
-                {vehicle.seats} plazas
-              </span>
-              <span className="inline-flex items-center gap-1 bg-slate-100 text-ink-700 text-[11.5px] font-heading px-2.5 py-1 rounded-lg">
-                <Gauge className="w-3.5 h-3.5 text-ink-500" strokeWidth={1.6} />
-                {vehicle.transmission}
-              </span>
-              <span className="inline-flex items-center gap-1 bg-slate-100 text-ink-700 text-[11.5px] font-heading px-2.5 py-1 rounded-lg">
-                <Fuel className="w-3.5 h-3.5 text-ink-500" strokeWidth={1.6} />
-                {vehicle.fuel}
-              </span>
-            </div>
-
-            <div className="flex items-center gap-1.5 text-xs font-heading text-ink-800 pt-1">
-              <MapPin className="w-4 h-4 text-cta shrink-0" strokeWidth={1.8} />
-              <span>{vehicle.location}</span>
-            </div>
-          </section>
-
-          {/* Anfitrión / Flota verificada */}
-          <section className="py-4 border-y border-edge-light flex items-center justify-between gap-3">
-            <div className="flex items-center gap-3 min-w-0">
-              <div className="w-10 h-10 rounded-full bg-cta-50 text-cta flex items-center justify-center shrink-0">
-                <ShieldCheck className="w-5 h-5" strokeWidth={1.8} />
-              </div>
-              <div className="min-w-0">
-                <p className="font-heading font-bold text-sm text-ink-900 truncate">
-                  {vehicle.host.name}
-                </p>
-                <p className="font-sans text-xs text-ink-500 truncate">
-                  {vehicle.host.role} · Entrega sin filas
-                </p>
+          {/* Título, metadata y descripción */}
+          <section className="pb-5 border-b border-edge-light space-y-3">
+            <div>
+              <h1 className="font-heading font-extrabold text-[24px] text-ink-900 leading-tight tracking-tight">
+                {vehicle.make} {vehicle.model} {vehicle.year}
+              </h1>
+              <div className="flex items-center gap-1.5 mt-1.5 text-xs font-sans text-ink-600 flex-wrap">
+                <span className="inline-flex items-center gap-1 text-ink-900 font-semibold tabular-nums">
+                  <Star className="w-3.5 h-3.5 fill-cta-300 text-cta-300" />
+                  {ratingScore}
+                </span>
+                <span>·</span>
+                <span>{reviewCount} evaluaciones</span>
+                <span>·</span>
+                <span>{vehicle.category}</span>
+                <span>·</span>
+                <span className="inline-flex items-center gap-1 text-ink-500">
+                  <MapPin className="w-3.5 h-3.5 shrink-0" strokeWidth={1.7} />
+                  <span>Durango, México (Sucursal Plaza 450)</span>
+                </span>
               </div>
             </div>
-            <span className="px-2.5 py-1 rounded-full bg-cta-50 text-cta font-heading font-semibold text-[11px] shrink-0">
-              Verificado
-            </span>
-          </section>
 
-          {/* Descripción */}
-          <section className="space-y-2">
-            <h2 className="font-heading font-bold text-base text-ink-900">
-              Acerca de este vehículo
-            </h2>
-            <p className="font-sans text-xs text-ink-600 leading-relaxed">
-              {vehicle.description}
+            <p className="font-sans text-[13px] text-ink-600 leading-relaxed">
+              {vehicle.make} {vehicle.model} {vehicle.year} verificado para entrega inmediata sin filas en México. Kilometraje libre, contrato digital firmado desde tu celular y depósito reembolsable.
             </p>
           </section>
 
-          {/* Especificaciones rápidas */}
-          <section className="space-y-2.5">
-            <h2 className="font-heading font-bold text-base text-ink-900">
-              Especificaciones
+          {/* Lo que ofrece este vehículo */}
+          <section className="space-y-3">
+            <h2 className="font-heading font-bold text-[17px] text-ink-900">
+              Lo que ofrece este vehículo
             </h2>
             <div className="grid grid-cols-2 gap-2.5">
-              <div className="rounded-xl bg-slate-50 p-3 flex items-center gap-2.5">
-                <DoorOpen className="w-4 h-4 text-ink-600 shrink-0" strokeWidth={1.6} />
-                <div>
-                  <p className="text-[11px] font-sans text-ink-500">Puertas</p>
-                  <p className="text-xs font-heading font-semibold text-ink-900">
-                    {vehicle.specs.doors} puertas
-                  </p>
-                </div>
+              <div className="flex items-center gap-2.5 p-3 rounded-xl bg-slate-50">
+                <Users className="w-4 h-4 text-ink-700 shrink-0" strokeWidth={1.7} />
+                <span className="text-xs font-heading font-medium text-ink-800">
+                  {vehicle.seats} asientos
+                </span>
               </div>
-              <div className="rounded-xl bg-slate-50 p-3 flex items-center gap-2.5">
-                <Luggage className="w-4 h-4 text-ink-600 shrink-0" strokeWidth={1.6} />
-                <div>
-                  <p className="text-[11px] font-sans text-ink-500">Equipaje</p>
-                  <p className="text-xs font-heading font-semibold text-ink-900">
-                    {vehicle.specs.luggage} maletas
-                  </p>
-                </div>
+              <div className="flex items-center gap-2.5 p-3 rounded-xl bg-slate-50">
+                <Fuel className="w-4 h-4 text-ink-700 shrink-0" strokeWidth={1.7} />
+                <span className="text-xs font-heading font-medium text-ink-800 truncate">
+                  Combustible {vehicle.fuel.toLowerCase()}
+                </span>
+              </div>
+              <div className="flex items-center gap-2.5 p-3 rounded-xl bg-slate-50">
+                <Calendar className="w-4 h-4 text-ink-700 shrink-0" strokeWidth={1.7} />
+                <span className="text-xs font-heading font-medium text-ink-800">
+                  Año modelo {vehicle.year}
+                </span>
+              </div>
+              <div className="flex items-center gap-2.5 p-3 rounded-xl bg-slate-50">
+                <Gauge className="w-4 h-4 text-ink-700 shrink-0" strokeWidth={1.7} />
+                <span className="text-xs font-heading font-medium text-ink-800 truncate">
+                  Transmisión {vehicle.transmission.toLowerCase()}
+                </span>
+              </div>
+              <div className="col-span-2 flex items-center gap-2.5 p-3 rounded-xl bg-slate-50">
+                <Car className="w-4 h-4 text-ink-700 shrink-0" strokeWidth={1.7} />
+                <span className="text-xs font-heading font-medium text-ink-800">
+                  Carrocería {primaryCategory}
+                </span>
               </div>
             </div>
           </section>
 
-          {/* Incluye */}
-          <section className="space-y-2.5">
-            <h2 className="font-heading font-bold text-base text-ink-900">
-              Qué incluye tu renta
+          {/* Características y condiciones de uso (checks neutros) */}
+          <section className="pt-5 border-t border-edge-light space-y-3">
+            <h2 className="font-heading font-bold text-[17px] text-ink-900">
+              Características y condiciones de uso
             </h2>
-            <ul className="space-y-2">
-              {vehicle.features.map((feat) => (
-                <li
-                  key={feat}
-                  className="flex items-start gap-2.5 text-xs font-sans text-ink-600 leading-snug"
-                >
-                  <Check
-                    className="w-4 h-4 text-cta shrink-0 mt-0.5"
-                    strokeWidth={2}
-                  />
-                  <span>{feat}</span>
-                </li>
-              ))}
+            <ul className="space-y-2.5 text-xs font-sans text-ink-600">
+              <li className="flex items-start gap-2.5">
+                <Check className="w-4 h-4 text-ink-700 shrink-0 mt-0.5" strokeWidth={1.9} />
+                <span>Kilometraje libre.</span>
+              </li>
+              <li className="flex items-start gap-2.5">
+                <Check className="w-4 h-4 text-ink-700 shrink-0 mt-0.5" strokeWidth={1.9} />
+                <span>Combustible: se entrega y devuelve con el mismo nivel.</span>
+              </li>
+              <li className="flex items-start gap-2.5">
+                <Check className="w-4 h-4 text-ink-700 shrink-0 mt-0.5" strokeWidth={1.9} />
+                <span>Edad mínima del conductor: 21 años con licencia vigente.</span>
+              </li>
+              <li className="flex items-start gap-2.5">
+                <Check className="w-4 h-4 text-ink-700 shrink-0 mt-0.5" strokeWidth={1.9} />
+                <span>Depósito en garantía reembolsable al cierre sin incidencias.</span>
+              </li>
+              <li className="flex items-start gap-2.5">
+                <Check className="w-4 h-4 text-ink-700 shrink-0 mt-0.5" strokeWidth={1.9} />
+                <span>Prohibido fumar dentro de la unidad.</span>
+              </li>
             </ul>
           </section>
 
-          {/* Reglas y condiciones */}
-          <section className="space-y-2.5">
-            <h2 className="font-heading font-bold text-base text-ink-900">
+          {/* Reglas y condiciones (checks neutros + link a términos completos) */}
+          <section className="pt-5 border-t border-edge-light space-y-3">
+            <h2 className="font-heading font-bold text-[17px] text-ink-900">
               Reglas y condiciones
             </h2>
-            <div className="rounded-2xl border border-edge p-4 space-y-2.5">
-              {vehicle.rules.slice(0, 3).map((rule) => (
-                <p
-                  key={rule}
-                  className="text-xs font-sans text-ink-600 leading-relaxed"
-                >
-                  • {rule}
+            <ul className="space-y-2.5 text-xs font-sans text-ink-600 leading-relaxed">
+              <li className="flex items-start gap-2.5">
+                <Check className="w-4 h-4 text-ink-700 shrink-0 mt-0.5" strokeWidth={1.9} />
+                <span>
+                  Documentación verificada antes de la entrega (licencia, identificación y comprobante).
+                </span>
+              </li>
+              <li className="flex items-start gap-2.5">
+                <Check className="w-4 h-4 text-ink-700 shrink-0 mt-0.5" strokeWidth={1.9} />
+                <span>Contrato digital firmado por ambas partes con validez legal.</span>
+              </li>
+              <li className="flex items-start gap-2.5">
+                <Check className="w-4 h-4 text-ink-700 shrink-0 mt-0.5" strokeWidth={1.9} />
+                <span>
+                  Cancelaciones: Las cancelaciones realizadas con más de 48 horas de anticipación reciben reembolso completo. Cancelaciones posteriores están sujetas a cargos parciales según el tiempo restante para el inicio de la renta.
+                </span>
+              </li>
+              <li className="flex items-start gap-2.5">
+                <Check className="w-4 h-4 text-ink-700 shrink-0 mt-0.5" strokeWidth={1.9} />
+                <span>Multas y peajes durante la renta corren por cuenta del cliente.</span>
+              </li>
+              <li className="flex items-start gap-2.5">
+                <Check className="w-4 h-4 text-ink-700 shrink-0 mt-0.5" strokeWidth={1.9} />
+                <span>
+                  Cualquier daño se documenta con evidencia fotográfica en la devolución.
+                </span>
+              </li>
+            </ul>
+
+            <div className="bg-slate-50 rounded-xl px-4 py-3 text-xs font-sans text-ink-600">
+              Consulta los{' '}
+              <button
+                type="button"
+                onClick={() => setTermsModalOpen(true)}
+                className="font-heading font-bold text-ink-900 hover:text-cta underline underline-offset-2 shadow-none"
+              >
+                términos y condiciones
+              </button>{' '}
+              completos.
+            </div>
+          </section>
+
+          {/* Checklist controlado */}
+          <section className="pt-5 border-t border-edge-light space-y-3">
+            <h2 className="font-heading font-bold text-[17px] text-ink-900">
+              Checklist controlado
+            </h2>
+            <ul className="space-y-2.5 text-xs font-sans text-ink-600">
+              <li className="flex items-start gap-2.5">
+                <Check className="w-4 h-4 text-ink-700 shrink-0 mt-0.5" strokeWidth={1.9} />
+                <span>Fotos de estado exterior e interior.</span>
+              </li>
+              <li className="flex items-start gap-2.5">
+                <Check className="w-4 h-4 text-ink-700 shrink-0 mt-0.5" strokeWidth={1.9} />
+                <span>Registro de kilometraje de salida y entrada.</span>
+              </li>
+              <li className="flex items-start gap-2.5">
+                <Check className="w-4 h-4 text-ink-700 shrink-0 mt-0.5" strokeWidth={1.9} />
+                <span>Nivel de combustible verificado.</span>
+              </li>
+              <li className="flex items-start gap-2.5">
+                <Check className="w-4 h-4 text-ink-700 shrink-0 mt-0.5" strokeWidth={1.9} />
+                <span>Firma digital de entrega y devolución.</span>
+              </li>
+            </ul>
+          </section>
+
+          {/* Calificaciones y opiniones */}
+          <section className="pt-5 border-t border-edge-light space-y-3">
+            <div className="flex items-center gap-2">
+              <Star className="w-4 h-4 fill-cta-300 text-cta-300" />
+              <h2 className="font-heading font-bold text-[17px] text-ink-900">
+                {ratingScore} · {reviewCount} evaluaciones
+              </h2>
+            </div>
+            <div className="space-y-2.5">
+              <div className="p-3.5 rounded-2xl border border-edge-light bg-slate-50/60 dark:bg-subtle space-y-1.5">
+                <div className="flex items-center justify-between">
+                  <span className="font-heading font-bold text-xs text-ink-900">
+                    Alejandro M.
+                  </span>
+                  <span className="text-[11px] text-ink-400 font-sans">Oct 2026</span>
+                </div>
+                <p className="text-xs font-sans text-ink-600 leading-relaxed">
+                  "Entrega puntual en Plaza 450, el auto impecable y la firma del contrato desde el celular tomó menos de dos minutos."
                 </p>
-              ))}
+              </div>
+              <div className="p-3.5 rounded-2xl border border-edge-light bg-slate-50/60 dark:bg-subtle space-y-1.5">
+                <div className="flex items-center justify-between">
+                  <span className="font-heading font-bold text-xs text-ink-900">
+                    Valeria R.
+                  </span>
+                  <span className="text-[11px] text-ink-400 font-sans">Sep 2026</span>
+                </div>
+                <p className="text-xs font-sans text-ink-600 leading-relaxed">
+                  "Excelente trato y depósito liberado al instante en la devolución tras revisar el checklist fotográfico."
+                </p>
+              </div>
             </div>
           </section>
         </div>
@@ -387,6 +455,61 @@ export const VehicleDetailScreen: React.FC<VehicleDetailScreenProps> = ({
           </button>
         </div>
       </div>
+
+      {/* Modal de Términos y Condiciones completos */}
+      {termsModalOpen && (
+        <div className="absolute inset-0 z-50 bg-black/50 backdrop-blur-[2px] flex items-end">
+          <div className="w-full bg-surface rounded-t-[24px] max-h-[82%] flex flex-col overflow-hidden">
+            <header className="px-4 py-3.5 border-b border-edge-light flex items-center justify-between">
+              <h3 className="font-heading font-bold text-base text-ink-900">
+                Términos y condiciones
+              </h3>
+              <button
+                type="button"
+                onClick={() => setTermsModalOpen(false)}
+                aria-label="Cerrar términos"
+                className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-ink-700 shadow-none"
+              >
+                <X className="w-4 h-4" strokeWidth={2} />
+              </button>
+            </header>
+            <div className="p-4 overflow-y-auto no-scrollbar space-y-3 text-xs font-sans text-ink-600 leading-relaxed">
+              <div>
+                <p className="font-heading font-bold text-ink-900">
+                  1. Objeto y Operación
+                </p>
+                <p className="mt-1">
+                  GALSA Rent opera en México facilitando la renta de vehículos propios y de anfitriones verificados con entrega oficial en Sucursal Plaza 450, Durango, Dgo.
+                </p>
+              </div>
+              <div>
+                <p className="font-heading font-bold text-ink-900">
+                  2. Tarifas y Estructura de Cobro
+                </p>
+                <p className="mt-1">
+                  El cliente cubre los días de renta más una tarifa de servicio del 33% (IVA incluido) destinada a validación tecnológica, cobertura y operación.
+                </p>
+              </div>
+              <div>
+                <p className="font-heading font-bold text-ink-900">
+                  3. Requisitos del Conductor
+                </p>
+                <p className="mt-1">
+                  Licencia de conducir vigente (mínimo 2 años), identificación oficial (INE o pasaporte), comprobante de domicilio (máximo 3 meses) y edad mínima de 21 años.
+                </p>
+              </div>
+              <div>
+                <p className="font-heading font-bold text-ink-900">
+                  4. Depósito en Garantía y Cancelaciones
+                </p>
+                <p className="mt-1">
+                  El depósito en garantía se devuelve al 100% al entregar el auto en Sucursal Plaza 450 tras cotejo del checklist fotográfico. Cancelaciones con más de 48 horas de anticipación reciben reembolso completo.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
