@@ -102,7 +102,8 @@ export const VehicleDetailScreen: React.FC<VehicleDetailScreenProps> = ({
   const [pickupTime, setPickupTime] = useState('08:00');
   const [returnTime, setReturnTime] = useState('18:00');
   const [summaryExpanded, setSummaryExpanded] = useState(false);
-  const [copied, setCopied] = useState(false);
+  const [shareModalOpen, setShareModalOpen] = useState(false);
+  const [linkCopied, setLinkCopied] = useState(false);
   const [termsModalOpen, setTermsModalOpen] = useState(false);
 
   const galleryRef = useRef<HTMLDivElement>(null);
@@ -178,12 +179,14 @@ export const VehicleDetailScreen: React.FC<VehicleDetailScreenProps> = ({
   const reviewCount = vehicle.reviewCount ?? 42;
   const primaryCategory = vehicle.category.split('/')[0].trim();
 
-  const handleShare = () => {
+  const shareUrl = `https://galsarent.com.mx/vehiculos/${vehicle.slug}`;
+
+  const handleCopyLink = () => {
     if (typeof navigator !== 'undefined' && navigator.clipboard) {
-      navigator.clipboard.writeText(window.location.href).catch(() => {});
+      navigator.clipboard.writeText(shareUrl).catch(() => {});
     }
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    setLinkCopied(true);
+    setTimeout(() => setLinkCopied(false), 2000);
   };
 
   return (
@@ -204,15 +207,11 @@ export const VehicleDetailScreen: React.FC<VehicleDetailScreenProps> = ({
           <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={handleShare}
+              onClick={() => setShareModalOpen(true)}
               aria-label="Compartir vehículo"
               className="w-9 h-9 rounded-full bg-slate-100 flex items-center justify-center text-ink-900 active:scale-95 transition-transform shadow-none"
             >
-              {copied ? (
-                <Check className="w-4 h-4 text-emerald-600" strokeWidth={2.2} />
-              ) : (
-                <Share2 className="w-4 h-4" strokeWidth={1.8} />
-              )}
+              <Share2 className="w-4 h-4" strokeWidth={1.8} />
             </button>
 
             <button
@@ -751,6 +750,45 @@ export const VehicleDetailScreen: React.FC<VehicleDetailScreenProps> = ({
           </div>
         )}
       </div>
+
+      {/* MODAL DE COMPARTIR (1:1 con GALSA v1) */}
+      {shareModalOpen && (
+        <div
+          onClick={() => setShareModalOpen(false)}
+          className="absolute inset-0 z-50 bg-black/60 backdrop-blur-[1px] flex items-center justify-center p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-surface rounded-2xl max-w-sm w-full p-5 space-y-4 border border-edge"
+          >
+            <div className="flex justify-between items-center">
+              <h4 className="font-heading font-bold text-base text-ink-900">
+                Compartir vehículo
+              </h4>
+              <button
+                type="button"
+                onClick={() => setShareModalOpen(false)}
+                aria-label="Cerrar compartir"
+                className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-ink-700 shadow-none"
+              >
+                <X className="w-4 h-4" strokeWidth={2} />
+              </button>
+            </div>
+            <div className="p-3 bg-slate-50 dark:bg-subtle rounded-xl border border-edge flex justify-between items-center gap-2">
+              <span className="text-xs font-sans text-ink-600 truncate">
+                {shareUrl}
+              </span>
+              <button
+                type="button"
+                onClick={handleCopyLink}
+                className="text-xs font-heading font-bold text-cta dark:text-cta-300 shrink-0 shadow-none"
+              >
+                {linkCopied ? '¡Copiado!' : 'Copiar'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Modal de Términos y Condiciones completos */}
       {termsModalOpen && (
