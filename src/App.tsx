@@ -68,6 +68,7 @@ export const App: React.FC = () => {
   const [isSearchOverlayOpen, setIsSearchOverlayOpen] = useState(false);
   const [isHostIncomeOpen, setIsHostIncomeOpen] = useState(false);
   const [isHostRegistrationOpen, setIsHostRegistrationOpen] = useState(false);
+  const [isProfileSubView, setIsProfileSubView] = useState(false);
   const [searchInitialSection, setSearchInitialSection] =
     useState<AccordionSection>('location');
   const [activeFilterSheet, setActiveFilterSheet] = useState<
@@ -195,7 +196,8 @@ export const App: React.FC = () => {
     setStage('splash');
   };
 
-  const showGlobalHeader = !(activeScreen === 'inicio' && isSearchResultsMode);
+  const showGlobalHeader =
+    !(activeScreen === 'inicio' && isSearchResultsMode) && !isProfileSubView;
 
   const highlightedTab: MobileTabId | null =
     isSearchOverlayOpen || (activeScreen === 'inicio' && isSearchResultsMode)
@@ -376,9 +378,9 @@ export const App: React.FC = () => {
       <ProfileScreen
         favoritesCount={favoriteIds.length}
         onOpenFavorites={() => handleChangeTab('favoritos')}
-        onOpenReservations={() => handleChangeTab('reservas')}
         onOpenHost={() => setIsHostIncomeOpen(true)}
         onLogout={handleLogout}
+        onSubViewActiveChange={setIsProfileSubView}
         theme={theme}
         onChangeTheme={setTheme}
       />
@@ -388,10 +390,12 @@ export const App: React.FC = () => {
   return (
     <DevicePreviewShell
       bottomBar={
-        <BottomTabBar
-          activeTab={highlightedTab}
-          onChangeTab={handleChangeTab}
-        />
+        isProfileSubView ? undefined : (
+          <BottomTabBar
+            activeTab={highlightedTab}
+            onChangeTab={handleChangeTab}
+          />
+        )
       }
       overlay={activeOverlay}
     >

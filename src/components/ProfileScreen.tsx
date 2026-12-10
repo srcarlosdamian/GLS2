@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import {
   ArrowLeft,
-  Calendar,
   CarFront,
   CheckCircle2,
+  ChevronDown,
   ChevronRight,
   Clock,
   FileCheck,
@@ -11,37 +11,106 @@ import {
   Heart,
   HelpCircle,
   LogOut,
+  Mail,
   MapPin,
   Moon,
+  Phone,
   Shield,
   Sun,
   Upload,
   User,
 } from 'lucide-react';
 import { VEHICLES } from '../data/vehicles';
-import { GalsaReservation, getGalsaReservations } from '../data/reservations';
 import { MobileVehicleCard } from './MobileVehicleCard';
-import { ReservationDetailView } from './ReservationDetailView';
 
 type ProfileSubView =
   | 'main'
   | 'datos'
-  | 'reservas'
   | 'documentos'
   | 'favoritos'
   | 'seguridad'
   | 'ayuda'
   | 'legal';
 
-const STUDIO_WRANGLER_THUMB =
-  'https://uurhxdxqtlistawucaqs.supabase.co/storage/v1/object/public/services/nocode-1793239505248-1-car.webp';
+const HELP_FAQS = [
+  {
+    question: '¿Qué documentos necesito para recoger el auto?',
+    answer:
+      'Solo requieres: licencia de conducir vigente, identificación oficial (INE o pasaporte), comprobante de domicilio reciente (no mayor a 3 meses) y método de pago para el depósito reembolsable.',
+  },
+  {
+    question: '¿Cómo y cuándo se devuelve el depósito en garantía?',
+    answer:
+      'El depósito en garantía se libera íntegramente al momento de devolver la unidad en Sucursal Plaza 450, tras cotejar el checklist digital de entrega y devolución sin incidencias.',
+  },
+  {
+    question: '¿Qué incluye la tarifa total mostrada?',
+    answer:
+      'Incluye los días de renta seleccionados, kilometraje libre en territorio nacional, seguro de cobertura amplia y tarifa de servicio con IVA incluido. Cero costos sorpresa.',
+  },
+  {
+    question: '¿Puedo cancelar o modificar las fechas de mi reserva?',
+    answer:
+      'Sí. Las cancelaciones con más de 48 horas de anticipación reciben reembolso del 100%. Para modificaciones de fecha y horario puedes contactarnos por teléfono o correo.',
+  },
+  {
+    question: '¿Dónde se entrega y devuelve físicamente el vehículo?',
+    answer:
+      'En nuestra sucursal oficial de Plaza 450, en Blvd. Guadiana, Durango, Dgo. La entrega toma menos de 5 minutos gracias a tu contrato y validación previa.',
+  },
+];
+
+const LEGAL_ACCORDION_ITEMS = [
+  {
+    id: 'terms-1',
+    group: 'Términos y Condiciones',
+    title: '1. Objeto y Operación',
+    body: 'GALSA Rent opera una plataforma tecnológica en México que facilita la renta de vehículos propios y el marketplace de autos de anfitriones verificados, contando con nuestra Sucursal Plaza 450 en Durango, Dgo., como punto físico oficial de entrega y recepción.',
+  },
+  {
+    id: 'terms-2',
+    group: 'Términos y Condiciones',
+    title: '2. Tarifas, Anfitriones y Estructura de Cobro',
+    body: 'El cliente cubre el importe de los días de renta según la tarifa diaria del vehículo más una tarifa de servicio del 33% (IVA incluido) destinada a validación tecnológica, cobertura y operación. En el programa de anfitriones, GALSA revisa cada solicitud en un plazo de 24 a 48 horas; el anfitrión recibe el 100% de la tarifa diaria que establece, depositada en la cuenta bancaria registrada en la app, mientras la tarifa de servicio del 33% la paga el cliente.',
+  },
+  {
+    id: 'terms-3',
+    group: 'Términos y Condiciones',
+    title: '3. Requisitos del Conductor',
+    body: 'Para conducir las unidades se requiere: licencia de conducir vigente con antigüedad mínima de 2 años, identificación oficial (INE o pasaporte), comprobante de domicilio no mayor a 3 meses y edad mínima de 21 años cumplidos.',
+  },
+  {
+    id: 'terms-4',
+    group: 'Términos y Condiciones',
+    title: '4. Depósito en Garantía y Cancelaciones',
+    body: 'El depósito en garantía se retiene de forma temporal y se devuelve al 100% al momento de la entrega en Sucursal Plaza 450 tras cotejo del checklist fotográfico. Las cancelaciones con más de 48 horas de anticipación son 100% reembolsables.',
+  },
+  {
+    id: 'privacy-1',
+    group: 'Aviso de Privacidad Integral (LFPDPPP)',
+    title: '1. Responsable del Tratamiento',
+    body: 'GALSA Rent, con domicilio de atención en Sucursal Plaza 450, Blvd. Guadiana, Durango, Dgo., México, es responsable del tratamiento legítimo, controlado e informado de sus datos personales.',
+  },
+  {
+    id: 'privacy-2',
+    group: 'Aviso de Privacidad Integral (LFPDPPP)',
+    title: '2. Finalidades Primarias',
+    body: 'Los datos recabados (nombre, teléfono, correo electrónico, identificación oficial INE, licencia de conducir, comprobante domiciliario, documentos vehiculares y datos bancarios de anfitriones) son utilizados estrictamente para: validar la identidad de conductores y anfitriones, verificar la propiedad de cada vehículo antes de su publicación, elaborar el contrato mercantil digital y procesar pagos, reembolsos de depósitos y liquidaciones bancarias.',
+  },
+  {
+    id: 'privacy-3',
+    group: 'Aviso de Privacidad Integral (LFPDPPP)',
+    title: '3. Derechos ARCO',
+    body: 'Usted podrá ejercer en cualquier momento sus derechos de Acceso, Rectificación, Cancelación y Oposición enviando una solicitud formal a soporte@galsarent.com.mx.',
+  },
+];
 
 interface ProfileScreenProps {
   favoritesCount: number;
   onOpenFavorites: () => void;
-  onOpenReservations: () => void;
   onOpenHost: () => void;
   onLogout: () => void;
+  onSubViewActiveChange?: (active: boolean) => void;
   theme: 'light' | 'dark';
   onChangeTheme: (theme: 'light' | 'dark') => void;
 }
@@ -49,9 +118,9 @@ interface ProfileScreenProps {
 export const ProfileScreen: React.FC<ProfileScreenProps> = ({
   favoritesCount,
   onOpenFavorites,
-  onOpenReservations,
   onOpenHost,
   onLogout,
+  onSubViewActiveChange,
   theme,
   onChangeTheme,
 }) => {
@@ -67,8 +136,15 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
   const [tempVal, setTempVal] = useState('');
 
   const [licenseUploaded, setLicenseUploaded] = useState(false);
-  const [selectedProfileReservation, setSelectedProfileReservation] =
-    useState<GalsaReservation | null>(null);
+  const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
+  const [openLegalId, setOpenLegalId] = useState<string | null>('terms-1');
+
+  useEffect(() => {
+    onSubViewActiveChange?.(subView !== 'main');
+    return () => {
+      onSubViewActiveChange?.(false);
+    };
+  }, [subView, onSubViewActiveChange]);
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -95,7 +171,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
   ];
 
   const SubHeader: React.FC<{ title: string }> = ({ title }) => (
-    <header className="px-4 pt-4 pb-4 flex items-center gap-3">
+    <header className="px-4 pt-3 pb-4 space-y-3.5">
       <button
         type="button"
         onClick={() => {
@@ -103,11 +179,13 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
           setSubView('main');
         }}
         aria-label="Volver a Perfil"
-        className="w-9 h-9 rounded-full bg-slate-100 flex items-center justify-center text-ink-900 active:scale-95 transition-transform shadow-none"
+        className="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-ink-900 active:scale-95 transition-all shadow-none"
       >
         <ArrowLeft className="w-4 h-4" strokeWidth={2} />
       </button>
-      <h1 className="font-heading font-bold text-lg text-ink-900">{title}</h1>
+      <h1 className="font-heading font-extrabold text-[24px] text-ink-900 tracking-tight leading-tight">
+        {title}
+      </h1>
     </header>
   );
 
@@ -166,87 +244,6 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
               </div>
             );
           })}
-        </div>
-      </div>
-    );
-  }
-
-  // SUBVISTA: MIS RESERVACIONES (dentro de Perfil, con botón Back y detalle completo)
-  if (subView === 'reservas') {
-    if (selectedProfileReservation) {
-      return (
-        <ReservationDetailView
-          reservation={selectedProfileReservation}
-          onBack={() => setSelectedProfileReservation(null)}
-        />
-      );
-    }
-
-    const profileReservations = getGalsaReservations();
-
-    return (
-      <div className="w-full min-h-full bg-surface pb-10">
-        <SubHeader title="Mis reservaciones" />
-        <div className="px-4 space-y-3.5">
-          <p className="font-sans text-xs text-ink-600 leading-relaxed">
-            Historial de tus rentas activas y anteriores en GALSA Rent.
-          </p>
-
-          <div className="space-y-3">
-            {profileReservations.map((res) => (
-              <button
-                key={res.id}
-                type="button"
-                onClick={() => setSelectedProfileReservation(res)}
-                className="w-full rounded-2xl border border-edge p-3.5 space-y-3 text-left active:scale-[0.99] transition-transform shadow-none"
-              >
-                <div className="flex items-center gap-3">
-                  <div className="w-16 h-16 rounded-xl overflow-hidden bg-slate-100 shrink-0">
-                    <img
-                      src={res.image}
-                      alt={res.vehicleTitle}
-                      loading="lazy"
-                      className="w-full h-full object-cover"
-                    />
-                  </div>
-                  <div className="flex-1 min-w-0 space-y-1">
-                    <span
-                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-heading font-semibold ${
-                        res.status === 'active'
-                          ? 'bg-cta-50 text-cta'
-                          : res.status === 'pending'
-                          ? 'bg-amber-50 text-amber-800'
-                          : 'bg-slate-100 text-ink-700'
-                      }`}
-                    >
-                      {res.status === 'active' || res.status === 'completed' ? (
-                        <CheckCircle2 className="w-3 h-3" strokeWidth={2} />
-                      ) : (
-                        <Clock className="w-3 h-3" strokeWidth={2} />
-                      )}
-                      <span className="truncate">{res.statusLabel}</span>
-                    </span>
-                    <p className="font-heading font-bold text-sm text-ink-900 leading-snug truncate">
-                      Reserva {res.folio} · {res.vehicleTitle}
-                    </p>
-                    <p className="font-sans text-[11.5px] text-ink-500 truncate">
-                      {res.datesSummary} · {res.days} días
-                    </p>
-                  </div>
-                </div>
-
-                <div className="pt-2.5 border-t border-edge-light flex items-center justify-between gap-2 text-xs">
-                  <span className="inline-flex items-center gap-1 text-ink-500 font-sans truncate">
-                    <MapPin className="w-3.5 h-3.5 shrink-0" strokeWidth={1.6} />
-                    <span className="truncate">{res.location}</span>
-                  </span>
-                  <span className="font-heading font-bold text-ink-900 tabular-nums shrink-0">
-                    ${res.totalPrice.toLocaleString('es-MX')} MXN
-                  </span>
-                </div>
-              </button>
-            ))}
-          </div>
         </div>
       </div>
     );
@@ -347,56 +344,28 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
     );
   }
 
-  // SUBVISTA: SEGURIDAD / AYUDA / LEGAL
-  if (subView === 'seguridad' || subView === 'ayuda' || subView === 'legal') {
-    const contentMap = {
-      seguridad: {
-        title: 'Seguridad',
-        items: [
-          {
-            heading: 'Correo verificado',
-            body: `${email} está vinculado a tu cuenta GALSA Rent para recibir contratos digitales y comprobantes.`,
-          },
-          {
-            heading: 'Contraseña de acceso',
-            body: 'Puedes restablecer tu contraseña en cualquier momento desde la pantalla de inicio de sesión.',
-          },
-        ],
+  // SUBVISTA: SEGURIDAD Y PRIVACIDAD
+  if (subView === 'seguridad') {
+    const securityItems = [
+      {
+        heading: 'Correo verificado',
+        body: `${email} está vinculado a tu cuenta GALSA Rent para recibir contratos digitales y comprobantes.`,
       },
-      ayuda: {
-        title: 'Recibe ayuda',
-        items: [
-          {
-            heading: 'Sucursal Plaza 450, Durango',
-            body: 'Blvd. Guadiana, Plaza 450, Durango, Dgo. Horario de entrega y devolución: Lunes a Domingo de 8:00 a 20:00 h.',
-          },
-          {
-            heading: 'Cancelaciones',
-            body: 'Cancelación gratuita con más de 48 horas de anticipación. Depósito en garantía 100% reembolsable al cierre.',
-          },
-        ],
+      {
+        heading: 'Contraseña de acceso',
+        body: 'Puedes restablecer tu contraseña en cualquier momento desde la pantalla de inicio de sesión.',
       },
-      legal: {
-        title: 'Legal y privacidad',
-        items: [
-          {
-            heading: 'Contrato mercantil digital',
-            body: 'Todas las rentas en GALSA Rent se respaldan con firma electrónica legal y checklist fotográfico en entrega.',
-          },
-          {
-            heading: 'Aviso de privacidad',
-            body: 'Tus documentos (INE, licencia y comprobante) se resguardan exclusivamente para verificación de identidad.',
-          },
-        ],
+      {
+        heading: 'Resguardo de documentos',
+        body: 'Tu INE, licencia de conducir y comprobante de domicilio se utilizan exclusivamente para validación de identidad y contratos.',
       },
-    };
-    const data = contentMap[subView];
+    ];
 
     return (
       <div className="w-full min-h-full bg-surface pb-10">
-        <SubHeader title={data.title} />
+        <SubHeader title="Seguridad y privacidad" />
         <div className="px-4 space-y-3.5">
-          {data.items.map((item) => (
+          {securityItems.map((item) => (
             <div
               key={item.heading}
               className="rounded-2xl border border-edge p-4 space-y-1"
@@ -414,6 +383,172 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
     );
   }
 
+  // SUBVISTA: RECIBE AYUDA (Datos de sucursal, contacto directo y FAQs de GALSA v1)
+  if (subView === 'ayuda') {
+    return (
+      <div className="w-full min-h-full bg-surface pb-10">
+        <SubHeader title="Recibe ayuda" />
+        <div className="px-4 space-y-5">
+          {/* Bloque de contacto y Sucursal Plaza 450 */}
+          <div className="rounded-[20px] bg-slate-50 dark:bg-subtle p-4 space-y-4">
+            <div className="space-y-3">
+              <div className="flex items-start gap-2.5">
+                <MapPin className="w-4 h-4 text-cta mt-0.5 shrink-0" strokeWidth={1.8} />
+                <div>
+                  <p className="font-heading font-bold text-xs text-ink-900">
+                    GALSA Rent — Sucursal Plaza 450
+                  </p>
+                  <p className="font-sans text-xs text-ink-600 mt-0.5 leading-relaxed">
+                    Blvd. Guadiana, Plaza 450, Durango, Dgo., C.P. 34138, México
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-2.5">
+                <Clock className="w-4 h-4 text-cta mt-0.5 shrink-0" strokeWidth={1.8} />
+                <div>
+                  <p className="font-heading font-semibold text-xs text-ink-900">
+                    Lunes a Domingo · 08:00 a 20:00 hrs
+                  </p>
+                  <p className="font-sans text-[11px] text-ink-500">
+                    Horario continuo de entrega y recepción
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-2.5">
+                <Phone className="w-4 h-4 text-cta mt-0.5 shrink-0" strokeWidth={1.8} />
+                <div>
+                  <p className="font-heading font-bold text-xs text-ink-900 tabular-nums">
+                    +52 618 000 0000
+                  </p>
+                  <p className="font-sans text-[11px] text-ink-500">
+                    Atención directa y asistencia en carretera
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-2.5">
+                <Mail className="w-4 h-4 text-cta mt-0.5 shrink-0" strokeWidth={1.8} />
+                <p className="font-heading font-semibold text-xs text-ink-900">
+                  soporte@galsarent.com.mx
+                </p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2.5 pt-1">
+              <a
+                href="tel:+526180000000"
+                className="btn-primary h-10 px-3 text-xs"
+              >
+                <Phone className="w-3.5 h-3.5" strokeWidth={1.8} />
+                <span>Llamar</span>
+              </a>
+              <a
+                href="mailto:soporte@galsarent.com.mx?subject=Consulta%20GALSA%20Rent"
+                className="btn-soft h-10 px-3 text-xs"
+              >
+                <Mail className="w-3.5 h-3.5" strokeWidth={1.8} />
+                <span>Escribir correo</span>
+              </a>
+            </div>
+          </div>
+
+          {/* Preguntas frecuentes */}
+          <div className="space-y-2.5">
+            <h2 className="font-heading font-bold text-sm text-ink-900">
+              Preguntas frecuentes
+            </h2>
+            <div className="rounded-[20px] border border-edge divide-y divide-edge-light overflow-hidden">
+              {HELP_FAQS.map((faq, idx) => {
+                const isOpen = openFaqIdx === idx;
+                return (
+                  <div key={faq.question}>
+                    <button
+                      type="button"
+                      onClick={() => setOpenFaqIdx(isOpen ? null : idx)}
+                      aria-expanded={isOpen}
+                      className="w-full p-3.5 flex items-center justify-between gap-3 text-left shadow-none"
+                    >
+                      <span className="font-heading font-semibold text-xs text-ink-900 leading-snug">
+                        {faq.question}
+                      </span>
+                      <ChevronDown
+                        className={`w-4 h-4 text-ink-400 shrink-0 transition-transform duration-150 ${
+                          isOpen ? 'rotate-180 text-cta' : ''
+                        }`}
+                        strokeWidth={1.8}
+                      />
+                    </button>
+                    {isOpen && (
+                      <div className="px-3.5 pb-3.5 pt-0">
+                        <p className="font-sans text-xs text-ink-600 leading-relaxed">
+                          {faq.answer}
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // SUBVISTA: LEGAL Y TÉRMINOS (Acordeón interactivo completo)
+  if (subView === 'legal') {
+    return (
+      <div className="w-full min-h-full bg-surface pb-10">
+        <SubHeader title="Legal y términos" />
+        <div className="px-4 space-y-4">
+          <p className="font-sans text-xs text-ink-500">
+            Última actualización: Noviembre 2026 · México
+          </p>
+
+          <div className="rounded-[20px] border border-edge divide-y divide-edge-light overflow-hidden">
+            {LEGAL_ACCORDION_ITEMS.map((item) => {
+              const isOpen = openLegalId === item.id;
+              return (
+                <div key={item.id}>
+                  <button
+                    type="button"
+                    onClick={() => setOpenLegalId(isOpen ? null : item.id)}
+                    aria-expanded={isOpen}
+                    className="w-full p-4 flex items-center justify-between gap-3 text-left shadow-none"
+                  >
+                    <div className="min-w-0">
+                      <span className="block font-heading font-semibold text-[10.5px] uppercase tracking-wider text-ink-400">
+                        {item.group}
+                      </span>
+                      <span className="block font-heading font-bold text-xs text-ink-900 mt-0.5 leading-snug">
+                        {item.title}
+                      </span>
+                    </div>
+                    <ChevronDown
+                      className={`w-4 h-4 text-ink-400 shrink-0 transition-transform duration-150 ${
+                        isOpen ? 'rotate-180 text-cta' : ''
+                      }`}
+                      strokeWidth={1.8}
+                    />
+                  </button>
+                  {isOpen && (
+                    <div className="px-4 pb-4 pt-0">
+                      <p className="font-sans text-xs text-ink-600 leading-relaxed">
+                        {item.body}
+                      </p>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   // VISTA PRINCIPAL DE PERFIL
   const menuRows = [
     {
@@ -421,12 +556,6 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
       label: 'Datos personales',
       icon: User,
       onClick: () => setSubView('datos'),
-    },
-    {
-      id: 'reservas',
-      label: 'Mis reservaciones',
-      icon: Calendar,
-      onClick: () => setSubView('reservas'),
     },
     {
       id: 'seguridad',
