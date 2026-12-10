@@ -1,5 +1,4 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { PlusCircle } from 'lucide-react';
 import { DevicePreviewShell } from './components/DevicePreviewShell';
 import { AppHeader } from './components/AppHeader';
 import { HomeScreen } from './components/HomeScreen';
@@ -20,6 +19,8 @@ import { FavoritesScreen } from './components/FavoritesScreen';
 import { ProfileScreen } from './components/ProfileScreen';
 import { VehicleDetailScreen } from './components/VehicleDetailScreen';
 import { ReservationCheckoutFlow } from './components/ReservationCheckoutFlow';
+import { HostIncomeView } from './components/HostIncomeView';
+import { HostRegistrationOverlay } from './components/HostRegistrationOverlay';
 import { VEHICLES } from './data/vehicles';
 import { Vehicle } from './types/vehicle';
 
@@ -65,6 +66,7 @@ export const App: React.FC = () => {
   const [activeScreen, setActiveScreen] = useState<ActiveScreen>('inicio');
   const [isSearchResultsMode, setIsSearchResultsMode] = useState(false);
   const [isSearchOverlayOpen, setIsSearchOverlayOpen] = useState(false);
+  const [isHostRegistrationOpen, setIsHostRegistrationOpen] = useState(false);
   const [searchInitialSection, setSearchInitialSection] =
     useState<AccordionSection>('location');
   const [activeFilterSheet, setActiveFilterSheet] = useState<
@@ -147,6 +149,7 @@ export const App: React.FC = () => {
 
   const handleChangeTab = (tab: MobileTabId) => {
     setIsSearchOverlayOpen(false);
+    setIsHostRegistrationOpen(false);
     setActiveFilterSheet(null);
     if (tab === 'buscar') {
       setActiveScreen('inicio');
@@ -161,6 +164,7 @@ export const App: React.FC = () => {
 
   const handleOpenNotifications = () => {
     setIsSearchOverlayOpen(false);
+    setIsHostRegistrationOpen(false);
     setActiveFilterSheet(null);
     setIsSearchResultsMode(false);
     setActiveScreen('notificaciones');
@@ -257,6 +261,14 @@ export const App: React.FC = () => {
       onContinue={(days) =>
         setCheckoutState({ vehicle: selectedVehicle, days })
       }
+    />
+  ) : isHostRegistrationOpen ? (
+    <HostRegistrationOverlay
+      onClose={() => setIsHostRegistrationOpen(false)}
+      onFinishToHome={() => {
+        setIsHostRegistrationOpen(false);
+        handleChangeTab('inicio');
+      }}
     />
   ) : isSearchOverlayOpen ? (
     <SearchOverlay
@@ -367,26 +379,12 @@ export const App: React.FC = () => {
       );
     }
 
-    // Pantalla de anfitriones desde el banner "Pon tu auto a trabajar"
+    // Pantalla de anfitriones: "Convierte tu auto en ingresos"
     return (
-      <div className="w-full min-h-full bg-surface px-5 py-10 flex flex-col items-center justify-center text-center">
-        <div className="w-12 h-12 rounded-2xl bg-cta-50 text-cta flex items-center justify-center mb-3">
-          <PlusCircle className="w-6 h-6" strokeWidth={1.7} />
-        </div>
-        <h1 className="font-heading font-bold text-lg text-ink-900">
-          Pon tu auto a trabajar
-        </h1>
-        <p className="font-sans text-xs text-ink-500 mt-1.5 max-w-[260px] leading-relaxed">
-          Publica tu vehículo en el marketplace de GALSA Rent, fija tu tarifa diaria y recibe el 100% de tus ganancias.
-        </p>
-        <button
-          type="button"
-          onClick={() => handleChangeTab('inicio')}
-          className="btn-soft h-10 px-4 text-xs mt-5"
-        >
-          Volver a Inicio
-        </button>
-      </div>
+      <HostIncomeView
+        onBack={() => handleChangeTab('inicio')}
+        onStartRegistration={() => setIsHostRegistrationOpen(true)}
+      />
     );
   };
 
