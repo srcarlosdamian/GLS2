@@ -24,6 +24,12 @@ export const VEHICLES: Vehicle[] = [
     reviewCount: 34,
     images: [
       {
+        url: 'https://uurhxdxqtlistawucaqs.supabase.co/storage/v1/object/public/services/nocode-1793239505248-1-car.webp',
+        alt: 'Jeep Wrangler Rubicon 2018 vista estudio GALSA',
+        width: 1200,
+        height: 750,
+      },
+      {
         url: 'https://res.cloudinary.com/dl43kwe5u/image/upload/c_fill,g_auto,ar_16:10,w_1200,f_auto,q_auto/v1791553254/galsa/vehiculos/rrn6ozhmnazoamesafxy.jpg',
         alt: 'Jeep Wrangler Rubicon 2018 en renta frontal',
         width: 1200,
@@ -102,7 +108,7 @@ export const VEHICLES: Vehicle[] = [
     reviewCount: 22,
     images: [
       {
-        url: 'https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=1200&h=750&q=80',
+        url: 'https://uurhxdxqtlistawucaqs.supabase.co/storage/v1/object/public/services/nocode-1793239505248-1-car.webp',
         alt: 'Jeep Wrangler 2011 en renta frontal',
         width: 1200,
         height: 750,
@@ -180,7 +186,7 @@ export const VEHICLES: Vehicle[] = [
     reviewCount: 28,
     images: [
       {
-        url: 'https://images.unsplash.com/photo-1617814076367-b759c7d7e738?auto=format&fit=crop&w=1200&h=750&q=80',
+        url: 'https://uurhxdxqtlistawucaqs.supabase.co/storage/v1/object/public/services/nocode-1793239505248-1-car.webp',
         alt: 'Nissan Sentra Sense 2026 en renta frente angular',
         width: 1200,
         height: 750,
@@ -258,7 +264,7 @@ export const VEHICLES: Vehicle[] = [
     reviewCount: 19,
     images: [
       {
-        url: 'https://images.unsplash.com/photo-1605559424843-9e4c228bf1c2?auto=format&fit=crop&w=1200&h=750&q=80',
+        url: 'https://uurhxdxqtlistawucaqs.supabase.co/storage/v1/object/public/services/nocode-1793239505248-1-car.webp',
         alt: 'Honda Civic Coupé 2019 en renta frontal',
         width: 1200,
         height: 750,
@@ -336,7 +342,7 @@ export const VEHICLES: Vehicle[] = [
     reviewCount: 31,
     images: [
       {
-        url: 'https://images.unsplash.com/photo-1541899481282-d53bffe3c35d?auto=format&fit=crop&w=1200&h=750&q=80',
+        url: 'https://uurhxdxqtlistawucaqs.supabase.co/storage/v1/object/public/services/nocode-1793239505248-1-car.webp',
         alt: 'Volkswagen Virtus Trendline 2026 en renta vista exterior',
         width: 1200,
         height: 750,
@@ -414,7 +420,7 @@ export const VEHICLES: Vehicle[] = [
     reviewCount: 26,
     images: [
       {
-        url: 'https://images.unsplash.com/photo-1606152421802-db97b9c7a11b?auto=format&fit=crop&w=1200&h=750&q=80',
+        url: 'https://uurhxdxqtlistawucaqs.supabase.co/storage/v1/object/public/services/nocode-1793239505248-1-car.webp',
         alt: 'Audi A4 S-Line 2024 en renta frontal',
         width: 1200,
         height: 750,
@@ -490,7 +496,7 @@ export const VEHICLES: Vehicle[] = [
     reviewCount: 38,
     images: [
       {
-        url: 'https://images.unsplash.com/photo-1541348263662-e0c8de4259ba?auto=format&fit=crop&w=1200&h=750&q=80',
+        url: 'https://uurhxdxqtlistawucaqs.supabase.co/storage/v1/object/public/services/nocode-1793239505248-1-car.webp',
         alt: 'Audi Q5 Quattro 2025 frontal',
         width: 1200,
         height: 750,
@@ -565,7 +571,7 @@ export const VEHICLES: Vehicle[] = [
     reviewCount: 17,
     images: [
       {
-        url: 'https://images.unsplash.com/photo-1502877338535-766e1452684a?auto=format&fit=crop&w=1200&h=750&q=80',
+        url: 'https://uurhxdxqtlistawucaqs.supabase.co/storage/v1/object/public/services/nocode-1793239505248-1-car.webp',
         alt: 'Audi A3 Sedán 2023 frontal',
         width: 1200,
         height: 750,
@@ -640,7 +646,7 @@ export const VEHICLES: Vehicle[] = [
     reviewCount: 23,
     images: [
       {
-        url: 'https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&w=1200&h=750&q=80',
+        url: 'https://uurhxdxqtlistawucaqs.supabase.co/storage/v1/object/public/services/nocode-1793239505248-1-car.webp',
         alt: 'Nissan March 2022 exterior',
         width: 1200,
         height: 750,
@@ -713,7 +719,7 @@ export const VEHICLES: Vehicle[] = [
     reviewCount: 21,
     images: [
       {
-        url: 'https://images.unsplash.com/photo-1541899481282-d53bffe3c35d?auto=format&fit=crop&w=1200&h=750&q=80',
+        url: 'https://uurhxdxqtlistawucaqs.supabase.co/storage/v1/object/public/services/nocode-1793239505248-1-car.webp',
         alt: 'Chevrolet Aveo LS 2023 exterior',
         width: 1200,
         height: 750,
@@ -786,7 +792,7 @@ export const VEHICLES: Vehicle[] = [
     reviewCount: 45,
     images: [
       {
-        url: 'https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?auto=format&fit=crop&w=1200&h=750&q=80',
+        url: 'https://uurhxdxqtlistawucaqs.supabase.co/storage/v1/object/public/services/nocode-1793239505248-1-car.webp',
         alt: 'Toyota RAV4 XLE 2024 exterior',
         width: 1200,
         height: 750,
@@ -859,7 +865,7 @@ export const VEHICLES: Vehicle[] = [
     reviewCount: 29,
     images: [
       {
-        url: 'https://images.unsplash.com/photo-1584345604476-8ec5e12e42dd?auto=format&fit=crop&w=1200&h=750&q=80',
+        url: 'https://uurhxdxqtlistawucaqs.supabase.co/storage/v1/object/public/services/nocode-1793239505248-1-car.webp',
         alt: 'Ford Mustang GT 2021 frontal',
         width: 1200,
         height: 750,
