@@ -11,6 +11,21 @@ interface FilterSheetProps {
   onReset: () => void;
 }
 
+const LOCATION_OPTIONS = [
+  { label: 'Cualquier lugar', value: '' },
+  { label: 'Mi ubicación actual', value: 'Mi ubicación actual' },
+  { label: 'Sucursal Plaza 450, Durango', value: 'Sucursal Plaza 450, Durango' },
+  {
+    label: 'Aeropuerto Internacional de Durango (DGO)',
+    value: 'Aeropuerto Internacional de Durango (DGO)',
+  },
+  { label: 'Centro Histórico, Durango', value: 'Centro Histórico, Durango' },
+  {
+    label: 'Central de Autobuses de Durango',
+    value: 'Central de Autobuses de Durango',
+  },
+];
+const FLEX_OPTIONS = ['Fechas exactas', '± 1 día', '± 2 días', '± 3 días'];
 const TYPE_OPTIONS = ['Todos', 'SUV', 'Sedán', 'Deportivo', 'Económicos'];
 const SEATS_OPTIONS = ['Todos', '4 plazas', '5 plazas'];
 const TRANSMISSION_OPTIONS = ['Todos', 'Automática', 'Estándar'];
@@ -25,6 +40,8 @@ export const FilterSheet: React.FC<FilterSheetProps> = ({
   onReset,
 }) => {
   const titles: Record<QuickFilterKey | 'all', string> = {
+    location: 'Ubicación de entrega',
+    dates: 'Fechas de renta',
     type: 'Tipo de vehículo',
     seats: 'Asientos',
     transmission: 'Transmisión',
@@ -84,6 +101,92 @@ export const FilterSheet: React.FC<FilterSheetProps> = ({
 
         {/* Contenido */}
         <div className="p-4 overflow-y-auto no-scrollbar space-y-5">
+          {(activeKey === 'location' || activeKey === 'all') && (
+            <div className="space-y-2">
+              {activeKey === 'all' && (
+                <p className="text-xs font-heading font-semibold text-ink-500">
+                  Ubicación
+                </p>
+              )}
+              <div className="space-y-1.5">
+                {LOCATION_OPTIONS.map((opt) => {
+                  const selected = filters.location === opt.value;
+                  return (
+                    <button
+                      key={opt.label}
+                      type="button"
+                      onClick={() => onChange({ location: opt.value })}
+                      className={`w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-heading transition-colors shadow-none ${
+                        selected
+                          ? 'bg-edge-light text-ink-900 font-semibold'
+                          : 'bg-surface border border-edge text-ink-700 hover:bg-subtle'
+                      }`}
+                    >
+                      <span className="truncate">{opt.label}</span>
+                      {selected && (
+                        <Check className="w-4 h-4 text-cta shrink-0" strokeWidth={2.2} />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {(activeKey === 'dates' || activeKey === 'all') && (
+            <div className="space-y-3">
+              {activeKey === 'all' && (
+                <p className="text-xs font-heading font-semibold text-ink-500">
+                  Fechas
+                </p>
+              )}
+              <div className="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label className="block text-[11px] font-sans text-ink-500 mb-1">
+                    Recogida
+                  </label>
+                  <input
+                    type="date"
+                    value={filters.startDate}
+                    onChange={(e) => onChange({ startDate: e.target.value })}
+                    className="w-full h-10 px-2.5 rounded-xl border border-edge bg-surface text-xs font-heading font-semibold text-ink-900 focus:border-cta focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-sans text-ink-500 mb-1">
+                    Devolución
+                  </label>
+                  <input
+                    type="date"
+                    value={filters.endDate}
+                    min={filters.startDate || undefined}
+                    onChange={(e) => onChange({ endDate: e.target.value })}
+                    className="w-full h-10 px-2.5 rounded-xl border border-edge bg-surface text-xs font-heading font-semibold text-ink-900 focus:border-cta focus:outline-none"
+                  />
+                </div>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {FLEX_OPTIONS.map((opt) => {
+                  const selected = filters.flexibility === opt;
+                  return (
+                    <button
+                      key={opt}
+                      type="button"
+                      onClick={() => onChange({ flexibility: opt })}
+                      className={`h-8 px-3 rounded-lg text-xs font-heading transition-colors shadow-none ${
+                        selected
+                          ? 'bg-cta-50 text-cta font-semibold'
+                          : 'bg-surface border border-edge text-ink-600'
+                      }`}
+                    >
+                      {opt}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
           {(activeKey === 'type' || activeKey === 'all') && (
             <div className="space-y-2">
               {activeKey === 'all' && (

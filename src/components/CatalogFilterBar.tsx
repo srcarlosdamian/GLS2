@@ -1,8 +1,14 @@
 import React from 'react';
-import { Calendar, ChevronDown, MapPin } from 'lucide-react';
+import { Calendar, ChevronDown, MapPin, SlidersHorizontal } from 'lucide-react';
 import { HorizontalSlider } from './HorizontalSlider';
 
-export type QuickFilterKey = 'type' | 'seats' | 'transmission' | 'price';
+export type QuickFilterKey =
+  | 'location'
+  | 'dates'
+  | 'type'
+  | 'seats'
+  | 'transmission'
+  | 'price';
 
 export interface CatalogFiltersState {
   location: string;
@@ -17,9 +23,7 @@ export interface CatalogFiltersState {
 
 interface CatalogFilterBarProps {
   filters: CatalogFiltersState;
-  onOpenLocation: () => void;
-  onOpenDates: () => void;
-  onOpenQuickFilter: (key: QuickFilterKey) => void;
+  onOpenQuickFilter: (key: QuickFilterKey | 'all') => void;
 }
 
 const MONTH_SHORT = [
@@ -48,8 +52,6 @@ function formatCompactDate(iso: string): string {
 
 export const CatalogFilterBar: React.FC<CatalogFilterBarProps> = ({
   filters,
-  onOpenLocation,
-  onOpenDates,
   onOpenQuickFilter,
 }) => {
   const hasLocation = Boolean(filters.location);
@@ -81,10 +83,20 @@ export const CatalogFilterBar: React.FC<CatalogFilterBarProps> = ({
       ariaLabel="Filtros del catálogo"
       className="items-center gap-2 px-4 py-0.5"
     >
+      {/* 0. Botón rápido de todos los filtros (a la izquierda de Ubicación) */}
+      <button
+        type="button"
+        onClick={() => onOpenQuickFilter('all')}
+        aria-label="Abrir todos los filtros"
+        className="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-surface border border-slate-200 text-ink-900 hover:border-slate-300 shrink-0 transition-colors duration-150 shadow-none active:scale-[0.98]"
+      >
+        <SlidersHorizontal className="w-4 h-4" strokeWidth={1.85} />
+      </button>
+
       {/* 1. Ubicación */}
       <button
         type="button"
-        onClick={onOpenLocation}
+        onClick={() => onOpenQuickFilter('location')}
         className={pillClass(hasLocation)}
       >
         <MapPin className="w-3.5 h-3.5 text-ink-500 shrink-0" strokeWidth={1.7} />
@@ -95,7 +107,7 @@ export const CatalogFilterBar: React.FC<CatalogFilterBarProps> = ({
       {/* 2. Fechas */}
       <button
         type="button"
-        onClick={onOpenDates}
+        onClick={() => onOpenQuickFilter('dates')}
         className={pillClass(hasDates)}
       >
         <Calendar className="w-3.5 h-3.5 text-ink-500 shrink-0" strokeWidth={1.7} />

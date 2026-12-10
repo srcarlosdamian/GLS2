@@ -1,9 +1,7 @@
 import React, { useState } from 'react';
 import {
-  ArrowLeft,
   Heart,
   MapPin,
-  SlidersHorizontal,
   Star,
 } from 'lucide-react';
 import { Vehicle } from '../types/vehicle';
@@ -19,7 +17,7 @@ interface SearchResultsViewProps {
   favoriteIds: string[];
   onToggleFavorite: (id: string) => void;
   onSelectVehicle: (vehicle: Vehicle) => void;
-  onBack: () => void;
+  onBack?: () => void;
   onEditSearch: (section?: 'location' | 'dates' | 'type') => void;
   onOpenQuickFilter: (key: QuickFilterKey | 'all') => void;
   onResetFilters: () => void;
@@ -173,7 +171,6 @@ export const SearchResultsView: React.FC<SearchResultsViewProps> = ({
   favoriteIds,
   onToggleFavorite,
   onSelectVehicle,
-  onBack,
   onEditSearch,
   onOpenQuickFilter,
   onResetFilters,
@@ -193,23 +190,14 @@ export const SearchResultsView: React.FC<SearchResultsViewProps> = ({
 
   return (
     <div className="w-full min-h-full bg-surface flex flex-col">
-      {/* Header fijo de resultados con botón Back + Pill editable + Botón de filtros */}
-      <header className="sticky top-0 z-20 bg-surface pt-2.5 pb-2.5 space-y-2.5">
-        <div className="px-3 flex items-center gap-2">
-          <button
-            type="button"
-            onClick={onBack}
-            aria-label="Salir de búsqueda"
-            className="w-9 h-9 rounded-full flex items-center justify-center text-ink-900 hover:bg-edge-light active:scale-95 transition-transform shrink-0 shadow-none"
-          >
-            <ArrowLeft className="w-5 h-5" strokeWidth={1.9} />
-          </button>
-
+      {/* Header fijo del tab Buscar: Pill editable a todo lo ancho + barra de filtros rápidos */}
+      <header className="sticky top-0 z-20 bg-surface pt-3 pb-2.5 space-y-2.5">
+        <div className="px-4">
           {/* Pill central editable */}
           <button
             type="button"
             onClick={() => onEditSearch('location')}
-            className="flex-1 min-w-0 rounded-full bg-surface border border-edge px-4 py-2 text-center shadow-search active:scale-[0.99] transition-transform"
+            className="w-full rounded-full bg-surface border border-edge px-4 py-2.5 text-center shadow-search active:scale-[0.99] transition-transform"
           >
             <div className="font-heading font-bold text-[13px] text-ink-900 leading-tight truncate">
               {titleText}
@@ -218,23 +206,11 @@ export const SearchResultsView: React.FC<SearchResultsViewProps> = ({
               {datesPart} · {typePart}
             </div>
           </button>
-
-          {/* Botón de filtros */}
-          <button
-            type="button"
-            onClick={() => onOpenQuickFilter('all')}
-            aria-label="Abrir filtros"
-            className="w-9 h-9 rounded-full border border-edge bg-surface flex items-center justify-center text-ink-900 hover:bg-subtle active:scale-95 transition-transform shrink-0 shadow-none"
-          >
-            <SlidersHorizontal className="w-4 h-4" strokeWidth={1.9} />
-          </button>
         </div>
 
-        {/* Barra deslizable de filtros rápidos */}
+        {/* Barra deslizable de filtros rápidos (con botón de filtros a la izquierda de Ubicación) */}
         <CatalogFilterBar
           filters={filters}
-          onOpenLocation={() => onEditSearch('location')}
-          onOpenDates={() => onEditSearch('dates')}
           onOpenQuickFilter={(key) => onOpenQuickFilter(key)}
         />
       </header>
