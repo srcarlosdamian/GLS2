@@ -113,6 +113,12 @@ export const VEHICLES: Vehicle[] = [
         width: 1200,
         height: 750,
       },
+      {
+        url: 'https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=1200&h=750&q=80',
+        alt: 'Jeep Wrangler 2011 interior y cabina',
+        width: 1200,
+        height: 750,
+      },
     ],
     description:
       'Jeep Wrangler 2011 disponible con entrega rápida sin filas en México. Kilometraje libre, contrato digital y depósito reembolsable.',
@@ -182,6 +188,12 @@ export const VEHICLES: Vehicle[] = [
       {
         url: 'https://images.unsplash.com/photo-1590362891991-f776e747a588?auto=format&fit=crop&w=1200&h=750&q=80',
         alt: 'Nissan Sentra Sense 2026 vista lateral',
+        width: 1200,
+        height: 750,
+      },
+      {
+        url: 'https://images.unsplash.com/photo-1511919884226-fd3cad34687c?auto=format&fit=crop&w=1200&h=750&q=80',
+        alt: 'Nissan Sentra Sense 2026 interior y tablero',
         width: 1200,
         height: 750,
       },
@@ -257,6 +269,12 @@ export const VEHICLES: Vehicle[] = [
         width: 1200,
         height: 750,
       },
+      {
+        url: 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1200&h=750&q=80',
+        alt: 'Honda Civic Coupé 2019 interior deportivo',
+        width: 1200,
+        height: 750,
+      },
     ],
     description:
       'Honda Civic Coupé 2019 para viajes ejecutivos y traslados con estilo en México. Entrega rápida sin filas, con contrato digital, seguro y kilometraje libre.',
@@ -329,6 +347,12 @@ export const VEHICLES: Vehicle[] = [
         width: 1200,
         height: 750,
       },
+      {
+        url: 'https://images.unsplash.com/photo-1542282088-fe8426682b8f?auto=format&fit=crop&w=1200&h=750&q=80',
+        alt: 'Volkswagen Virtus Trendline 2026 interior',
+        width: 1200,
+        height: 750,
+      },
     ],
     description:
       'Volkswagen Virtus Trendline 2026 para movilidad diaria y traslados cómodos en México. Entrega rápida sin filas, con contrato digital, seguro y kilometraje libre.',
@@ -392,6 +416,18 @@ export const VEHICLES: Vehicle[] = [
       {
         url: 'https://images.unsplash.com/photo-1606152421802-db97b9c7a11b?auto=format&fit=crop&w=1200&h=750&q=80',
         alt: 'Audi A4 S-Line 2024 en renta frontal',
+        width: 1200,
+        height: 750,
+      },
+      {
+        url: 'https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=1200&h=750&q=80',
+        alt: 'Audi A4 S-Line 2024 perfil ejecutivo',
+        width: 1200,
+        height: 750,
+      },
+      {
+        url: 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1200&h=750&q=80',
+        alt: 'Audi A4 S-Line 2024 cabina e interior',
         width: 1200,
         height: 750,
       },
@@ -459,6 +495,18 @@ export const VEHICLES: Vehicle[] = [
         width: 1200,
         height: 750,
       },
+      {
+        url: 'https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?auto=format&fit=crop&w=1200&h=750&q=80',
+        alt: 'Audi Q5 Quattro 2025 vista en carretera',
+        width: 1200,
+        height: 750,
+      },
+      {
+        url: 'https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=1200&h=750&q=80',
+        alt: 'Audi Q5 Quattro 2025 interior de lujo',
+        width: 1200,
+        height: 750,
+      },
     ],
     description:
       'Audi Q5 Quattro 2025 completamente nuevo. SUV de lujo con tracción integral para viajes en carretera con máximo confort.',
@@ -518,7 +566,19 @@ export const VEHICLES: Vehicle[] = [
     images: [
       {
         url: 'https://images.unsplash.com/photo-1502877338535-766e1452684a?auto=format&fit=crop&w=1200&h=750&q=80',
-        alt: 'Audi A3 Sedán 2023',
+        alt: 'Audi A3 Sedán 2023 frontal',
+        width: 1200,
+        height: 750,
+      },
+      {
+        url: 'https://images.unsplash.com/photo-1617814076367-b759c7d7e738?auto=format&fit=crop&w=1200&h=750&q=80',
+        alt: 'Audi A3 Sedán 2023 vista lateral',
+        width: 1200,
+        height: 750,
+      },
+      {
+        url: 'https://images.unsplash.com/photo-1511919884226-fd3cad34687c?auto=format&fit=crop&w=1200&h=750&q=80',
+        alt: 'Audi A3 Sedán 2023 interior',
         width: 1200,
         height: 750,
       },
@@ -581,7 +641,19 @@ export const VEHICLES: Vehicle[] = [
     images: [
       {
         url: 'https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&w=1200&h=750&q=80',
-        alt: 'Nissan March',
+        alt: 'Nissan March 2022 exterior',
+        width: 1200,
+        height: 750,
+      },
+      {
+        url: 'https://images.unsplash.com/photo-1590362891991-f776e747a588?auto=format&fit=crop&w=1200&h=750&q=80',
+        alt: 'Nissan March 2022 perfil urbano',
+        width: 1200,
+        height: 750,
+      },
+      {
+        url: 'https://images.unsplash.com/photo-1542282088-fe8426682b8f?auto=format&fit=crop&w=1200&h=750&q=80',
+        alt: 'Nissan March 2022 tablero e interior',
         width: 1200,
         height: 750,
       },
@@ -642,7 +714,19 @@ export const VEHICLES: Vehicle[] = [
     images: [
       {
         url: 'https://images.unsplash.com/photo-1541899481282-d53bffe3c35d?auto=format&fit=crop&w=1200&h=750&q=80',
-        alt: 'Chevrolet Aveo LS',
+        alt: 'Chevrolet Aveo LS 2023 exterior',
+        width: 1200,
+        height: 750,
+      },
+      {
+        url: 'https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&w=1200&h=750&q=80',
+        alt: 'Chevrolet Aveo LS 2023 vista lateral',
+        width: 1200,
+        height: 750,
+      },
+      {
+        url: 'https://images.unsplash.com/photo-1542282088-fe8426682b8f?auto=format&fit=crop&w=1200&h=750&q=80',
+        alt: 'Chevrolet Aveo LS 2023 interior',
         width: 1200,
         height: 750,
       },
@@ -703,7 +787,19 @@ export const VEHICLES: Vehicle[] = [
     images: [
       {
         url: 'https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?auto=format&fit=crop&w=1200&h=750&q=80',
-        alt: 'Toyota RAV4',
+        alt: 'Toyota RAV4 XLE 2024 exterior',
+        width: 1200,
+        height: 750,
+      },
+      {
+        url: 'https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?auto=format&fit=crop&w=1200&h=750&q=80',
+        alt: 'Toyota RAV4 XLE 2024 lateral',
+        width: 1200,
+        height: 750,
+      },
+      {
+        url: 'https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=1200&h=750&q=80',
+        alt: 'Toyota RAV4 XLE 2024 interior amplio',
         width: 1200,
         height: 750,
       },
@@ -764,7 +860,19 @@ export const VEHICLES: Vehicle[] = [
     images: [
       {
         url: 'https://images.unsplash.com/photo-1584345604476-8ec5e12e42dd?auto=format&fit=crop&w=1200&h=750&q=80',
-        alt: 'Ford Mustang GT',
+        alt: 'Ford Mustang GT 2021 frontal',
+        width: 1200,
+        height: 750,
+      },
+      {
+        url: 'https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=1200&h=750&q=80',
+        alt: 'Ford Mustang GT 2021 vista deportiva',
+        width: 1200,
+        height: 750,
+      },
+      {
+        url: 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1200&h=750&q=80',
+        alt: 'Ford Mustang GT 2021 cabina e interior',
         width: 1200,
         height: 750,
       },

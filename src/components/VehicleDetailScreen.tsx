@@ -1,17 +1,19 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   ArrowLeft,
   Calendar,
+  CalendarCheck,
   Car,
   Check,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   ChevronUp,
+  Clock,
   Fuel,
   Gauge,
   Heart,
   MapPin,
-  Minus,
-  Plus,
   Share2,
   Star,
   Users,
@@ -58,6 +60,32 @@ function diffDays(startIso: string, endIso: string): number {
   return Math.max(1, Number.isNaN(diff) ? 3 : diff);
 }
 
+const MONTH_SHORT = [
+  'ene',
+  'feb',
+  'mar',
+  'abr',
+  'may',
+  'jun',
+  'jul',
+  'ago',
+  'sep',
+  'oct',
+  'nov',
+  'dic',
+];
+
+function formatShortRangeLabel(startIso: string, endIso: string): string {
+  const fmt = (iso: string) => {
+    const parts = iso.split('-');
+    if (parts.length !== 3) return iso;
+    const m = parseInt(parts[1], 10) - 1;
+    const d = parseInt(parts[2], 10);
+    return `${d} ${MONTH_SHORT[m] ?? ''}`;
+  };
+  return `Libre del ${fmt(startIso)} — ${fmt(endIso)}`;
+}
+
 const STUDIO_WRANGLER_THUMB =
   'https://uurhxdxqtlistawucaqs.supabase.co/storage/v1/object/public/services/nocode-1793239505248-1-car.webp';
 
@@ -69,13 +97,18 @@ export const VehicleDetailScreen: React.FC<VehicleDetailScreenProps> = ({
   onContinue,
 }) => {
   const [activePhotoIndex, setActivePhotoIndex] = useState(0);
-  const [startDate, setStartDate] = useState('2026-11-19');
-  const [endDate, setEndDate] = useState('2026-11-22');
-  const [pickupTime, setPickupTime] = useState('10:00');
-  const [returnTime, setReturnTime] = useState('10:00');
+  const [startDate, setStartDate] = useState('2026-12-10');
+  const [endDate, setEndDate] = useState('2026-12-14');
+  const [pickupTime, setPickupTime] = useState('08:00');
+  const [returnTime, setReturnTime] = useState('18:00');
   const [summaryExpanded, setSummaryExpanded] = useState(false);
   const [copied, setCopied] = useState(false);
   const [termsModalOpen, setTermsModalOpen] = useState(false);
+
+  const galleryRef = useRef<HTMLDivElement>(null);
+  const isDraggingRef = useRef(false);
+  const startXRef = useRef(0);
+  const scrollStartRef = useRef(0);
 
   const days = diffDays(startDate, endDate);
 
@@ -98,25 +131,44 @@ export const VehicleDetailScreen: React.FC<VehicleDetailScreenProps> = ({
     }
   };
 
-  const adjustDays = (delta: number) => {
-    const nextDays = Math.min(30, Math.max(1, days + delta));
-    const d = new Date(`${startDate}T00:00:00`);
-    d.setDate(d.getDate() + nextDays);
-    setEndDate(d.toISOString().slice(0, 10));
-  };
-
   const photos =
-    vehicle.id === 'jeep-wrangler-rubicon-2018'
-      ? [
-          {
-            url: STUDIO_WRANGLER_THUMB,
-            alt: `${vehicle.make} ${vehicle.model} ${vehicle.year}`,
-          },
-          ...vehicle.images.slice(1),
-        ]
-      : vehicle.images.length > 0
+    vehicle.images.length > 0
       ? vehicle.images
       : [{ url: STUDIO_WRANGLER_THUMB, alt: `${vehicle.make} ${vehicle.model}` }];
+
+  const goToPhoto = (idx: number) => {
+    const el = galleryRef.current;
+    if (!el) return;
+    const clamped = Math.max(0, Math.min(photos.length - 1, idx));
+    el.scrollTo({ left: clamped * el.clientWidth, behavior: 'smooth' });
+    setActivePhotoIndex(clamped);
+  };
+
+  const handleGalleryMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
+    const el = galleryRef.current;
+    if (!el) return;
+    isDraggingRef.current = true;
+    startXRef.current = e.pageX;
+    scrollStartRef.current = el.scrollLeft;
+  };
+
+  const handleGalleryMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!isDraggingRef.current) return;
+    const el = galleryRef.current;
+    if (!el) return;
+    e.preventDefault();
+    const dx = e.pageX - startXRef.current;
+    el.scrollLeft = scrollStartRef.current - dx;
+  };
+
+  const handleGalleryMouseEnd = () => {
+    if (!isDraggingRef.current) return;
+    isDraggingRef.current = false;
+    const el = galleryRef.current;
+    if (!el || el.clientWidth === 0) return;
+    const nearest = Math.round(el.scrollLeft / el.clientWidth);
+    goToPhoto(nearest);
+  };
 
   const baseSubtotal = vehicle.pricePerDay * days;
   const serviceFee = Math.round(baseSubtotal * 0.33);
@@ -181,17 +233,22 @@ export const VehicleDetailScreen: React.FC<VehicleDetailScreenProps> = ({
           </div>
         </header>
 
-        {/* Galería horizontal deslizable */}
+        {/* Galería horizontal deslizable (touch + mouse drag + flechas + dots) */}
         <div className="px-4">
-          <div className="relative rounded-[20px] overflow-hidden bg-slate-100">
+          <div className="relative rounded-[20px] overflow-hidden bg-slate-100 select-none">
             <div
+              ref={galleryRef}
+              onMouseDown={handleGalleryMouseDown}
+              onMouseMove={handleGalleryMouseMove}
+              onMouseUp={handleGalleryMouseEnd}
+              onMouseLeave={handleGalleryMouseEnd}
               onScroll={(e) => {
                 const el = e.currentTarget;
-                if (el.clientWidth > 0) {
+                if (el.clientWidth > 0 && !isDraggingRef.current) {
                   setActivePhotoIndex(Math.round(el.scrollLeft / el.clientWidth));
                 }
               }}
-              className="flex overflow-x-auto no-scrollbar snap-x snap-mandatory"
+              className="flex overflow-x-auto no-scrollbar snap-x snap-mandatory cursor-grab active:cursor-grabbing"
             >
               {photos.map((photo, idx) => (
                 <div
@@ -201,13 +258,54 @@ export const VehicleDetailScreen: React.FC<VehicleDetailScreenProps> = ({
                   <img
                     src={photo.url}
                     alt={photo.alt}
-                    className="w-full h-full object-cover"
+                    draggable={false}
+                    className="w-full h-full object-cover pointer-events-none"
                   />
                 </div>
               ))}
             </div>
 
-            <span className="absolute bottom-3 right-3 px-2.5 py-1 rounded-full bg-ink-900/75 text-white text-[11px] font-heading font-semibold tabular-nums">
+            {photos.length > 1 && activePhotoIndex > 0 && (
+              <button
+                type="button"
+                onClick={() => goToPhoto(activePhotoIndex - 1)}
+                aria-label="Foto anterior"
+                className="absolute left-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-surface/85 backdrop-blur-sm flex items-center justify-center text-ink-900 active:scale-95 transition-transform shadow-none"
+              >
+                <ChevronLeft className="w-4 h-4" strokeWidth={2.2} />
+              </button>
+            )}
+
+            {photos.length > 1 && activePhotoIndex < photos.length - 1 && (
+              <button
+                type="button"
+                onClick={() => goToPhoto(activePhotoIndex + 1)}
+                aria-label="Siguiente foto"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-surface/85 backdrop-blur-sm flex items-center justify-center text-ink-900 active:scale-95 transition-transform shadow-none"
+              >
+                <ChevronRight className="w-4 h-4" strokeWidth={2.2} />
+              </button>
+            )}
+
+            {photos.length > 1 && (
+              <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-1.5 px-2 py-1 rounded-full bg-black/35 backdrop-blur-sm">
+                {photos.map((_, idx) => (
+                  <button
+                    key={idx}
+                    type="button"
+                    onClick={() => goToPhoto(idx)}
+                    aria-label={`Ver foto ${idx + 1}`}
+                    className={`h-1.5 rounded-full transition-all shadow-none ${
+                      idx === activePhotoIndex
+                        ? 'w-4 bg-white'
+                        : 'w-1.5 bg-white/55'
+                    }`}
+                  />
+                ))}
+              </div>
+            )}
+
+            <span className="absolute bottom-3 right-3 px-2.5 py-1 rounded-full bg-black/65 text-white text-[11px] font-heading font-semibold tabular-nums">
               {activePhotoIndex + 1} / {photos.length}
             </span>
           </div>
@@ -428,88 +526,100 @@ export const VehicleDetailScreen: React.FC<VehicleDetailScreenProps> = ({
         />
       )}
 
-      {/* Barra flotante inferior con acordeón expandible de configuración y resumen (patrón oficial GALSA 1) */}
+      {/* Barra flotante inferior / carrito expandible (1:1 con GALSA v1) */}
       <div className="absolute bottom-0 inset-x-0 z-40 bg-surface rounded-t-[24px] shadow-float border-t border-edge">
-        {summaryExpanded && (
-          <div className="px-4 pt-4 pb-3 border-b border-edge-light space-y-3.5 max-h-[62vh] overflow-y-auto no-scrollbar">
-            <div className="flex items-center justify-between">
-              <span className="font-heading font-bold text-sm text-ink-900">
-                Configura tu renta
-              </span>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => adjustDays(-1)}
-                  aria-label="Restar un día"
-                  className="w-7 h-7 rounded-full border border-edge flex items-center justify-center text-ink-700 shadow-none"
-                >
-                  <Minus className="w-3.5 h-3.5" strokeWidth={2} />
-                </button>
-                <span className="font-heading font-bold text-xs text-ink-900 tabular-nums min-w-[46px] text-center">
-                  {days} {days === 1 ? 'día' : 'días'}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => adjustDays(1)}
-                  aria-label="Sumar un día"
-                  className="w-7 h-7 rounded-full border border-edge flex items-center justify-center text-ink-700 shadow-none"
-                >
-                  <Plus className="w-3.5 h-3.5" strokeWidth={2} />
-                </button>
+        {summaryExpanded ? (
+          <div className="px-4 pt-2.5 pb-4 space-y-3.5 max-h-[82vh] overflow-y-auto no-scrollbar">
+            {/* Handle superior */}
+            <div className="w-10 h-1 rounded-full bg-slate-200 mx-auto" />
+
+            {/* Total + vehículo + botón colapsar */}
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <div className="font-heading font-extrabold text-[22px] text-ink-900 tabular-nums leading-tight">
+                  ${totalEstimated.toLocaleString('es-MX')} total
+                </div>
+                <p className="font-sans text-xs text-ink-500 mt-0.5 truncate">
+                  {vehicle.make} {vehicle.model} · Plaza 450
+                </p>
               </div>
+              <button
+                type="button"
+                onClick={() => setSummaryExpanded(false)}
+                aria-label="Minimizar resumen"
+                className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-ink-800 shrink-0 shadow-none"
+              >
+                <ChevronDown className="w-4 h-4" strokeWidth={2} />
+              </button>
             </div>
 
             {/* Ciudad & Sucursal */}
-            <div className="grid grid-cols-2 gap-2 text-xs">
-              <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-subtle">
-                <span className="text-[10px] font-sans text-ink-400 block">Ciudad</span>
-                <span className="font-heading font-bold text-ink-900 block mt-0.5">
+            <div className="grid grid-cols-2 gap-2.5">
+              <div>
+                <span className="block text-[11px] font-sans text-ink-500 mb-1">
+                  Ciudad
+                </span>
+                <div className="px-3 py-2 rounded-xl border border-edge bg-surface font-heading font-bold text-xs text-ink-900">
                   Durango
+                </div>
+                <span className="block text-[10px] font-sans text-ink-400 mt-1">
+                  Ubicación del vehículo
                 </span>
               </div>
-              <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-subtle">
-                <span className="text-[10px] font-sans text-ink-400 block">Sucursal</span>
-                <span className="font-heading font-bold text-ink-900 block mt-0.5">
+              <div>
+                <span className="block text-[11px] font-sans text-ink-500 mb-1">
+                  Sucursal
+                </span>
+                <div className="px-3 py-2 rounded-xl border border-edge bg-surface font-heading font-bold text-xs text-ink-900">
                   Plaza 450
+                </div>
+                <span className="block text-[10px] font-sans text-ink-400 mt-1">
+                  Recogida y devolución
                 </span>
               </div>
             </div>
 
-            {/* Fechas y horarios de recogida / devolución */}
-            <div className="space-y-2">
-              <div className="grid grid-cols-2 gap-2">
+            {/* Fechas y horarios */}
+            <div className="space-y-2.5">
+              <div className="grid grid-cols-2 gap-2.5">
                 <div>
-                  <label className="block text-[10.5px] font-sans text-ink-500 mb-1">
+                  <label className="block text-[11px] font-sans text-ink-500 mb-1">
                     Fecha de recogida
                   </label>
                   <input
                     type="date"
                     value={startDate}
                     onChange={(e) => handleStartDateChange(e.target.value)}
-                    className="w-full h-9 px-2.5 rounded-xl border border-edge bg-surface text-xs font-sans text-ink-900 focus:border-cta focus:outline-none"
+                    className="w-full h-10 px-2.5 rounded-xl border border-edge bg-surface text-xs font-heading font-semibold text-ink-900 focus:border-cta focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block text-[10.5px] font-sans text-ink-500 mb-1">
+                  <label className="block text-[11px] font-sans text-ink-500 mb-1">
                     Hora de entrega
                   </label>
-                  <select
-                    value={pickupTime}
-                    onChange={(e) => setPickupTime(e.target.value)}
-                    className="w-full h-9 px-2.5 rounded-xl border border-edge bg-surface text-xs font-sans text-ink-900 focus:border-cta focus:outline-none"
-                  >
-                    {TIME_OPTIONS.map((t) => (
-                      <option key={t} value={t}>
-                        {t} hrs
-                      </option>
-                    ))}
-                  </select>
+                  <div className="relative flex items-center">
+                    <Clock
+                      className="w-3.5 h-3.5 text-ink-500 absolute left-2.5 pointer-events-none"
+                      strokeWidth={1.7}
+                    />
+                    <select
+                      value={pickupTime}
+                      onChange={(e) => setPickupTime(e.target.value)}
+                      className="w-full h-10 pl-8 pr-2.5 rounded-xl border border-edge bg-surface text-xs font-heading font-semibold text-ink-900 focus:border-cta focus:outline-none"
+                    >
+                      {TIME_OPTIONS.map((t) => (
+                        <option key={t} value={t}>
+                          {t}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-2 gap-2.5">
                 <div>
-                  <label className="block text-[10.5px] font-sans text-ink-500 mb-1">
+                  <label className="block text-[11px] font-sans text-ink-500 mb-1">
                     Fecha de devolución
                   </label>
                   <input
@@ -517,29 +627,42 @@ export const VehicleDetailScreen: React.FC<VehicleDetailScreenProps> = ({
                     value={endDate}
                     min={startDate}
                     onChange={(e) => handleEndDateChange(e.target.value)}
-                    className="w-full h-9 px-2.5 rounded-xl border border-edge bg-surface text-xs font-sans text-ink-900 focus:border-cta focus:outline-none"
+                    className="w-full h-10 px-2.5 rounded-xl border border-edge bg-surface text-xs font-heading font-semibold text-ink-900 focus:border-cta focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block text-[10.5px] font-sans text-ink-500 mb-1">
+                  <label className="block text-[11px] font-sans text-ink-500 mb-1">
                     Hora de devolución
                   </label>
-                  <select
-                    value={returnTime}
-                    onChange={(e) => setReturnTime(e.target.value)}
-                    className="w-full h-9 px-2.5 rounded-xl border border-edge bg-surface text-xs font-sans text-ink-900 focus:border-cta focus:outline-none"
-                  >
-                    {TIME_OPTIONS.map((t) => (
-                      <option key={t} value={t}>
-                        {t} hrs
-                      </option>
-                    ))}
-                  </select>
+                  <div className="relative flex items-center">
+                    <Clock
+                      className="w-3.5 h-3.5 text-ink-500 absolute left-2.5 pointer-events-none"
+                      strokeWidth={1.7}
+                    />
+                    <select
+                      value={returnTime}
+                      onChange={(e) => setReturnTime(e.target.value)}
+                      className="w-full h-10 pl-8 pr-2.5 rounded-xl border border-edge bg-surface text-xs font-heading font-semibold text-ink-900 focus:border-cta focus:outline-none"
+                    >
+                      {TIME_OPTIONS.map((t) => (
+                        <option key={t} value={t}>
+                          {t}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
                 </div>
               </div>
             </div>
 
-            <div className="space-y-2 text-xs pt-1">
+            {/* Disponibilidad en verde */}
+            <div className="flex items-center gap-1.5 text-xs font-heading font-semibold text-emerald-700">
+              <CalendarCheck className="w-4 h-4 shrink-0" strokeWidth={1.9} />
+              <span>{formatShortRangeLabel(startDate, endDate)}</span>
+            </div>
+
+            {/* Caja de desglose */}
+            <div className="rounded-2xl border border-edge p-3.5 space-y-2 text-xs">
               <div className="flex items-center justify-between text-ink-600">
                 <span>
                   ${vehicle.pricePerDay.toLocaleString('es-MX')} × {days}{' '}
@@ -555,55 +678,78 @@ export const VehicleDetailScreen: React.FC<VehicleDetailScreenProps> = ({
                   ${serviceFee.toLocaleString('es-MX')}
                 </span>
               </div>
-              <div className="pt-2 border-t border-edge-light flex items-center justify-between text-ink-600">
-                <span>Depósito en garantía (reembolsable)</span>
-                <span className="font-heading font-semibold text-ink-900 tabular-nums">
-                  ${vehicle.deposit.toLocaleString('es-MX')}
+              <div className="pt-2 border-t border-edge-light flex items-center justify-between font-heading font-bold text-sm text-ink-900">
+                <span>Total de la renta</span>
+                <span className="tabular-nums">
+                  ${totalEstimated.toLocaleString('es-MX')}
                 </span>
               </div>
             </div>
+
+            {/* Caja separada de depósito reembolsable */}
+            <div className="rounded-2xl border border-edge p-3.5 flex items-center justify-between text-xs">
+              <span className="font-sans text-ink-600">
+                Depósito en garantía (reembolsable)
+              </span>
+              <span className="font-heading font-bold text-ink-900 tabular-nums">
+                ${vehicle.deposit.toLocaleString('es-MX')}
+              </span>
+            </div>
+
+            {/* CTA principal a todo lo ancho */}
+            <button
+              type="button"
+              onClick={() =>
+                onContinue({
+                  days,
+                  startDate,
+                  endDate,
+                  pickupTime,
+                  returnTime,
+                })
+              }
+              className="btn-primary w-full h-12 text-sm"
+            >
+              Continuar
+            </button>
+          </div>
+        ) : (
+          <div className="px-4 py-3 flex items-center justify-between gap-3">
+            <button
+              type="button"
+              onClick={() => setSummaryExpanded(true)}
+              className="flex items-center gap-2.5 text-left min-w-0 shadow-none"
+            >
+              <span className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-ink-800 shrink-0">
+                <ChevronUp className="w-4 h-4" strokeWidth={2} />
+              </span>
+              <div className="min-w-0">
+                <div className="font-heading font-extrabold text-[17px] text-ink-900 tabular-nums leading-tight">
+                  ${totalEstimated.toLocaleString('es-MX')} MXN
+                </div>
+                <div className="font-sans text-[11px] text-ink-500 leading-tight mt-0.5 truncate">
+                  {days} {days === 1 ? 'día' : 'días'} · Configura o ver desglose
+                </div>
+              </div>
+            </button>
+
+            <button
+              type="button"
+              onClick={() =>
+                onContinue({
+                  days,
+                  startDate,
+                  endDate,
+                  pickupTime,
+                  returnTime,
+                })
+              }
+              className="btn-primary h-11 px-6 text-sm shrink-0"
+            >
+              Continuar
+            </button>
           </div>
         )}
-
-        <div className="px-4 py-3 flex items-center justify-between gap-3">
-          <button
-            type="button"
-            onClick={() => setSummaryExpanded((prev) => !prev)}
-            className="flex items-center gap-2.5 text-left min-w-0 shadow-none"
-          >
-            <span className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-ink-800 shrink-0">
-              {summaryExpanded ? (
-                <ChevronDown className="w-4 h-4" strokeWidth={2} />
-              ) : (
-                <ChevronUp className="w-4 h-4" strokeWidth={2} />
-              )}
-            </span>
-            <div className="min-w-0">
-              <div className="font-heading font-extrabold text-[17px] text-ink-900 tabular-nums leading-tight">
-                ${totalEstimated.toLocaleString('es-MX')} MXN
-              </div>
-              <div className="font-sans text-[11px] text-ink-500 leading-tight mt-0.5 truncate">
-                {days} {days === 1 ? 'día' : 'días'} · Configura o ver desglose
-              </div>
-            </div>
-          </button>
-
-          <button
-            type="button"
-            onClick={() =>
-              onContinue({
-                days,
-                startDate,
-                endDate,
-                pickupTime,
-                returnTime,
-              })
-            }
-            className="btn-primary h-11 px-6 text-sm shrink-0"
-          >
-            Continuar
-          </button>
-        </div>
       </div>
 
       {/* Modal de Términos y Condiciones completos */}
