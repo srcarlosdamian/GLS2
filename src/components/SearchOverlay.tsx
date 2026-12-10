@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import {
+  ArrowLeft,
   Briefcase,
   Building2,
   CarFront,
@@ -294,17 +295,17 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({
 
   return (
     <div className="w-full h-full bg-surface flex flex-col">
-      {/* Cabecera superior: Logo GALSA a la izquierda + botón X a la derecha */}
-      <header className="shrink-0 px-4 pt-3 pb-3 flex items-center justify-between">
-        <GalsaLogo className="h-[22px] w-auto" color="#3D63FF" />
+      {/* Cabecera superior: botón Back a la izquierda + Logo GALSA centrado */}
+      <header className="relative shrink-0 px-4 pt-3 pb-3 min-h-[56px] flex items-center justify-center">
         <button
           type="button"
           onClick={onClose}
-          aria-label="Cerrar buscador"
-          className="w-9 h-9 rounded-full bg-surface border border-edge flex items-center justify-center text-ink-900 hover:bg-subtle active:scale-95 transition-transform shadow-none"
+          aria-label="Volver"
+          className="absolute left-4 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-ink-900 flex items-center justify-center active:scale-95 transition-all shadow-none"
         >
-          <X className="w-4 h-4" strokeWidth={2} />
+          <ArrowLeft className="w-4 h-4" strokeWidth={2} />
         </button>
+        <GalsaLogo className="h-[22px] w-auto" color="#3D63FF" />
       </header>
 
       {/* Acordeones de búsqueda */}

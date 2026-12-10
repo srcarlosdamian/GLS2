@@ -6,7 +6,6 @@ import {
   Landmark,
   MapPin,
   ShieldCheck,
-  X,
 } from 'lucide-react';
 import { GalsaLogo } from './GalsaLogo';
 
@@ -97,16 +96,16 @@ export const HostRegistrationOverlay: React.FC<HostRegistrationOverlayProps> = (
   if (isSubmitted) {
     return (
       <div className="w-full h-full bg-surface flex flex-col">
-        <header className="shrink-0 px-4 pt-3 pb-3 flex items-center justify-between">
-          <GalsaLogo className="h-[22px] w-auto" color="#3D63FF" />
+        <header className="relative shrink-0 px-4 pt-3 pb-3 min-h-[56px] flex items-center justify-center">
           <button
             type="button"
             onClick={onClose}
-            aria-label="Cerrar"
-            className="w-9 h-9 rounded-full bg-surface border border-edge flex items-center justify-center text-ink-900 hover:bg-subtle active:scale-95 transition-transform shadow-none"
+            aria-label="Volver"
+            className="absolute left-4 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-ink-900 flex items-center justify-center active:scale-95 transition-all shadow-none"
           >
-            <X className="w-4 h-4" strokeWidth={2} />
+            <ArrowLeft className="w-4 h-4" strokeWidth={2} />
           </button>
+          <GalsaLogo className="h-[22px] w-auto" color="#3D63FF" />
         </header>
 
         <div className="flex-1 overflow-y-auto no-scrollbar px-4 pt-2 pb-6 space-y-5">
@@ -228,17 +227,17 @@ export const HostRegistrationOverlay: React.FC<HostRegistrationOverlayProps> = (
 
   return (
     <div className="w-full h-full bg-surface flex flex-col">
-      {/* Cabecera idéntica a SearchOverlay: Logo GALSA + botón X */}
-      <header className="shrink-0 px-4 pt-3 pb-3 flex items-center justify-between">
-        <GalsaLogo className="h-[22px] w-auto" color="#3D63FF" />
+      {/* Cabecera: botón Back a la izquierda + Logo GALSA centrado */}
+      <header className="relative shrink-0 px-4 pt-3 pb-3 min-h-[56px] flex items-center justify-center">
         <button
           type="button"
           onClick={onClose}
-          aria-label="Cerrar registro de anfitriones"
-          className="w-9 h-9 rounded-full bg-surface border border-edge flex items-center justify-center text-ink-900 hover:bg-subtle active:scale-95 transition-transform shadow-none"
+          aria-label="Volver"
+          className="absolute left-4 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-ink-900 flex items-center justify-center active:scale-95 transition-all shadow-none"
         >
-          <X className="w-4 h-4" strokeWidth={2} />
+          <ArrowLeft className="w-4 h-4" strokeWidth={2} />
         </button>
+        <GalsaLogo className="h-[22px] w-auto" color="#3D63FF" />
       </header>
 
       {/* Acordeones transparentes estilo SearchOverlay */}
