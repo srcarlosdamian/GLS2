@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import {
   ArrowLeft,
   Calendar,
+  CarFront,
   CheckCircle2,
   ChevronRight,
   Clock,
@@ -39,6 +40,7 @@ interface ProfileScreenProps {
   favoritesCount: number;
   onOpenFavorites: () => void;
   onOpenReservations: () => void;
+  onOpenHost: () => void;
   onLogout: () => void;
   theme: 'light' | 'dark';
   onChangeTheme: (theme: 'light' | 'dark') => void;
@@ -48,6 +50,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
   favoritesCount,
   onOpenFavorites,
   onOpenReservations,
+  onOpenHost,
   onLogout,
   theme,
   onChangeTheme,
@@ -443,6 +446,13 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
       icon: FileCheck,
       onClick: () => setSubView('legal'),
     },
+    {
+      id: 'anfitrion',
+      label: 'Pon tu auto a trabajar',
+      icon: CarFront,
+      iconClassName: 'text-cta dark:text-cta-300',
+      onClick: onOpenHost,
+    },
   ];
 
   return (
@@ -538,7 +548,12 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                 className="w-full py-3.5 flex items-center justify-between gap-3 text-left active:opacity-75 transition-opacity shadow-none"
               >
                 <div className="flex items-center gap-3.5 min-w-0">
-                  <Icon className="w-5 h-5 text-ink-700 shrink-0" strokeWidth={1.6} />
+                  <Icon
+                    className={`w-5 h-5 shrink-0 ${
+                      row.iconClassName ?? 'text-ink-700'
+                    }`}
+                    strokeWidth={1.6}
+                  />
                   <span className="font-heading font-medium text-[14px] text-ink-900 truncate">
                     {row.label}
                   </span>

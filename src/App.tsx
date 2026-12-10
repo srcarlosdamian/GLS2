@@ -359,6 +359,7 @@ export const App: React.FC = () => {
           favoritesCount={favoriteIds.length}
           onOpenFavorites={() => handleChangeTab('favoritos')}
           onOpenReservations={() => handleChangeTab('reservas')}
+          onOpenHost={() => setActiveScreen('anfitriones')}
           onLogout={handleLogout}
           theme={theme}
           onChangeTheme={setTheme}
