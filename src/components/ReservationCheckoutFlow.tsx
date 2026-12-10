@@ -2,13 +2,11 @@ import React, { useState } from 'react';
 import {
   ArrowLeft,
   Check,
-  CheckCircle2,
   CreditCard,
   FileText,
   Landmark,
   Minus,
   Plus,
-  ShieldCheck,
   Star,
   X,
 } from 'lucide-react';
@@ -136,10 +134,6 @@ export const ReservationCheckoutFlow: React.FC<ReservationCheckoutFlowProps> = (
         <div className="flex-1 overflow-y-auto no-scrollbar px-4 pt-2 pb-36 space-y-5">
           {/* Encabezado minimalista de confirmación */}
           <div className="space-y-2.5">
-            <div className="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
-              <CheckCircle2 className="w-6 h-6" strokeWidth={2} />
-            </div>
-
             <h1 className="font-heading font-extrabold text-[26px] text-ink-900 tracking-tight leading-tight">
               ¡Reserva confirmada!
             </h1>
