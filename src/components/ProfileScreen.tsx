@@ -451,6 +451,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
       label: 'Pon tu auto a trabajar',
       icon: CarFront,
       iconClassName: 'text-cta dark:text-cta-300',
+      labelClassName: 'text-cta dark:text-cta-300 font-semibold',
       onClick: onOpenHost,
     },
   ];
@@ -554,7 +555,11 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                     }`}
                     strokeWidth={1.6}
                   />
-                  <span className="font-heading font-medium text-[14px] text-ink-900 truncate">
+                  <span
+                    className={`font-heading text-[14px] truncate ${
+                      row.labelClassName ?? 'font-medium text-ink-900'
+                    }`}
+                  >
                     {row.label}
                   </span>
                 </div>
