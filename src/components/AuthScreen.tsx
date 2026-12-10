@@ -86,7 +86,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
             onClick={() => onChangeMode('login')}
             className={`flex-1 py-2 px-3 rounded-[8px] text-xs font-heading transition-all shadow-none ${
               isLogin
-                ? 'font-semibold bg-white text-ink-900'
+                ? 'font-semibold bg-surface text-ink-900'
                 : 'font-medium text-ink-600 hover:text-ink-900'
             }`}
           >
@@ -97,7 +97,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
             onClick={() => onChangeMode('register')}
             className={`flex-1 py-2 px-3 rounded-[8px] text-xs font-heading transition-all shadow-none ${
               isRegister
-                ? 'font-semibold bg-white text-ink-900'
+                ? 'font-semibold bg-surface text-ink-900'
                 : 'font-medium text-ink-600 hover:text-ink-900'
             }`}
           >
@@ -129,7 +129,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="tucorreo@ejemplo.com"
-                  className="w-full px-4 py-3 rounded-[8px] border border-slate-300 bg-white hover:border-slate-400 focus:border-cta focus:ring-1 focus:ring-cta focus:outline-none text-[14px] font-heading text-ink-900 placeholder-slate-400 transition-colors pr-11"
+                  className="w-full px-4 py-3 rounded-[8px] border border-slate-300 bg-surface hover:border-slate-400 focus:border-cta focus:ring-1 focus:ring-cta focus:outline-none text-[14px] font-heading text-ink-900 placeholder-slate-400 transition-colors pr-11"
                 />
                 <Mail
                   className="absolute right-4 top-1/2 -translate-y-1/2 w-[18px] h-[18px] text-slate-700 pointer-events-none"
@@ -157,7 +157,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full px-4 py-3 rounded-[8px] border border-slate-300 bg-white hover:border-slate-400 focus:border-cta focus:ring-1 focus:ring-cta focus:outline-none text-[14px] font-heading text-ink-900 placeholder-slate-400 transition-colors pr-11"
+                  className="w-full px-4 py-3 rounded-[8px] border border-slate-300 bg-surface hover:border-slate-400 focus:border-cta focus:ring-1 focus:ring-cta focus:outline-none text-[14px] font-heading text-ink-900 placeholder-slate-400 transition-colors pr-11"
                 />
                 <Lock
                   className="absolute right-4 top-1/2 -translate-y-1/2 w-[18px] h-[18px] text-slate-700 pointer-events-none"
@@ -218,7 +218,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="tucorreo@ejemplo.com"
-                  className="w-full px-4 py-3 rounded-[8px] border border-slate-300 bg-white hover:border-slate-400 focus:border-cta focus:ring-1 focus:ring-cta focus:outline-none text-[14px] font-heading text-ink-900 placeholder-slate-400 transition-colors pr-11"
+                  className="w-full px-4 py-3 rounded-[8px] border border-slate-300 bg-surface hover:border-slate-400 focus:border-cta focus:ring-1 focus:ring-cta focus:outline-none text-[14px] font-heading text-ink-900 placeholder-slate-400 transition-colors pr-11"
                 />
                 <Mail
                   className="absolute right-4 top-1/2 -translate-y-1/2 w-[18px] h-[18px] text-slate-700 pointer-events-none"
@@ -237,7 +237,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Mínimo 8 caracteres"
-                  className="w-full px-4 py-3 rounded-[8px] border border-slate-300 bg-white hover:border-slate-400 focus:border-cta focus:ring-1 focus:ring-cta focus:outline-none text-[14px] font-heading text-ink-900 placeholder-slate-400 transition-colors pr-11"
+                  className="w-full px-4 py-3 rounded-[8px] border border-slate-300 bg-surface hover:border-slate-400 focus:border-cta focus:ring-1 focus:ring-cta focus:outline-none text-[14px] font-heading text-ink-900 placeholder-slate-400 transition-colors pr-11"
                 />
                 <button
                   type="button"
@@ -306,7 +306,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="tucorreo@ejemplo.com"
-                  className="w-full px-4 py-3 rounded-[8px] border border-slate-300 bg-white hover:border-slate-400 focus:border-cta focus:ring-1 focus:ring-cta focus:outline-none text-[14px] font-heading text-ink-900 placeholder-slate-400 transition-colors pr-11"
+                  className="w-full px-4 py-3 rounded-[8px] border border-slate-300 bg-surface hover:border-slate-400 focus:border-cta focus:ring-1 focus:ring-cta focus:outline-none text-[14px] font-heading text-ink-900 placeholder-slate-400 transition-colors pr-11"
                 />
                 <Mail
                   className="absolute right-4 top-1/2 -translate-y-1/2 w-[18px] h-[18px] text-slate-700 pointer-events-none"

@@ -102,7 +102,7 @@ export const DevicePreviewShell: React.FC<DevicePreviewShellProps> = ({
   }
 
   return (
-    <div className="relative w-full min-h-screen h-screen bg-[#E5E7EB] flex items-center justify-center overflow-hidden select-none">
+    <div className="relative w-full min-h-screen h-screen bg-[#E5E7EB] dark:bg-[#060911] flex items-center justify-center overflow-hidden select-none transition-colors duration-200">
       {/* Dropdown superior derecho para cambiar de dispositivo móvil (solo desktop) */}
       <div ref={dropdownRef} className="fixed top-4 right-4 z-50">
         <button

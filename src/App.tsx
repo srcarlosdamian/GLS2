@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { PlusCircle } from 'lucide-react';
 import { DevicePreviewShell } from './components/DevicePreviewShell';
 import { AppHeader } from './components/AppHeader';
@@ -25,6 +25,7 @@ import { Vehicle } from './types/vehicle';
 
 type AppStage = 'splash' | 'auth' | 'main';
 type ActiveScreen = MobileTabId | 'notificaciones' | 'anfitriones';
+export type AppTheme = 'light' | 'dark';
 
 const DEFAULT_FILTERS: CatalogFiltersState = {
   location: '',
@@ -40,6 +41,26 @@ const DEFAULT_FILTERS: CatalogFiltersState = {
 export const App: React.FC = () => {
   const [stage, setStage] = useState<AppStage>('splash');
   const [authMode, setAuthMode] = useState<AuthMode>('login');
+  const [theme, setTheme] = useState<AppTheme>(() => {
+    if (typeof window === 'undefined') return 'light';
+    const saved = localStorage.getItem('gls2_theme');
+    return saved === 'dark' ? 'dark' : 'light';
+  });
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (theme === 'dark') {
+      root.classList.add('dark');
+    } else {
+      root.classList.remove('dark');
+    }
+    localStorage.setItem('gls2_theme', theme);
+
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) {
+      metaTheme.setAttribute('content', theme === 'dark' ? '#0B101B' : '#FFFFFF');
+    }
+  }, [theme]);
 
   const [activeScreen, setActiveScreen] = useState<ActiveScreen>('inicio');
   const [isSearchResultsMode, setIsSearchResultsMode] = useState(false);
@@ -339,6 +360,8 @@ export const App: React.FC = () => {
           onOpenFavorites={() => handleChangeTab('favoritos')}
           onOpenReservations={() => handleChangeTab('reservas')}
           onLogout={handleLogout}
+          theme={theme}
+          onChangeTheme={setTheme}
         />
       );
     }

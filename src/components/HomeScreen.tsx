@@ -144,7 +144,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             alt="Renta de autos en México — GALSA Rent"
             className="absolute inset-0 w-full h-full object-cover object-center pointer-events-none"
           />
-          <div className="absolute inset-0 bg-ink-900/10 pointer-events-none" />
+          <div className="absolute inset-0 bg-black/15 dark:bg-black/35 pointer-events-none" />
 
           <button
             type="button"

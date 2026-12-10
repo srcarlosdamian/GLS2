@@ -11,7 +11,9 @@ import {
   HelpCircle,
   LogOut,
   MapPin,
+  Moon,
   Shield,
+  Sun,
   Upload,
   User,
 } from 'lucide-react';
@@ -38,6 +40,8 @@ interface ProfileScreenProps {
   onOpenFavorites: () => void;
   onOpenReservations: () => void;
   onLogout: () => void;
+  theme: 'light' | 'dark';
+  onChangeTheme: (theme: 'light' | 'dark') => void;
 }
 
 export const ProfileScreen: React.FC<ProfileScreenProps> = ({
@@ -45,6 +49,8 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
   onOpenFavorites,
   onOpenReservations,
   onLogout,
+  theme,
+  onChangeTheme,
 }) => {
   const [subView, setSubView] = useState<ProfileSubView>('main');
 
@@ -465,9 +471,9 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
           <button
             type="button"
             onClick={() => setSubView('documentos')}
-            className="rounded-[20px] bg-slate-50 p-4 text-left flex flex-col justify-between gap-3 active:scale-[0.98] transition-transform shadow-none"
+            className="rounded-[20px] bg-slate-50 dark:bg-subtle p-4 text-left flex flex-col justify-between gap-3 active:scale-[0.98] transition-transform shadow-none"
           >
-            <div className="w-10 h-10 rounded-xl bg-cta-50 text-cta flex items-center justify-center">
+            <div className="w-10 h-10 rounded-xl bg-cta-50 text-cta dark:text-cta-300 flex items-center justify-center">
               <FileText className="w-5 h-5" strokeWidth={1.7} />
             </div>
             <div>
@@ -483,9 +489,9 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
           <button
             type="button"
             onClick={onOpenFavorites}
-            className="rounded-[20px] bg-slate-50 p-4 text-left flex flex-col justify-between gap-3 active:scale-[0.98] transition-transform shadow-none"
+            className="rounded-[20px] bg-slate-50 dark:bg-subtle p-4 text-left flex flex-col justify-between gap-3 active:scale-[0.98] transition-transform shadow-none"
           >
-            <div className="w-10 h-10 rounded-xl bg-cta-50 text-cta flex items-center justify-center">
+            <div className="w-10 h-10 rounded-xl bg-cta-50 text-cta dark:text-cta-300 flex items-center justify-center">
               <Heart className="w-5 h-5" strokeWidth={1.7} />
             </div>
             <div>
@@ -501,7 +507,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
 
         {/* Banner Completa tu perfil (según DESIGN.md) */}
         {!licenseUploaded && (
-          <section className="rounded-[20px] bg-cta-50/60 p-4 flex items-center justify-between gap-3">
+          <section className="rounded-[20px] bg-cta-50/60 dark:bg-cta-50 p-4 flex items-center justify-between gap-3">
             <div className="min-w-0">
               <p className="font-heading font-bold text-sm text-ink-900">
                 Completa tu perfil
@@ -513,7 +519,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
             <button
               type="button"
               onClick={() => setSubView('documentos')}
-              className="btn-outline h-9 px-3.5 text-xs bg-transparent border-slate-300/80 shrink-0"
+              className="btn-outline h-9 px-3.5 text-xs bg-transparent border-slate-300/80 dark:border-edge shrink-0"
             >
               Completar
             </button>
@@ -544,6 +550,53 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
               </button>
             );
           })}
+
+          {/* Selector de Apariencia: Modo claro / Modo oscuro */}
+          <div className="py-3 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3.5 min-w-0">
+              {theme === 'dark' ? (
+                <Moon className="w-5 h-5 text-ink-700 shrink-0" strokeWidth={1.6} />
+              ) : (
+                <Sun className="w-5 h-5 text-ink-700 shrink-0" strokeWidth={1.6} />
+              )}
+              <span className="font-heading font-medium text-[14px] text-ink-900 truncate">
+                Apariencia
+              </span>
+            </div>
+
+            <div
+              role="group"
+              aria-label="Seleccionar tema de apariencia"
+              className="inline-flex items-center bg-slate-100 dark:bg-subtle p-1 rounded-xl shrink-0"
+            >
+              <button
+                type="button"
+                onClick={() => onChangeTheme('light')}
+                aria-pressed={theme === 'light'}
+                className={`inline-flex items-center gap-1.5 h-7 px-2.5 rounded-lg font-heading text-[11.5px] transition-colors shadow-none ${
+                  theme === 'light'
+                    ? 'bg-surface text-ink-900 font-semibold'
+                    : 'text-ink-600 font-medium hover:text-ink-900'
+                }`}
+              >
+                <Sun className="w-3.5 h-3.5" strokeWidth={1.9} />
+                <span>Claro</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => onChangeTheme('dark')}
+                aria-pressed={theme === 'dark'}
+                className={`inline-flex items-center gap-1.5 h-7 px-2.5 rounded-lg font-heading text-[11.5px] transition-colors shadow-none ${
+                  theme === 'dark'
+                    ? 'bg-surface text-ink-900 font-semibold'
+                    : 'text-ink-600 font-medium hover:text-ink-900'
+                }`}
+              >
+                <Moon className="w-3.5 h-3.5" strokeWidth={1.9} />
+                <span>Oscuro</span>
+              </button>
+            </div>
+          </div>
         </section>
 
         {/* Cerrar sesión */}

@@ -100,7 +100,7 @@ const FullWidthVehicleCard: React.FC<{
             onToggleFavorite();
           }}
           aria-label={isFavorite ? 'Quitar de favoritos' : 'Guardar en favoritos'}
-          className="absolute top-3 right-3 w-8 h-8 rounded-full bg-white/80 backdrop-blur-sm flex items-center justify-center text-ink-900 shadow-none"
+          className="absolute top-3 right-3 w-8 h-8 rounded-full bg-surface/85 backdrop-blur-sm flex items-center justify-center text-ink-900 shadow-none"
         >
           <Heart
             className={`w-4 h-4 transition-colors ${
