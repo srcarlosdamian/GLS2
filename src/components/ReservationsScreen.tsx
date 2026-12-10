@@ -3,7 +3,7 @@ import { CheckCircle2, Clock, MapPin } from 'lucide-react';
 import { GalsaReservation, getGalsaReservations } from '../data/reservations';
 import { ReservationDetailView } from './ReservationDetailView';
 
-type ReservationFilter = 'proximas' | 'completadas' | 'todas';
+type ReservationFilter = 'proximas' | 'completadas';
 
 interface ReservationsScreenProps {
   onExploreVehicles: () => void;
@@ -20,12 +20,11 @@ export const ReservationsScreen: React.FC<ReservationsScreenProps> = ({
 
   const filtered = reservations.filter((item) => {
     if (filter === 'proximas') return item.status !== 'completed';
-    if (filter === 'completadas') return item.status === 'completed';
-    return true;
+    return item.status === 'completed';
   });
 
   const statusBadgeClasses = (status: GalsaReservation['status']) => {
-    if (status === 'active') return 'bg-cta-50 text-cta';
+    if (status === 'active') return 'bg-cta-50 text-cta dark:text-cta-300';
     if (status === 'pending') return 'bg-amber-50 text-amber-800';
     return 'bg-slate-100 text-ink-700';
   };
@@ -47,31 +46,32 @@ export const ReservationsScreen: React.FC<ReservationsScreenProps> = ({
         </h1>
       </header>
 
-      {/* Filtros de estado */}
-      <div className="px-4 pb-5 flex items-center gap-2">
-        {(
-          [
-            { id: 'proximas', label: 'Activas y próximas' },
-            { id: 'completadas', label: 'Finalizadas' },
-            { id: 'todas', label: 'Todas' },
-          ] as { id: ReservationFilter; label: string }[]
-        ).map((tab) => {
-          const active = filter === tab.id;
-          return (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => setFilter(tab.id)}
-              className={`h-9 px-3.5 rounded-xl font-heading text-xs transition-colors shadow-none ${
-                active
-                  ? 'bg-slate-100 text-ink-900 font-semibold'
-                  : 'bg-transparent text-ink-600 font-medium hover:bg-slate-50'
-              }`}
-            >
-              {tab.label}
-            </button>
-          );
-        })}
+      {/* Filtros de estado: Activas y próximas / Finalizadas */}
+      <div className="px-4 pb-5">
+        <div className="bg-slate-100 dark:bg-subtle p-1 rounded-[10px] inline-flex items-center w-full">
+          {(
+            [
+              { id: 'proximas', label: 'Activas y próximas' },
+              { id: 'completadas', label: 'Finalizadas' },
+            ] as { id: ReservationFilter; label: string }[]
+          ).map((tab) => {
+            const active = filter === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setFilter(tab.id)}
+                className={`flex-1 py-2 px-3 rounded-[8px] font-heading text-xs transition-all shadow-none ${
+                  active
+                    ? 'bg-surface text-ink-900 font-semibold'
+                    : 'text-ink-600 font-medium hover:text-ink-900'
+                }`}
+              >
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {/* Listado de reservaciones */}
