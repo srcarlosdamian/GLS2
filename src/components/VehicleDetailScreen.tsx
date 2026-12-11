@@ -86,8 +86,7 @@ function formatShortRangeLabel(startIso: string, endIso: string): string {
   return `Libre del ${fmt(startIso)} — ${fmt(endIso)}`;
 }
 
-const STUDIO_WRANGLER_THUMB =
-  'https://uurhxdxqtlistawucaqs.supabase.co/storage/v1/object/public/services/nocode-1793239505248-1-car.webp';
+const STUDIO_WRANGLER_THUMB = `${import.meta.env.BASE_URL}images/vehiculos/studio-car-fallback.webp`;
 
 export const VehicleDetailScreen: React.FC<VehicleDetailScreenProps> = ({
   vehicle,
