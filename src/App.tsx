@@ -8,6 +8,7 @@ import { CatalogFiltersState, QuickFilterKey } from './components/CatalogFilterB
 import { FilterSheet } from './components/FilterSheet';
 import { SearchResultsView } from './components/SearchResultsView';
 import { SplashScreen } from './components/SplashScreen';
+import { SplashScreenS2 } from './components/SplashScreenS2';
 import { AuthMode, AuthScreen } from './components/AuthScreen';
 import { ReservationsScreen } from './components/ReservationsScreen';
 import {
@@ -209,20 +210,41 @@ export const App: React.FC = () => {
       ? null
       : activeScreen;
 
+  const isS2Variant = useMemo(() => {
+    if (typeof window === 'undefined') return false;
+    const path = window.location.pathname.toLowerCase();
+    const hash = window.location.hash.toLowerCase();
+    return path.endsWith('/s2') || path.endsWith('/s2/') || hash.includes('s2');
+  }, []);
+
   if (stage === 'splash') {
     return (
       <DevicePreviewShell>
-        <SplashScreen
-          onLogin={() => {
-            setAuthMode('login');
-            setStage('auth');
-          }}
-          onRegister={() => {
-            setAuthMode('register');
-            setStage('auth');
-          }}
-          onSkip={() => setStage('main')}
-        />
+        {isS2Variant ? (
+          <SplashScreenS2
+            onLogin={() => {
+              setAuthMode('login');
+              setStage('auth');
+            }}
+            onRegister={() => {
+              setAuthMode('register');
+              setStage('auth');
+            }}
+            onExplore={() => setStage('main')}
+          />
+        ) : (
+          <SplashScreen
+            onLogin={() => {
+              setAuthMode('login');
+              setStage('auth');
+            }}
+            onRegister={() => {
+              setAuthMode('register');
+              setStage('auth');
+            }}
+            onSkip={() => setStage('main')}
+          />
+        )}
       </DevicePreviewShell>
     );
   }
