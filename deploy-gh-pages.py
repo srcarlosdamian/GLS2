@@ -25,8 +25,8 @@ for item in os.listdir('dist'):
     else:
         shutil.copy2(s, d)
 
-# Soportar ruta directa /S2 y /s2 en GitHub Pages sin 404
-for sub in ('S2', 's2'):
+# Soportar rutas directas /S2, /s2 y /offline en GitHub Pages sin 404
+for sub in ('S2', 's2', 'offline'):
     sub_dir = os.path.join(wt_dir, sub)
     os.makedirs(sub_dir, exist_ok=True)
     shutil.copy2(os.path.join('dist', 'index.html'), os.path.join(sub_dir, 'index.html'))

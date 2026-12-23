@@ -9,6 +9,7 @@ import { FilterSheet } from './components/FilterSheet';
 import { SearchResultsView } from './components/SearchResultsView';
 import { SplashScreen } from './components/SplashScreen';
 import { SplashScreenS2 } from './components/SplashScreenS2';
+import { OfflineScreen } from './components/OfflineScreen';
 import { AuthMode, AuthScreen } from './components/AuthScreen';
 import { ReservationsScreen } from './components/ReservationsScreen';
 import {
@@ -66,6 +67,28 @@ export const App: React.FC = () => {
       metaTheme.setAttribute('content', theme === 'dark' ? '#0B101B' : '#FFFFFF');
     }
   }, [theme]);
+
+  const [isOffline, setIsOffline] = useState<boolean>(() => {
+    if (typeof navigator === 'undefined') return false;
+    return !navigator.onLine;
+  });
+  const [simulatedOffline, setSimulatedOffline] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    const p = window.location.pathname.toLowerCase();
+    const h = window.location.hash.toLowerCase();
+    return p.endsWith('/offline') || p.endsWith('/offline/') || h.includes('offline');
+  });
+
+  useEffect(() => {
+    const handleOnline = () => setIsOffline(false);
+    const handleOffline = () => setIsOffline(true);
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+    return () => {
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
+    };
+  }, []);
 
   const [activeScreen, setActiveScreen] = useState<ActiveScreen>('inicio');
   const [isSearchResultsMode, setIsSearchResultsMode] = useState(false);
@@ -217,9 +240,33 @@ export const App: React.FC = () => {
     return path.endsWith('/s2') || path.endsWith('/s2/') || hash.includes('s2');
   }, []);
 
+  if (isOffline || simulatedOffline) {
+    return (
+      <DevicePreviewShell
+        simulatedOffline={simulatedOffline}
+        onToggleSimulatedOffline={() => setSimulatedOffline((prev) => !prev)}
+      >
+        <OfflineScreen
+          onRetry={() => {
+            if (typeof navigator === 'undefined' || navigator.onLine) {
+              setIsOffline(false);
+              setSimulatedOffline(false);
+            }
+          }}
+          onContinueOffline={
+            simulatedOffline ? () => setSimulatedOffline(false) : undefined
+          }
+        />
+      </DevicePreviewShell>
+    );
+  }
+
   if (stage === 'splash') {
     return (
-      <DevicePreviewShell>
+      <DevicePreviewShell
+        simulatedOffline={simulatedOffline}
+        onToggleSimulatedOffline={() => setSimulatedOffline((prev) => !prev)}
+      >
         {isS2Variant ? (
           <SplashScreenS2
             onLogin={() => {
@@ -251,7 +298,10 @@ export const App: React.FC = () => {
 
   if (stage === 'auth') {
     return (
-      <DevicePreviewShell>
+      <DevicePreviewShell
+        simulatedOffline={simulatedOffline}
+        onToggleSimulatedOffline={() => setSimulatedOffline((prev) => !prev)}
+      >
         <AuthScreen
           mode={authMode}
           onChangeMode={setAuthMode}
@@ -418,6 +468,8 @@ export const App: React.FC = () => {
 
   return (
     <DevicePreviewShell
+      simulatedOffline={simulatedOffline}
+      onToggleSimulatedOffline={() => setSimulatedOffline((prev) => !prev)}
       bottomBar={
         isProfileSubView ? undefined : (
           <BottomTabBar

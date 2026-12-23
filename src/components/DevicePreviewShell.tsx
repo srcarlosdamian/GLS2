@@ -1,11 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Check, ChevronDown, Smartphone } from 'lucide-react';
+import { Check, ChevronDown, Smartphone, Wifi, WifiOff } from 'lucide-react';
 import { DEFAULT_DEVICE_ID, MOBILE_DEVICES, MobileDevicePreset } from '../data/devices';
 
 interface DevicePreviewShellProps {
   children: React.ReactNode;
   bottomBar?: React.ReactNode;
   overlay?: React.ReactNode;
+  simulatedOffline?: boolean;
+  onToggleSimulatedOffline?: () => void;
 }
 
 function detectNativeMobileMode(): boolean {
@@ -28,6 +30,8 @@ export const DevicePreviewShell: React.FC<DevicePreviewShellProps> = ({
   children,
   bottomBar,
   overlay,
+  simulatedOffline = false,
+  onToggleSimulatedOffline,
 }) => {
   const [isMobileDevice, setIsMobileDevice] = useState<boolean>(() => detectNativeMobileMode());
   const [selectedDeviceId, setSelectedDeviceId] = useState<string>(DEFAULT_DEVICE_ID);
@@ -103,8 +107,30 @@ export const DevicePreviewShell: React.FC<DevicePreviewShellProps> = ({
 
   return (
     <div className="relative w-full min-h-screen h-screen bg-[#E5E7EB] dark:bg-[#060911] flex items-center justify-center overflow-hidden select-none transition-colors duration-200">
-      {/* Dropdown superior derecho para cambiar de dispositivo móvil (solo desktop) */}
-      <div ref={dropdownRef} className="fixed top-4 right-4 z-50">
+      {/* Controles superiores derechos en desktop: Simular sin conexión + Selector de dispositivo */}
+      <div className="fixed top-4 right-4 z-50 flex items-center gap-2">
+        {onToggleSimulatedOffline && (
+          <button
+            type="button"
+            onClick={onToggleSimulatedOffline}
+            aria-pressed={simulatedOffline}
+            title="Previsualizar vista sin conexión"
+            className={`inline-flex items-center gap-2 h-11 px-3.5 rounded-xl border font-heading font-semibold text-xs transition-colors duration-150 active:scale-[0.98] shadow-none ${
+              simulatedOffline
+                ? 'bg-amber-50 border-amber-200 text-amber-800'
+                : 'bg-surface border-edge text-ink-700 hover:border-slate-300 hover:bg-subtle'
+            }`}
+          >
+            {simulatedOffline ? (
+              <WifiOff className="w-4 h-4 shrink-0" strokeWidth={1.8} />
+            ) : (
+              <Wifi className="w-4 h-4 text-ink-500 shrink-0" strokeWidth={1.8} />
+            )}
+            <span>{simulatedOffline ? 'Sin conexión' : 'Simular offline'}</span>
+          </button>
+        )}
+
+        <div ref={dropdownRef} className="relative">
         <button
           type="button"
           onClick={() => setDropdownOpen((prev) => !prev)}
@@ -175,6 +201,7 @@ export const DevicePreviewShell: React.FC<DevicePreviewShellProps> = ({
             </div>
           </div>
         )}
+        </div>
       </div>
 
       {/* Marco simulador de teléfono móvil */}
