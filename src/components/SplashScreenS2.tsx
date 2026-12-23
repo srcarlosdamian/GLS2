@@ -205,7 +205,7 @@ export const SplashScreenS2: React.FC<SplashScreenS2Props> = ({
           <button
             type="button"
             onClick={onLogin}
-            className="btn-soft h-11 text-[13.5px]"
+            className="btn-outline h-11 text-[13.5px]"
           >
             Iniciar sesión
           </button>
