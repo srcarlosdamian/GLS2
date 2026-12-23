@@ -1078,17 +1078,41 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
   }
 
   // VISTA PRINCIPAL DE PERFIL
-  const menuRows: Array<{
+  type MenuRowItem = {
     id: string;
     label: string;
     icon: LucideIcon;
     onClick: () => void;
     iconClassName?: string;
     labelClassName?: string;
-    badgeBg?: string;
     statusText?: string;
     statusVerified?: boolean;
-  }> = [
+  };
+
+  const rentalRows: MenuRowItem[] = [
+    {
+      id: 'soporte',
+      label: 'Mensajes y soporte',
+      icon: MessageCircle,
+      onClick: () => setSubView('soporte'),
+    },
+    {
+      id: 'telefono',
+      label: 'Verificar mi teléfono',
+      icon: Smartphone,
+      statusText: phoneVerified ? 'Verificado' : 'Pendiente',
+      statusVerified: phoneVerified,
+      onClick: () => setSubView('telefono'),
+    },
+    {
+      id: 'historial',
+      label: 'Historial de rentas',
+      icon: History,
+      onClick: () => onOpenReservations?.(),
+    },
+  ];
+
+  const menuRows: MenuRowItem[] = [
     {
       id: 'datos',
       label: 'Datos personales',
@@ -1122,6 +1146,49 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
       onClick: onOpenHost,
     },
   ];
+
+  const renderMenuRow = (row: MenuRowItem) => {
+    const Icon = row.icon;
+    return (
+      <button
+        key={row.id}
+        type="button"
+        onClick={row.onClick}
+        className="w-full py-3.5 flex items-center justify-between gap-3 text-left active:opacity-75 transition-opacity shadow-none"
+      >
+        <div className="flex items-center gap-3.5 min-w-0">
+          <Icon
+            className={`w-5 h-5 shrink-0 ${row.iconClassName ?? 'text-ink-700'}`}
+            strokeWidth={1.6}
+          />
+          <span
+            className={`font-heading text-[14px] truncate ${
+              row.labelClassName ?? 'font-medium text-ink-900'
+            }`}
+          >
+            {row.label}
+          </span>
+        </div>
+        <div className="flex items-center gap-2 shrink-0">
+          {row.statusText && (
+            <span
+              className={`text-[10.5px] font-heading font-semibold px-2 py-0.5 rounded-full ${
+                row.statusVerified
+                  ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300'
+                  : 'bg-slate-100 text-ink-500 dark:bg-subtle'
+              }`}
+            >
+              {row.statusText}
+            </span>
+          )}
+          <ChevronRight
+            className="w-4 h-4 text-ink-400 shrink-0"
+            strokeWidth={1.8}
+          />
+        </div>
+      </button>
+    );
+  };
 
   return (
     <div className="w-full min-h-full bg-surface pb-10">
@@ -1204,136 +1271,23 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
           </section>
         )}
 
-        {/* Sección Mis rentas */}
-        <section className="rounded-[20px] border border-edge bg-surface px-4 pt-4 pb-1">
-          <h2 className="font-heading font-bold text-base text-ink-900 mb-1">
+        {/* Sección Mis rentas (mismo estilo limpio que el menú inferior) */}
+        <section className="pt-1">
+          <p className="font-heading font-semibold text-xs uppercase tracking-wider text-ink-400 mb-1">
             Mis rentas
-          </h2>
+          </p>
           <div className="divide-y divide-edge-light">
-            <button
-              type="button"
-              onClick={() => setSubView('soporte')}
-              className="w-full py-3 flex items-center justify-between gap-3 text-left active:opacity-75 transition-opacity shadow-none"
-            >
-              <div className="flex items-center gap-3.5 min-w-0">
-                <div className="w-8 h-8 rounded-xl bg-cta-50 text-cta dark:text-cta-300 flex items-center justify-center shrink-0">
-                  <MessageCircle className="w-4 h-4" strokeWidth={1.8} />
-                </div>
-                <span className="font-heading font-medium text-[14px] text-ink-900 truncate">
-                  Mensajes y soporte
-                </span>
-              </div>
-              <ChevronRight
-                className="w-4 h-4 text-ink-400 shrink-0"
-                strokeWidth={1.8}
-              />
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setSubView('telefono')}
-              className="w-full py-3 flex items-center justify-between gap-3 text-left active:opacity-75 transition-opacity shadow-none"
-            >
-              <div className="flex items-center gap-3.5 min-w-0">
-                <div className="w-8 h-8 rounded-xl bg-cta-50 text-cta dark:text-cta-300 flex items-center justify-center shrink-0">
-                  <Smartphone className="w-4 h-4" strokeWidth={1.8} />
-                </div>
-                <span className="font-heading font-medium text-[14px] text-ink-900 truncate">
-                  Verificar mi teléfono
-                </span>
-              </div>
-              <div className="flex items-center gap-2 shrink-0">
-                <span
-                  className={`text-[10.5px] font-heading font-semibold px-2 py-0.5 rounded-full ${
-                    phoneVerified
-                      ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300'
-                      : 'bg-slate-100 text-ink-500 dark:bg-subtle'
-                  }`}
-                >
-                  {phoneVerified ? 'Verificado' : 'Pendiente'}
-                </span>
-                <ChevronRight
-                  className="w-4 h-4 text-ink-400 shrink-0"
-                  strokeWidth={1.8}
-                />
-              </div>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => onOpenReservations?.()}
-              className="w-full py-3 flex items-center justify-between gap-3 text-left active:opacity-75 transition-opacity shadow-none"
-            >
-              <div className="flex items-center gap-3.5 min-w-0">
-                <div className="w-8 h-8 rounded-xl bg-cta-50 text-cta dark:text-cta-300 flex items-center justify-center shrink-0">
-                  <History className="w-4 h-4" strokeWidth={1.8} />
-                </div>
-                <span className="font-heading font-medium text-[14px] text-ink-900 truncate">
-                  Historial de rentas
-                </span>
-              </div>
-              <ChevronRight
-                className="w-4 h-4 text-ink-400 shrink-0"
-                strokeWidth={1.8}
-              />
-            </button>
+            {rentalRows.map(renderMenuRow)}
           </div>
         </section>
 
-        {/* Lista de configuración de cuenta */}
-        <section className="divide-y divide-edge-light pt-1">
-          {menuRows.map((row) => {
-            const Icon = row.icon;
-            return (
-              <button
-                key={row.id}
-                type="button"
-                onClick={row.onClick}
-                className="w-full py-3.5 flex items-center justify-between gap-3 text-left active:opacity-75 transition-opacity shadow-none"
-              >
-                <div className="flex items-center gap-3.5 min-w-0">
-                  {row.badgeBg ? (
-                    <div
-                      className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${row.badgeBg}`}
-                    >
-                      <Icon className="w-4 h-4" strokeWidth={1.8} />
-                    </div>
-                  ) : (
-                    <Icon
-                      className={`w-5 h-5 shrink-0 ${
-                        row.iconClassName ?? 'text-ink-700'
-                      }`}
-                      strokeWidth={1.6}
-                    />
-                  )}
-                  <span
-                    className={`font-heading text-[14px] truncate ${
-                      row.labelClassName ?? 'font-medium text-ink-900'
-                    }`}
-                  >
-                    {row.label}
-                  </span>
-                </div>
-                <div className="flex items-center gap-2 shrink-0">
-                  {row.statusText && (
-                    <span
-                      className={`text-[10.5px] font-heading font-semibold px-2 py-0.5 rounded-full ${
-                        row.statusVerified
-                          ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300'
-                          : 'bg-slate-100 text-ink-500 dark:bg-subtle'
-                      }`}
-                    >
-                      {row.statusText}
-                    </span>
-                  )}
-                  <ChevronRight
-                    className="w-4 h-4 text-ink-400 shrink-0"
-                    strokeWidth={1.8}
-                  />
-                </div>
-              </button>
-            );
-          })}
+        {/* Lista de cuenta y ayuda */}
+        <section className="pt-1">
+          <p className="font-heading font-semibold text-xs uppercase tracking-wider text-ink-400 mb-1">
+            Cuenta y ayuda
+          </p>
+          <div className="divide-y divide-edge-light">
+            {menuRows.map(renderMenuRow)}
 
           {/* Selector de Apariencia: Modo claro / Modo oscuro */}
           <div className="py-3 flex items-center justify-between gap-3">
@@ -1380,6 +1334,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                 <span>Oscuro</span>
               </button>
             </div>
+          </div>
           </div>
         </section>
 
