@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
   CarFront,
@@ -8,17 +8,26 @@ import {
   Clock,
   FileCheck,
   FileText,
+  Headphones,
   Heart,
   HelpCircle,
+  History,
   LogOut,
   Mail,
   MapPin,
+  MessageCircle,
+  MessageSquareOff,
   Moon,
+  Package,
   Phone,
+  Send,
   Shield,
+  ShieldCheck,
+  Smartphone,
   Sun,
   Upload,
   User,
+  type LucideIcon,
 } from 'lucide-react';
 import { VEHICLES } from '../data/vehicles';
 import { MobileVehicleCard } from './MobileVehicleCard';
@@ -29,8 +38,17 @@ type ProfileSubView =
   | 'documentos'
   | 'favoritos'
   | 'seguridad'
+  | 'soporte'
+  | 'telefono'
   | 'ayuda'
   | 'legal';
+
+interface SupportMessage {
+  id: string;
+  sender: 'user' | 'support';
+  text: string;
+  time: string;
+}
 
 const HELP_FAQS = [
   {
@@ -108,6 +126,7 @@ const LEGAL_ACCORDION_ITEMS = [
 interface ProfileScreenProps {
   favoritesCount: number;
   onOpenFavorites: () => void;
+  onOpenReservations?: () => void;
   onOpenHost: () => void;
   onLogout: () => void;
   onSubViewActiveChange?: (active: boolean) => void;
@@ -118,6 +137,7 @@ interface ProfileScreenProps {
 export const ProfileScreen: React.FC<ProfileScreenProps> = ({
   favoritesCount,
   onOpenFavorites,
+  onOpenReservations,
   onOpenHost,
   onLogout,
   onSubViewActiveChange,
@@ -138,6 +158,88 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
   const [licenseUploaded, setLicenseUploaded] = useState(false);
   const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
   const [openLegalId, setOpenLegalId] = useState<string | null>('terms-1');
+
+  const [phoneVerified, setPhoneVerified] = useState(false);
+  const [phoneInput, setPhoneInput] = useState('618 123 4567');
+  const [phoneOtpSent, setPhoneOtpSent] = useState(false);
+  const [phoneOtpCode, setPhoneOtpCode] = useState('');
+  const [phoneError, setPhoneError] = useState('');
+
+  const [supportChatOpen, setSupportChatOpen] = useState(false);
+  const [supportMessages, setSupportMessages] = useState<SupportMessage[]>([]);
+  const [supportDraft, setSupportDraft] = useState('');
+  const [supportTyping, setSupportTyping] = useState(false);
+  const chatBottomRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (supportChatOpen) {
+      chatBottomRef.current?.scrollIntoView({ behavior: 'smooth' });
+    }
+  }, [supportChatOpen, supportMessages, supportTyping]);
+
+  const formatCurrentTime = () => {
+    const now = new Date();
+    return now.toLocaleTimeString('es-MX', {
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+  };
+
+  const handleOpenSupportChat = () => {
+    if (supportMessages.length === 0) {
+      setSupportMessages([
+        {
+          id: 'welcome-1',
+          sender: 'support',
+          text: '¡Hola! Soy parte del equipo de Soporte GALSA. ¿En qué podemos ayudarte hoy?',
+          time: formatCurrentTime(),
+        },
+      ]);
+    }
+    setSupportChatOpen(true);
+  };
+
+  const handleSendSupportMessage = (textOverride?: string) => {
+    const text = (textOverride ?? supportDraft).trim();
+    if (!text) return;
+
+    const userMsg: SupportMessage = {
+      id: `user-${Date.now()}`,
+      sender: 'user',
+      text,
+      time: formatCurrentTime(),
+    };
+    setSupportMessages((prev) => [...prev, userMsg]);
+    if (!textOverride) setSupportDraft('');
+    setSupportTyping(true);
+
+    const lower = text.toLowerCase();
+    let replyText =
+      'Recibido. Un asesor de GALSA está revisando tu solicitud y te responderá por este mismo chat en unos minutos.';
+    if (lower.includes('reserva') || lower.includes('entrega')) {
+      replyText =
+        'Con gusto te ayudamos con tu reserva. Las entregas se realizan en Sucursal Plaza 450, Durango, en menos de 5 minutos con tu licencia vigente.';
+    } else if (lower.includes('depósito') || lower.includes('deposito')) {
+      replyText =
+        'Tu depósito en garantía es 100% reembolsable y se libera al instante de devolver la unidad en sucursal tras el checklist digital.';
+    } else if (lower.includes('contrato')) {
+      replyText =
+        'Tu contrato digital registrado ante PROFECO está disponible en la pestaña Mis reservas para consulta y descarga.';
+    }
+
+    window.setTimeout(() => {
+      setSupportMessages((prev) => [
+        ...prev,
+        {
+          id: `support-${Date.now()}`,
+          sender: 'support',
+          text: replyText,
+          time: formatCurrentTime(),
+        },
+      ]);
+      setSupportTyping(false);
+    }, 650);
+  };
 
   useEffect(() => {
     onSubViewActiveChange?.(subView !== 'main');
@@ -549,8 +651,444 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
     );
   }
 
+  // SUBVISTA: MENSAJES Y SOPORTE
+  if (subView === 'soporte') {
+    const userHasReplied = supportMessages.some((m) => m.sender === 'user');
+
+    return (
+      <div className="w-full min-h-full bg-surface pb-6 flex flex-col">
+        <SubHeader title="Mensajes y soporte" />
+        <div className="px-4 space-y-5 flex-1 flex flex-col">
+          {/* Banner superior Soporte GALSA */}
+          <div className="rounded-[20px] bg-cta-50/80 dark:bg-cta-50 p-4 flex items-center gap-3.5">
+            <div className="w-10 h-10 rounded-full bg-surface text-cta dark:text-cta-300 flex items-center justify-center shrink-0">
+              <Headphones className="w-5 h-5" strokeWidth={1.8} />
+            </div>
+            <div className="min-w-0">
+              <h2 className="font-heading font-bold text-sm text-ink-900">
+                Soporte GALSA
+              </h2>
+              <p className="font-sans text-xs text-ink-600 mt-0.5 leading-snug">
+                Escríbenos y el equipo de GALSA te responde por este chat
+              </p>
+            </div>
+          </div>
+
+          {supportChatOpen ? (
+            <div className="flex-1 flex flex-col rounded-[20px] border border-edge bg-surface overflow-hidden min-h-[380px]">
+              {/* Barra del chat */}
+              <div className="px-4 py-3 border-b border-edge-light flex items-center justify-between gap-2 bg-slate-50/70 dark:bg-subtle">
+                <div className="flex items-center gap-2">
+                  <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                  <span className="font-heading font-bold text-xs text-ink-900">
+                    Chat en vivo · GALSA
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setSupportChatOpen(false)}
+                  className="font-heading font-semibold text-xs text-cta shadow-none"
+                >
+                  Ver resumen
+                </button>
+              </div>
+
+              {/* Mensajes */}
+              <div className="flex-1 p-4 space-y-3 overflow-y-auto max-h-[320px]">
+                {supportMessages.map((msg) => {
+                  const isUser = msg.sender === 'user';
+                  return (
+                    <div
+                      key={msg.id}
+                      className={`flex flex-col ${
+                        isUser ? 'items-end' : 'items-start'
+                      }`}
+                    >
+                      <div
+                        className={`max-w-[82%] rounded-2xl px-3.5 py-2.5 text-xs font-sans leading-relaxed ${
+                          isUser
+                            ? 'bg-cta text-white rounded-br-sm'
+                            : 'bg-slate-100 dark:bg-subtle text-ink-900 rounded-bl-sm'
+                        }`}
+                      >
+                        {msg.text}
+                      </div>
+                      <span className="text-[10px] font-sans text-ink-400 mt-1 px-1 tabular-nums">
+                        {msg.time}
+                      </span>
+                    </div>
+                  );
+                })}
+                {supportTyping && (
+                  <div className="flex items-start">
+                    <div className="rounded-2xl rounded-bl-sm bg-slate-100 dark:bg-subtle px-3.5 py-2 text-xs text-ink-500 font-sans">
+                      Escribiendo...
+                    </div>
+                  </div>
+                )}
+                <div ref={chatBottomRef} />
+              </div>
+
+              {/* Sugerencias rápidas */}
+              {!userHasReplied && (
+                <div className="px-4 pb-2 flex flex-wrap gap-1.5">
+                  {[
+                    'Duda sobre mi reserva',
+                    'Cambiar horario de entrega',
+                    'Depósito en garantía',
+                  ].map((chip) => (
+                    <button
+                      key={chip}
+                      type="button"
+                      onClick={() => handleSendSupportMessage(chip)}
+                      className="px-3 py-1.5 rounded-full bg-cta-50 text-cta dark:text-cta-300 font-heading font-semibold text-[11px] hover:bg-cta-100 transition-colors shadow-none"
+                    >
+                      {chip}
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              {/* Input de mensaje */}
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  handleSendSupportMessage();
+                }}
+                className="p-3 border-t border-edge-light flex items-center gap-2 bg-surface"
+              >
+                <input
+                  type="text"
+                  value={supportDraft}
+                  onChange={(e) => setSupportDraft(e.target.value)}
+                  placeholder="Escribe tu mensaje..."
+                  className="flex-1 h-10 px-3.5 rounded-full border border-edge bg-slate-50 dark:bg-subtle text-xs font-sans text-ink-900 placeholder:text-ink-400 focus:border-cta focus:outline-none"
+                />
+                <button
+                  type="submit"
+                  disabled={!supportDraft.trim()}
+                  aria-label="Enviar mensaje"
+                  className="btn-primary w-10 h-10 rounded-full p-0 flex items-center justify-center shrink-0 disabled:opacity-40"
+                >
+                  <Send className="w-4 h-4" strokeWidth={2} />
+                </button>
+              </form>
+            </div>
+          ) : (
+            <>
+              {/* Sección Conversaciones */}
+              <section className="space-y-2.5">
+                <h3 className="font-heading font-bold text-sm text-ink-900">
+                  Conversaciones
+                </h3>
+
+                {supportMessages.length === 0 ? (
+                  <div className="rounded-[20px] border border-edge bg-surface p-6 text-center space-y-3">
+                    <div className="w-11 h-11 rounded-full bg-slate-100 dark:bg-subtle text-ink-500 flex items-center justify-center mx-auto">
+                      <MessageSquareOff className="w-5 h-5" strokeWidth={1.7} />
+                    </div>
+                    <div className="space-y-1">
+                      <p className="font-heading font-bold text-sm text-ink-900">
+                        Sin conversaciones
+                      </p>
+                      <p className="font-sans text-xs text-ink-500 leading-relaxed max-w-[260px] mx-auto">
+                        Cuando escribas al soporte de GALSA, tus conversaciones
+                        aparecerán aquí.
+                      </p>
+                    </div>
+                    <div className="pt-1">
+                      <button
+                        type="button"
+                        onClick={handleOpenSupportChat}
+                        className="btn-primary h-10 px-5 text-xs"
+                      >
+                        Escribir a soporte
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setSupportChatOpen(true)}
+                    className="w-full rounded-[20px] border border-edge bg-surface p-4 flex items-center justify-between gap-3 text-left active:scale-[0.99] transition-transform shadow-none"
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="w-10 h-10 rounded-xl bg-cta-50 text-cta dark:text-cta-300 flex items-center justify-center shrink-0">
+                        <MessageCircle className="w-5 h-5" strokeWidth={1.8} />
+                      </div>
+                      <div className="min-w-0">
+                        <p className="font-heading font-bold text-xs text-ink-900">
+                          Soporte GALSA
+                        </p>
+                        <p className="font-sans text-xs text-ink-500 truncate mt-0.5">
+                          {supportMessages[supportMessages.length - 1].text}
+                        </p>
+                      </div>
+                    </div>
+                    <ChevronRight className="w-4 h-4 text-ink-400 shrink-0" />
+                  </button>
+                )}
+              </section>
+
+              {/* Sección Acciones rápidas */}
+              <section className="space-y-2.5">
+                <h3 className="font-heading font-bold text-sm text-ink-900">
+                  Acciones rápidas
+                </h3>
+                <div className="rounded-[20px] border border-edge divide-y divide-edge-light overflow-hidden">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSubView('main');
+                      onOpenReservations?.();
+                    }}
+                    className="w-full p-4 flex items-center justify-between gap-3 text-left active:bg-slate-50 dark:active:bg-subtle transition-colors shadow-none"
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="w-9 h-9 rounded-xl bg-cta-50 text-cta dark:text-cta-300 flex items-center justify-center shrink-0">
+                        <Package className="w-4 h-4" strokeWidth={1.8} />
+                      </div>
+                      <div className="min-w-0">
+                        <p className="font-heading font-bold text-xs text-ink-900">
+                          Ver entrega y devolución
+                        </p>
+                        <p className="font-sans text-[11px] text-ink-500 truncate mt-0.5">
+                          Puntos, horarios y actas de tu reserva
+                        </p>
+                      </div>
+                    </div>
+                    <ChevronRight className="w-4 h-4 text-ink-400 shrink-0" />
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSubView('main');
+                      onOpenReservations?.();
+                    }}
+                    className="w-full p-4 flex items-center justify-between gap-3 text-left active:bg-slate-50 dark:active:bg-subtle transition-colors shadow-none"
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="w-9 h-9 rounded-xl bg-cta-50 text-cta dark:text-cta-300 flex items-center justify-center shrink-0">
+                        <FileText className="w-4 h-4" strokeWidth={1.8} />
+                      </div>
+                      <div className="min-w-0">
+                        <p className="font-heading font-bold text-xs text-ink-900">
+                          Consultar contrato
+                        </p>
+                        <p className="font-sans text-[11px] text-ink-500 truncate mt-0.5">
+                          Revisa los detalles de tu contrato de renta
+                        </p>
+                      </div>
+                    </div>
+                    <ChevronRight className="w-4 h-4 text-ink-400 shrink-0" />
+                  </button>
+                </div>
+              </section>
+            </>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  // SUBVISTA: VERIFICAR MI TELÉFONO
+  if (subView === 'telefono') {
+    const cleanDigits = phoneInput.replace(/\D/g, '');
+
+    const handleSendOtp = () => {
+      if (cleanDigits.length < 10) {
+        setPhoneError('Ingresa un número de teléfono válido a 10 dígitos.');
+        return;
+      }
+      setPhoneError('');
+      setPhoneOtpSent(true);
+    };
+
+    const handleVerifyOtp = () => {
+      if (phoneOtpCode.replace(/\D/g, '').length < 4) {
+        setPhoneError('Ingresa el código de 4 dígitos enviado por SMS.');
+        return;
+      }
+      setPhoneError('');
+      setPhone(phoneInput.trim());
+      setPhoneVerified(true);
+      setPhoneOtpSent(false);
+      setPhoneOtpCode('');
+    };
+
+    return (
+      <div className="w-full min-h-full bg-surface pb-10">
+        <SubHeader title="Verificar mi teléfono" />
+        <div className="px-4 space-y-4">
+          {/* Card explicativa */}
+          <div className="rounded-[20px] border border-edge bg-surface p-4 space-y-2">
+            <div className="flex items-center gap-2.5">
+              <ShieldCheck className="w-5 h-5 text-cta shrink-0" strokeWidth={1.8} />
+              <h2 className="font-heading font-bold text-sm text-ink-900">
+                Verificación de teléfono
+              </h2>
+            </div>
+            <p className="font-sans text-xs text-ink-600 leading-relaxed">
+              Verificamos el teléfono para que cada cuenta pertenezca a una
+              persona real. Un mismo número no puede quedar verificado en dos
+              cuentas.
+            </p>
+          </div>
+
+          {phoneVerified ? (
+            <div className="rounded-[20px] border border-emerald-200 dark:border-emerald-900/50 bg-emerald-50/70 dark:bg-emerald-950/30 p-4 space-y-3">
+              <div className="flex items-start gap-3">
+                <CheckCircle2
+                  className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5"
+                  strokeWidth={2}
+                />
+                <div className="min-w-0">
+                  <p className="font-heading font-bold text-sm text-ink-900">
+                    Teléfono verificado
+                  </p>
+                  <p className="font-sans text-xs text-ink-600 mt-0.5 tabular-nums">
+                    {phone} está vinculado y confirmado en tu cuenta GALSA.
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setPhoneVerified(false);
+                  setPhoneOtpSent(false);
+                }}
+                className="btn-outline h-9 px-3.5 text-xs"
+              >
+                Cambiar número
+              </button>
+            </div>
+          ) : !phoneOtpSent ? (
+            <div className="rounded-[20px] border border-edge bg-surface p-4 space-y-3.5">
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="verify-phone-input"
+                  className="block font-heading font-bold text-xs text-ink-900"
+                >
+                  Tu número de teléfono
+                </label>
+                <div className="relative">
+                  <input
+                    id="verify-phone-input"
+                    type="tel"
+                    value={phoneInput}
+                    onChange={(e) => {
+                      setPhoneInput(e.target.value);
+                      if (phoneError) setPhoneError('');
+                    }}
+                    placeholder="618 123 4567"
+                    className="w-full h-11 pl-3.5 pr-10 rounded-xl border border-edge bg-surface text-sm font-sans text-ink-900 tabular-nums placeholder:text-ink-400 focus:border-cta focus:ring-1 focus:ring-cta focus:outline-none"
+                  />
+                  <Smartphone
+                    className="w-4 h-4 text-ink-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                    strokeWidth={1.7}
+                  />
+                </div>
+                <p className="font-sans text-[11px] text-ink-500">
+                  Te vamos a enviar un código de 4 dígitos por mensaje.
+                </p>
+                {phoneError && (
+                  <p className="font-sans text-[11px] text-red-600">
+                    {phoneError}
+                  </p>
+                )}
+              </div>
+
+              <button
+                type="button"
+                onClick={handleSendOtp}
+                className="btn-primary w-full h-11 text-sm"
+              >
+                Enviarme el código
+              </button>
+            </div>
+          ) : (
+            <div className="rounded-[20px] border border-edge bg-surface p-4 space-y-3.5">
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="verify-otp-input"
+                  className="block font-heading font-bold text-xs text-ink-900"
+                >
+                  Código de 4 dígitos
+                </label>
+                <p className="font-sans text-xs text-ink-500">
+                  Ingresa el código enviado por SMS al{' '}
+                  <span className="font-semibold text-ink-900 tabular-nums">
+                    {phoneInput}
+                  </span>
+                </p>
+                <input
+                  id="verify-otp-input"
+                  type="text"
+                  inputMode="numeric"
+                  maxLength={4}
+                  value={phoneOtpCode}
+                  onChange={(e) => {
+                    setPhoneOtpCode(e.target.value.replace(/\D/g, '').slice(0, 4));
+                    if (phoneError) setPhoneError('');
+                  }}
+                  placeholder="• • • •"
+                  className="w-full h-12 px-4 rounded-xl border border-edge bg-surface text-center font-heading font-bold text-lg tracking-[0.4em] text-ink-900 tabular-nums placeholder:text-ink-300 focus:border-cta focus:ring-1 focus:ring-cta focus:outline-none"
+                />
+                {phoneError && (
+                  <p className="font-sans text-[11px] text-red-600">
+                    {phoneError}
+                  </p>
+                )}
+              </div>
+
+              <button
+                type="button"
+                onClick={handleVerifyOtp}
+                className="btn-primary w-full h-11 text-sm"
+              >
+                Verificar código
+              </button>
+
+              <div className="flex items-center justify-between pt-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPhoneOtpSent(false);
+                    setPhoneOtpCode('');
+                    setPhoneError('');
+                  }}
+                  className="font-heading font-semibold text-xs text-ink-500 shadow-none"
+                >
+                  Cambiar número
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPhoneOtpCode('4829')}
+                  className="font-heading font-semibold text-xs text-cta shadow-none"
+                >
+                  Reenviar código
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
+
   // VISTA PRINCIPAL DE PERFIL
-  const menuRows = [
+  const menuRows: Array<{
+    id: string;
+    label: string;
+    icon: LucideIcon;
+    onClick: () => void;
+    iconClassName?: string;
+    labelClassName?: string;
+    badgeBg?: string;
+    statusText?: string;
+    statusVerified?: boolean;
+  }> = [
     {
       id: 'datos',
       label: 'Datos personales',
@@ -666,6 +1204,82 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
           </section>
         )}
 
+        {/* Sección Mis rentas */}
+        <section className="rounded-[20px] border border-edge bg-surface px-4 pt-4 pb-1">
+          <h2 className="font-heading font-bold text-base text-ink-900 mb-1">
+            Mis rentas
+          </h2>
+          <div className="divide-y divide-edge-light">
+            <button
+              type="button"
+              onClick={() => setSubView('soporte')}
+              className="w-full py-3 flex items-center justify-between gap-3 text-left active:opacity-75 transition-opacity shadow-none"
+            >
+              <div className="flex items-center gap-3.5 min-w-0">
+                <div className="w-8 h-8 rounded-xl bg-cta-50 text-cta dark:text-cta-300 flex items-center justify-center shrink-0">
+                  <MessageCircle className="w-4 h-4" strokeWidth={1.8} />
+                </div>
+                <span className="font-heading font-medium text-[14px] text-ink-900 truncate">
+                  Mensajes y soporte
+                </span>
+              </div>
+              <ChevronRight
+                className="w-4 h-4 text-ink-400 shrink-0"
+                strokeWidth={1.8}
+              />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setSubView('telefono')}
+              className="w-full py-3 flex items-center justify-between gap-3 text-left active:opacity-75 transition-opacity shadow-none"
+            >
+              <div className="flex items-center gap-3.5 min-w-0">
+                <div className="w-8 h-8 rounded-xl bg-cta-50 text-cta dark:text-cta-300 flex items-center justify-center shrink-0">
+                  <Smartphone className="w-4 h-4" strokeWidth={1.8} />
+                </div>
+                <span className="font-heading font-medium text-[14px] text-ink-900 truncate">
+                  Verificar mi teléfono
+                </span>
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <span
+                  className={`text-[10.5px] font-heading font-semibold px-2 py-0.5 rounded-full ${
+                    phoneVerified
+                      ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300'
+                      : 'bg-slate-100 text-ink-500 dark:bg-subtle'
+                  }`}
+                >
+                  {phoneVerified ? 'Verificado' : 'Pendiente'}
+                </span>
+                <ChevronRight
+                  className="w-4 h-4 text-ink-400 shrink-0"
+                  strokeWidth={1.8}
+                />
+              </div>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => onOpenReservations?.()}
+              className="w-full py-3 flex items-center justify-between gap-3 text-left active:opacity-75 transition-opacity shadow-none"
+            >
+              <div className="flex items-center gap-3.5 min-w-0">
+                <div className="w-8 h-8 rounded-xl bg-cta-50 text-cta dark:text-cta-300 flex items-center justify-center shrink-0">
+                  <History className="w-4 h-4" strokeWidth={1.8} />
+                </div>
+                <span className="font-heading font-medium text-[14px] text-ink-900 truncate">
+                  Historial de rentas
+                </span>
+              </div>
+              <ChevronRight
+                className="w-4 h-4 text-ink-400 shrink-0"
+                strokeWidth={1.8}
+              />
+            </button>
+          </div>
+        </section>
+
         {/* Lista de configuración de cuenta */}
         <section className="divide-y divide-edge-light pt-1">
           {menuRows.map((row) => {
@@ -678,12 +1292,20 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                 className="w-full py-3.5 flex items-center justify-between gap-3 text-left active:opacity-75 transition-opacity shadow-none"
               >
                 <div className="flex items-center gap-3.5 min-w-0">
-                  <Icon
-                    className={`w-5 h-5 shrink-0 ${
-                      row.iconClassName ?? 'text-ink-700'
-                    }`}
-                    strokeWidth={1.6}
-                  />
+                  {row.badgeBg ? (
+                    <div
+                      className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${row.badgeBg}`}
+                    >
+                      <Icon className="w-4 h-4" strokeWidth={1.8} />
+                    </div>
+                  ) : (
+                    <Icon
+                      className={`w-5 h-5 shrink-0 ${
+                        row.iconClassName ?? 'text-ink-700'
+                      }`}
+                      strokeWidth={1.6}
+                    />
+                  )}
                   <span
                     className={`font-heading text-[14px] truncate ${
                       row.labelClassName ?? 'font-medium text-ink-900'
@@ -692,10 +1314,23 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                     {row.label}
                   </span>
                 </div>
-                <ChevronRight
-                  className="w-4 h-4 text-ink-400 shrink-0"
-                  strokeWidth={1.8}
-                />
+                <div className="flex items-center gap-2 shrink-0">
+                  {row.statusText && (
+                    <span
+                      className={`text-[10.5px] font-heading font-semibold px-2 py-0.5 rounded-full ${
+                        row.statusVerified
+                          ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300'
+                          : 'bg-slate-100 text-ink-500 dark:bg-subtle'
+                      }`}
+                    >
+                      {row.statusText}
+                    </span>
+                  )}
+                  <ChevronRight
+                    className="w-4 h-4 text-ink-400 shrink-0"
+                    strokeWidth={1.8}
+                  />
+                </div>
               </button>
             );
           })}

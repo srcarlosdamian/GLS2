@@ -457,6 +457,7 @@ export const App: React.FC = () => {
       <ProfileScreen
         favoritesCount={favoriteIds.length}
         onOpenFavorites={() => handleChangeTab('favoritos')}
+        onOpenReservations={() => handleChangeTab('reservas')}
         onOpenHost={() => setIsHostIncomeOpen(true)}
         onLogout={handleLogout}
         onSubViewActiveChange={setIsProfileSubView}
