@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowLeft, Clock, Percent, ShieldCheck, Wallet } from 'lucide-react';
+import { ArrowLeft, Clock, Percent, Wallet } from 'lucide-react';
 
 interface HostIncomeViewProps {
   onBack: () => void;
@@ -200,24 +200,32 @@ export const HostIncomeView: React.FC<HostIncomeViewProps> = ({
           })}
         </section>
 
-        {/* Cómo funciona con ilustraciones GALSA */}
-        <section className="space-y-2">
+        {/* Slider 1: Cómo funciona con ilustraciones GALSA */}
+        <section className="space-y-2.5">
           <p className="font-heading font-semibold text-xs uppercase tracking-wider text-ink-400">
             Así funciona
           </p>
-          <div className="divide-y divide-edge-light">
+          <div className="flex gap-3 overflow-x-auto no-scrollbar snap-x snap-mandatory -mx-4 px-4 pb-1">
             {STEPS.map((step) => (
-              <div key={step.num} className="py-3.5 flex items-center gap-3.5">
-                <img
-                  src={step.image}
-                  alt={step.title}
-                  className="w-14 h-14 rounded-2xl object-cover bg-slate-50 dark:bg-subtle shrink-0"
-                />
-                <div className="min-w-0 flex-1">
-                  <p className="font-heading font-bold text-[13.5px] text-ink-900 leading-tight">
-                    {step.num}. {step.title}
+              <div
+                key={step.num}
+                className="min-w-[228px] max-w-[228px] snap-start rounded-[20px] bg-slate-50 dark:bg-subtle p-4 flex flex-col justify-between gap-3 shrink-0"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <img
+                    src={step.image}
+                    alt={step.title}
+                    className="w-16 h-16 rounded-2xl object-contain bg-surface p-1 shrink-0"
+                  />
+                  <span className="w-6 h-6 rounded-full bg-cta-50 text-cta dark:text-cta-300 font-heading font-bold text-xs flex items-center justify-center shrink-0">
+                    {step.num}
+                  </span>
+                </div>
+                <div>
+                  <p className="font-heading font-bold text-[14px] text-ink-900 leading-tight">
+                    {step.title}
                   </p>
-                  <p className="font-sans text-xs text-ink-500 mt-0.5 leading-snug">
+                  <p className="font-sans text-xs text-ink-500 mt-1 leading-snug">
                     {step.description}
                   </p>
                 </div>
@@ -226,24 +234,27 @@ export const HostIncomeView: React.FC<HostIncomeViewProps> = ({
           </div>
         </section>
 
-        {/* Beneficios con ilustraciones minimalistas */}
-        <section className="space-y-2">
+        {/* Slider 2: Beneficios GALSA */}
+        <section className="space-y-2.5">
           <p className="font-heading font-semibold text-xs uppercase tracking-wider text-ink-400">
             Beneficios GALSA
           </p>
-          <div className="divide-y divide-edge-light">
+          <div className="flex gap-3 overflow-x-auto no-scrollbar snap-x snap-mandatory -mx-4 px-4 pb-1">
             {BENEFITS.map((benefit) => (
-              <div key={benefit.title} className="py-3 flex items-center gap-3.5">
+              <div
+                key={benefit.title}
+                className="min-w-[216px] max-w-[216px] snap-start rounded-[20px] bg-slate-50 dark:bg-subtle p-4 flex flex-col justify-between gap-3 shrink-0"
+              >
                 <img
                   src={benefit.image}
                   alt={benefit.title}
-                  className="w-11 h-11 rounded-xl object-cover bg-slate-50 dark:bg-subtle shrink-0"
+                  className="w-14 h-14 rounded-2xl object-contain bg-surface p-1 shrink-0"
                 />
-                <div className="min-w-0 flex-1">
-                  <p className="font-heading font-bold text-[13px] text-ink-900 leading-tight">
+                <div>
+                  <p className="font-heading font-bold text-[14px] text-ink-900 leading-tight">
                     {benefit.title}
                   </p>
-                  <p className="font-sans text-xs text-ink-500 mt-0.5 leading-snug">
+                  <p className="font-sans text-xs text-ink-500 mt-1 leading-snug">
                     {benefit.description}
                   </p>
                 </div>
@@ -251,12 +262,6 @@ export const HostIncomeView: React.FC<HostIncomeViewProps> = ({
             ))}
           </div>
         </section>
-
-        {/* Nota de confianza */}
-        <div className="flex items-center gap-2 text-xs text-ink-500 font-sans pt-1">
-          <ShieldCheck className="w-4 h-4 text-cta shrink-0" strokeWidth={1.8} />
-          <span>Seguro de cobertura amplia y verificación de identidad incluidos.</span>
-        </div>
       </div>
 
       {/* Barra inferior flotante fija con botón ancho auto sin icono */}
