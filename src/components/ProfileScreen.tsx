@@ -174,6 +174,8 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
   const [licenseUploaded, setLicenseUploaded] = useState(false);
   const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
   const [openLegalId, setOpenLegalId] = useState<string | null>('terms-1');
+  const [deleteModalOpen, setDeleteModalOpen] = useState(false);
+  const [deleteConfirmText, setDeleteConfirmText] = useState('');
 
   const [phoneVerified, setPhoneVerified] = useState(false);
   const [phoneInput, setPhoneInput] = useState('618 123 4567');
@@ -542,7 +544,105 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
               </p>
             </div>
           ))}
+
+          {/* Zona de peligro (buenas prácticas iOS HIG) */}
+          <section className="pt-4 space-y-2.5">
+            <p className="font-heading font-semibold text-xs uppercase tracking-wider text-rose-600">
+              Zona de peligro
+            </p>
+            <div className="rounded-2xl border border-rose-200 dark:border-rose-900/50 bg-rose-50/40 dark:bg-rose-950/20 p-4 space-y-3">
+              <div className="space-y-1">
+                <h2 className="font-heading font-bold text-sm text-ink-900">
+                  Eliminar cuenta
+                </h2>
+                <p className="font-sans text-xs text-ink-600 leading-relaxed">
+                  Esta acción es permanente e irreversible. Se eliminarán tus
+                  datos personales, documentos cargados, favoritos y acceso a tu
+                  cuenta GALSA.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setDeleteConfirmText('');
+                  setDeleteModalOpen(true);
+                }}
+                className="w-full h-10 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-heading font-semibold text-xs active:scale-[0.98] transition-all shadow-none"
+              >
+                Eliminar mi cuenta
+              </button>
+            </div>
+          </section>
         </div>
+
+        {/* Confirmación estilo iOS (doble paso para evitar borrado accidental) */}
+        {deleteModalOpen && (
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="delete-account-title"
+            className="fixed inset-0 z-50 bg-black/45 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-4"
+          >
+            <div className="w-full max-w-[360px] rounded-[24px] bg-surface border border-edge p-5 space-y-4">
+              <div className="space-y-1.5 text-center">
+                <h3
+                  id="delete-account-title"
+                  className="font-heading font-extrabold text-base text-ink-900"
+                >
+                  ¿Eliminar tu cuenta de GALSA?
+                </h3>
+                <p className="font-sans text-xs text-ink-600 leading-relaxed">
+                  Se borrarán de forma definitiva tus datos personales,
+                  licencia, INE y preferencias. Esta acción no se puede
+                  deshacer.
+                </p>
+              </div>
+
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="delete-confirm-input"
+                  className="block font-heading font-semibold text-[11px] text-ink-600"
+                >
+                  Escribe <span className="text-rose-600 font-bold">ELIMINAR</span> para confirmar
+                </label>
+                <input
+                  id="delete-confirm-input"
+                  type="text"
+                  value={deleteConfirmText}
+                  onChange={(e) => setDeleteConfirmText(e.target.value)}
+                  placeholder="ELIMINAR"
+                  autoCapitalize="characters"
+                  className="w-full h-10 px-3 rounded-xl border border-edge bg-surface text-xs font-heading font-semibold text-ink-900 placeholder:text-ink-400 focus:border-rose-500 focus:ring-1 focus:ring-rose-500 focus:outline-none"
+                />
+              </div>
+
+              <div className="space-y-2 pt-1">
+                <button
+                  type="button"
+                  disabled={deleteConfirmText.trim().toUpperCase() !== 'ELIMINAR'}
+                  onClick={() => {
+                    setDeleteModalOpen(false);
+                    setDeleteConfirmText('');
+                    onLogout();
+                  }}
+                  className="w-full h-11 rounded-xl bg-rose-600 hover:bg-rose-700 disabled:bg-slate-200 dark:disabled:bg-slate-800 disabled:text-slate-400 text-white font-heading font-semibold text-xs transition-colors shadow-none"
+                >
+                  Eliminar definitivamente
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDeleteModalOpen(false);
+                    setDeleteConfirmText('');
+                  }}
+                  className="w-full h-11 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-subtle text-ink-900 font-heading font-semibold text-xs transition-colors shadow-none"
+                >
+                  Cancelar
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     );
   }
