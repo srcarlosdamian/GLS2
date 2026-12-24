@@ -50,13 +50,18 @@ const DEFAULT_FILTERS: CatalogFiltersState = {
 };
 
 export const App: React.FC = () => {
-  const initialRoute = useMemo(
-    () =>
-      typeof window !== 'undefined'
-        ? parseAppRoute(window.location.pathname, window.location.hash)
-        : parseAppRoute('/'),
-    []
-  );
+  const initialRoute = useMemo(() => {
+    if (typeof window === 'undefined') return parseAppRoute('/');
+    const parsed = parseAppRoute(window.location.pathname, window.location.hash);
+    const navEntries = performance.getEntriesByType?.('navigation') as
+      | PerformanceNavigationTiming[]
+      | undefined;
+    const isReload = navEntries?.[0]?.type === 'reload';
+    if (isReload && !parsed.isS2 && !parsed.simulatedOffline) {
+      return parseAppRoute('/');
+    }
+    return parsed;
+  }, []);
 
   const [stage, setStage] = useState<AppStage>(initialRoute.stage);
   const [isS2Variant, setIsS2Variant] = useState<boolean>(initialRoute.isS2);

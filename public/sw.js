@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gls2-mobile-v13';
+const CACHE_NAME = 'gls2-mobile-v14';
 const CORE_ASSETS = [
   '/GLS2/',
   '/GLS2/index.html',
