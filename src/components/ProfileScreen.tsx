@@ -32,7 +32,7 @@ import {
 import { VEHICLES } from '../data/vehicles';
 import { MobileVehicleCard } from './MobileVehicleCard';
 
-type ProfileSubView =
+export type ProfileSubView =
   | 'main'
   | 'datos'
   | 'documentos'
@@ -130,6 +130,10 @@ interface ProfileScreenProps {
   onOpenHost: () => void;
   onLogout: () => void;
   onSubViewActiveChange?: (active: boolean) => void;
+  subView?: ProfileSubView;
+  onChangeSubView?: (view: ProfileSubView) => void;
+  supportChatOpen?: boolean;
+  onChangeSupportChatOpen?: (open: boolean) => void;
   theme: 'light' | 'dark';
   onChangeTheme: (theme: 'light' | 'dark') => void;
 }
@@ -141,10 +145,19 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
   onOpenHost,
   onLogout,
   onSubViewActiveChange,
+  subView: controlledSubView,
+  onChangeSubView,
+  supportChatOpen: controlledSupportChatOpen,
+  onChangeSupportChatOpen,
   theme,
   onChangeTheme,
 }) => {
-  const [subView, setSubView] = useState<ProfileSubView>('main');
+  const [internalSubView, setInternalSubView] = useState<ProfileSubView>('main');
+  const subView = controlledSubView ?? internalSubView;
+  const setSubView = (next: ProfileSubView) => {
+    setInternalSubView(next);
+    onChangeSubView?.(next);
+  };
 
   const [fullName, setFullName] = useState('Carlos Damián');
   const [email, setEmail] = useState('contact@carlosdamian.com');
@@ -204,7 +217,12 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
     },
   ];
 
-  const [supportChatOpen, setSupportChatOpen] = useState(false);
+  const [internalSupportChatOpen, setInternalSupportChatOpen] = useState(false);
+  const supportChatOpen = controlledSupportChatOpen ?? internalSupportChatOpen;
+  const setSupportChatOpen = (next: boolean) => {
+    setInternalSupportChatOpen(next);
+    onChangeSupportChatOpen?.(next);
+  };
   const [supportMessages, setSupportMessages] = useState<SupportMessage[]>(
     INITIAL_SUPPORT_MESSAGES
   );

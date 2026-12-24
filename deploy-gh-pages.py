@@ -25,9 +25,33 @@ for item in os.listdir('dist'):
     else:
         shutil.copy2(s, d)
 
-# Soportar rutas directas /S2, /s2 y /offline en GitHub Pages y fallback 404.html para SPA
+# Soportar rutas directas en GitHub Pages y fallback 404.html para SPA
 shutil.copy2(os.path.join('dist', 'index.html'), os.path.join(wt_dir, '404.html'))
-for sub in ('S2', 's2', 'offline'):
+static_routes = (
+    'S2',
+    's2',
+    'offline',
+    'onboarding',
+    'login',
+    'registro',
+    'inicio',
+    'buscar',
+    'reservas',
+    'favoritos',
+    'notificaciones',
+    'anfitrion',
+    'anfitrion/registro',
+    'perfil',
+    'perfil/datos',
+    'perfil/documentos',
+    'perfil/seguridad',
+    'perfil/soporte',
+    'perfil/soporte/chat',
+    'perfil/telefono',
+    'perfil/ayuda',
+    'perfil/legal',
+)
+for sub in static_routes:
     sub_dir = os.path.join(wt_dir, sub)
     os.makedirs(sub_dir, exist_ok=True)
     shutil.copy2(os.path.join('dist', 'index.html'), os.path.join(sub_dir, 'index.html'))

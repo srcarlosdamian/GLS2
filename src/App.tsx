@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { DevicePreviewShell } from './components/DevicePreviewShell';
 import { AppHeader } from './components/AppHeader';
 import { HomeScreen } from './components/HomeScreen';
@@ -18,7 +18,7 @@ import {
   NotificationsScreen,
 } from './components/NotificationsScreen';
 import { FavoritesScreen } from './components/FavoritesScreen';
-import { ProfileScreen } from './components/ProfileScreen';
+import { ProfileScreen, ProfileSubView } from './components/ProfileScreen';
 import {
   ReservationDraftConfig,
   VehicleDetailScreen,
@@ -28,9 +28,14 @@ import { HostIncomeView } from './components/HostIncomeView';
 import { HostRegistrationOverlay } from './components/HostRegistrationOverlay';
 import { VEHICLES } from './data/vehicles';
 import { Vehicle } from './types/vehicle';
+import {
+  ActiveScreen,
+  AppStage,
+  buildAppRelativePath,
+  getBasePath,
+  parseAppRoute,
+} from './utils/routes';
 
-type AppStage = 'splash' | 'auth' | 'main';
-type ActiveScreen = MobileTabId | 'notificaciones';
 export type AppTheme = 'light' | 'dark';
 
 const DEFAULT_FILTERS: CatalogFiltersState = {
@@ -45,8 +50,17 @@ const DEFAULT_FILTERS: CatalogFiltersState = {
 };
 
 export const App: React.FC = () => {
-  const [stage, setStage] = useState<AppStage>('splash');
-  const [authMode, setAuthMode] = useState<AuthMode>('login');
+  const initialRoute = useMemo(
+    () =>
+      typeof window !== 'undefined'
+        ? parseAppRoute(window.location.pathname, window.location.hash)
+        : parseAppRoute('/'),
+    []
+  );
+
+  const [stage, setStage] = useState<AppStage>(initialRoute.stage);
+  const [isS2Variant, setIsS2Variant] = useState<boolean>(initialRoute.isS2);
+  const [authMode, setAuthMode] = useState<AuthMode>(initialRoute.authMode);
   const [theme, setTheme] = useState<AppTheme>(() => {
     if (typeof window === 'undefined') return 'light';
     const saved = localStorage.getItem('gls2_theme');
@@ -72,12 +86,9 @@ export const App: React.FC = () => {
     if (typeof navigator === 'undefined') return false;
     return !navigator.onLine;
   });
-  const [simulatedOffline, setSimulatedOffline] = useState<boolean>(() => {
-    if (typeof window === 'undefined') return false;
-    const p = window.location.pathname.toLowerCase();
-    const h = window.location.hash.toLowerCase();
-    return p.endsWith('/offline') || p.endsWith('/offline/') || h.includes('offline');
-  });
+  const [simulatedOffline, setSimulatedOffline] = useState<boolean>(
+    initialRoute.simulatedOffline
+  );
 
   useEffect(() => {
     const handleOnline = () => setIsOffline(false);
@@ -90,12 +101,29 @@ export const App: React.FC = () => {
     };
   }, []);
 
-  const [activeScreen, setActiveScreen] = useState<ActiveScreen>('inicio');
-  const [isSearchResultsMode, setIsSearchResultsMode] = useState(false);
+  const [activeScreen, setActiveScreen] = useState<ActiveScreen>(
+    initialRoute.activeScreen
+  );
+  const [isSearchResultsMode, setIsSearchResultsMode] = useState(
+    initialRoute.isSearchResultsMode
+  );
   const [isSearchOverlayOpen, setIsSearchOverlayOpen] = useState(false);
-  const [isHostIncomeOpen, setIsHostIncomeOpen] = useState(false);
-  const [isHostRegistrationOpen, setIsHostRegistrationOpen] = useState(false);
-  const [isProfileSubView, setIsProfileSubView] = useState(false);
+  const [isHostIncomeOpen, setIsHostIncomeOpen] = useState(
+    initialRoute.isHostIncomeOpen
+  );
+  const [isHostRegistrationOpen, setIsHostRegistrationOpen] = useState(
+    initialRoute.isHostRegistrationOpen
+  );
+  const [profileSubView, setProfileSubView] = useState<ProfileSubView>(
+    initialRoute.profileSubView
+  );
+  const [supportChatOpen, setSupportChatOpen] = useState(
+    initialRoute.supportChatOpen
+  );
+  const [isProfileSubView, setIsProfileSubView] = useState(
+    initialRoute.activeScreen === 'perfil' &&
+      initialRoute.profileSubView !== 'main'
+  );
   const [searchInitialSection, setSearchInitialSection] =
     useState<AccordionSection>('location');
   const [activeFilterSheet, setActiveFilterSheet] = useState<
@@ -110,11 +138,92 @@ export const App: React.FC = () => {
     VEHICLES[0].id,
     VEHICLES[2].id,
   ]);
-  const [selectedVehicle, setSelectedVehicle] = useState<Vehicle | null>(null);
+  const [selectedVehicle, setSelectedVehicle] = useState<Vehicle | null>(() =>
+    initialRoute.selectedVehicleId
+      ? VEHICLES.find((v) => v.id === initialRoute.selectedVehicleId) ?? null
+      : null
+  );
   const [checkoutState, setCheckoutState] = useState<{
     vehicle: Vehicle;
     draft: ReservationDraftConfig;
   } | null>(null);
+
+  const isPopStateRef = useRef(false);
+  const isFirstUrlSyncRef = useRef(true);
+
+  useEffect(() => {
+    const handlePopState = () => {
+      const next = parseAppRoute(window.location.pathname, window.location.hash);
+      isPopStateRef.current = true;
+      setSimulatedOffline(next.simulatedOffline);
+      setStage(next.stage);
+      setIsS2Variant(next.isS2);
+      setAuthMode(next.authMode);
+      setActiveScreen(next.activeScreen);
+      setIsSearchResultsMode(next.isSearchResultsMode);
+      setIsHostIncomeOpen(next.isHostIncomeOpen);
+      setIsHostRegistrationOpen(next.isHostRegistrationOpen);
+      setProfileSubView(next.profileSubView);
+      setSupportChatOpen(next.supportChatOpen);
+      setCheckoutState(null);
+      setSelectedVehicle(
+        next.selectedVehicleId
+          ? VEHICLES.find((v) => v.id === next.selectedVehicleId) ?? null
+          : null
+      );
+    };
+
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  useEffect(() => {
+    const rel = buildAppRelativePath({
+      stage,
+      isS2: isS2Variant,
+      authMode,
+      simulatedOffline,
+      activeScreen,
+      isSearchResultsMode,
+      isHostIncomeOpen,
+      isHostRegistrationOpen,
+      selectedVehicleId: selectedVehicle?.id ?? null,
+      isCheckoutOpen: Boolean(checkoutState),
+      profileSubView,
+      supportChatOpen,
+    });
+    const targetPath = `${getBasePath()}${rel}`.replace(/\/{2,}/g, '/');
+
+    if (isPopStateRef.current) {
+      isPopStateRef.current = false;
+      return;
+    }
+
+    if (isFirstUrlSyncRef.current) {
+      isFirstUrlSyncRef.current = false;
+      if (window.location.pathname !== targetPath) {
+        window.history.replaceState(null, '', targetPath);
+      }
+      return;
+    }
+
+    if (window.location.pathname !== targetPath) {
+      window.history.pushState(null, '', targetPath);
+    }
+  }, [
+    stage,
+    isS2Variant,
+    authMode,
+    simulatedOffline,
+    activeScreen,
+    isSearchResultsMode,
+    isHostIncomeOpen,
+    isHostRegistrationOpen,
+    selectedVehicle,
+    checkoutState,
+    profileSubView,
+    supportChatOpen,
+  ]);
 
   const unreadCount = useMemo(
     () => notifications.filter((n) => n.unread).length,
@@ -186,6 +295,10 @@ export const App: React.FC = () => {
       setIsSearchResultsMode(true);
       return;
     }
+    if (tab === 'perfil') {
+      setProfileSubView('main');
+      setSupportChatOpen(false);
+    }
     setActiveScreen(tab);
     if (tab === 'inicio') {
       setIsSearchResultsMode(false);
@@ -232,13 +345,6 @@ export const App: React.FC = () => {
       : activeScreen === 'notificaciones'
       ? null
       : activeScreen;
-
-  const isS2Variant = useMemo(() => {
-    if (typeof window === 'undefined') return false;
-    const path = window.location.pathname.toLowerCase();
-    const hash = window.location.hash.toLowerCase();
-    return path.endsWith('/s2') || path.endsWith('/s2/') || hash.includes('s2');
-  }, []);
 
   if (isOffline || simulatedOffline) {
     return (
@@ -461,6 +567,13 @@ export const App: React.FC = () => {
         onOpenHost={() => setIsHostIncomeOpen(true)}
         onLogout={handleLogout}
         onSubViewActiveChange={setIsProfileSubView}
+        subView={profileSubView}
+        onChangeSubView={(next) => {
+          setProfileSubView(next);
+          if (next !== 'soporte') setSupportChatOpen(false);
+        }}
+        supportChatOpen={supportChatOpen}
+        onChangeSupportChatOpen={setSupportChatOpen}
         theme={theme}
         onChangeTheme={setTheme}
       />
