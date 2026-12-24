@@ -75,9 +75,9 @@ export const HostIncomeView: React.FC<HostIncomeViewProps> = ({
   const monthlyEarnings = pricePerDay * daysRented;
 
   return (
-    <div className="w-full min-h-full bg-surface flex flex-col">
-      {/* Cabecera sticky minimalista solo con botón Back */}
-      <header className="sticky top-0 z-20 bg-surface/95 backdrop-blur-sm px-4 pt-3 pb-2 flex items-center shrink-0">
+    <div className="w-full h-full bg-surface flex flex-col overflow-hidden">
+      {/* Cabecera fija minimalista solo con botón Back */}
+      <header className="shrink-0 bg-surface px-4 pt-3 pb-2 flex items-center">
         <button
           type="button"
           onClick={onBack}
@@ -88,14 +88,14 @@ export const HostIncomeView: React.FC<HostIncomeViewProps> = ({
         </button>
       </header>
 
-      <div className="flex-1 px-4 pt-1 pb-6 space-y-6">
-        {/* Hero compacto con ilustración oficial de GALSA Anfitriones */}
+      <div className="flex-1 overflow-y-auto no-scrollbar px-4 pt-1 pb-6 space-y-6">
+        {/* Hero compacto con ilustración oficial de GALSA Anfitriones sobre fondo azul claro */}
         <section className="space-y-4">
-          <div className="rounded-[22px] bg-slate-50 dark:bg-subtle overflow-hidden aspect-[16/9] flex items-center justify-center">
+          <div className="rounded-[22px] bg-cta-50 overflow-hidden aspect-[16/9] flex items-center justify-center p-2">
             <img
               src={`${BASE}images/anfitriones/como-ganar-dinero.webp`}
               alt="Convierte tu auto en ingresos con GALSA"
-              className="w-full h-full object-cover"
+              className="w-full h-full object-contain mix-blend-multiply dark:mix-blend-normal"
             />
           </div>
 
@@ -250,7 +250,7 @@ export const HostIncomeView: React.FC<HostIncomeViewProps> = ({
       </div>
 
       {/* Barra inferior flotante fija con botón ancho auto sin icono */}
-      <div className="sticky bottom-0 z-20 px-4 py-3 bg-surface/95 backdrop-blur-sm border-t border-edge-light flex items-center justify-between gap-3 shrink-0">
+      <div className="shrink-0 px-4 py-3 bg-surface border-t border-edge-light flex items-center justify-between gap-3">
         <div className="min-w-0">
           <p className="font-heading font-extrabold text-[15px] text-ink-900 tabular-nums leading-tight">
             ${monthlyEarnings.toLocaleString('es-MX')} MXN
