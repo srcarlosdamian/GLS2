@@ -165,8 +165,49 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
   const [phoneOtpCode, setPhoneOtpCode] = useState('');
   const [phoneError, setPhoneError] = useState('');
 
+  const INITIAL_SUPPORT_MESSAGES: SupportMessage[] = [
+    {
+      id: 'demo-1',
+      sender: 'support',
+      text: '¡Hola, Carlos! Bienvenido a Soporte GALSA. ¿En qué te podemos ayudar con tu renta?',
+      time: '10:14',
+    },
+    {
+      id: 'demo-2',
+      sender: 'user',
+      text: 'Hola, tengo una reserva del Jeep Wrangler para mañana en Plaza 450. ¿Puedo recogerlo a las 9:30 en lugar de las 10:00?',
+      time: '10:15',
+    },
+    {
+      id: 'demo-3',
+      sender: 'support',
+      text: 'Claro que sí. Déjame revisar la disponibilidad de la unidad en sucursal Plaza 450.',
+      time: '10:15',
+    },
+    {
+      id: 'demo-4',
+      sender: 'support',
+      text: 'Listo, ya ajustamos tu entrega para las 09:30 hrs sin costo adicional. Recuerda llevar tu licencia vigente e INE.',
+      time: '10:16',
+    },
+    {
+      id: 'demo-5',
+      sender: 'user',
+      text: '¡Excelente, muchas gracias! ¿El depósito se libera el mismo día que lo devuelvo?',
+      time: '10:17',
+    },
+    {
+      id: 'demo-6',
+      sender: 'support',
+      text: 'Sí, en cuanto realizamos el checklist digital de devolución en sucursal se libera de inmediato a tu tarjeta.',
+      time: '10:18',
+    },
+  ];
+
   const [supportChatOpen, setSupportChatOpen] = useState(false);
-  const [supportMessages, setSupportMessages] = useState<SupportMessage[]>([]);
+  const [supportMessages, setSupportMessages] = useState<SupportMessage[]>(
+    INITIAL_SUPPORT_MESSAGES
+  );
   const [supportDraft, setSupportDraft] = useState('');
   const [supportTyping, setSupportTyping] = useState(false);
   const chatBottomRef = useRef<HTMLDivElement>(null);
@@ -653,240 +694,225 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
 
   // SUBVISTA: MENSAJES Y SOPORTE
   if (subView === 'soporte') {
-    const userHasReplied = supportMessages.some((m) => m.sender === 'user');
-
-    return (
-      <div className="w-full min-h-full bg-surface pb-6 flex flex-col">
-        <SubHeader title="Mensajes y soporte" />
-        <div className="px-4 space-y-5 flex-1 flex flex-col">
-          {/* Banner superior Soporte GALSA */}
-          <div className="rounded-[20px] bg-cta-50/80 dark:bg-cta-50 p-4 flex items-center gap-3.5">
-            <div className="w-10 h-10 rounded-full bg-surface text-cta dark:text-cta-300 flex items-center justify-center shrink-0">
-              <Headphones className="w-5 h-5" strokeWidth={1.8} />
-            </div>
+    if (supportChatOpen) {
+      return (
+        <div className="w-full h-full min-h-[calc(100vh-48px)] bg-surface flex flex-col">
+          {/* Header minimalista full-bleed sin líneas pesadas */}
+          <header className="px-4 pt-3 pb-2.5 flex items-center gap-3 shrink-0">
+            <button
+              type="button"
+              onClick={() => setSupportChatOpen(false)}
+              aria-label="Volver a Mensajes y soporte"
+              className="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-subtle flex items-center justify-center text-ink-900 active:scale-95 transition-all shadow-none shrink-0"
+            >
+              <ArrowLeft className="w-4 h-4" strokeWidth={2} />
+            </button>
             <div className="min-w-0">
-              <h2 className="font-heading font-bold text-sm text-ink-900">
+              <h1 className="font-heading font-bold text-base text-ink-900 leading-tight truncate">
                 Soporte GALSA
-              </h2>
-              <p className="font-sans text-xs text-ink-600 mt-0.5 leading-snug">
-                Escríbenos y el equipo de GALSA te responde por este chat
-              </p>
-            </div>
-          </div>
-
-          {supportChatOpen ? (
-            <div className="flex-1 flex flex-col rounded-[20px] border border-edge bg-surface overflow-hidden min-h-[380px]">
-              {/* Barra del chat */}
-              <div className="px-4 py-3 border-b border-edge-light flex items-center justify-between gap-2 bg-slate-50/70 dark:bg-subtle">
-                <div className="flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-emerald-500" />
-                  <span className="font-heading font-bold text-xs text-ink-900">
-                    Chat en vivo · GALSA
-                  </span>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setSupportChatOpen(false)}
-                  className="font-heading font-semibold text-xs text-cta shadow-none"
-                >
-                  Ver resumen
-                </button>
+              </h1>
+              <div className="flex items-center gap-1.5 mt-0.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
+                <span className="font-sans text-[11.5px] text-ink-500 leading-none">
+                  Equipo de GALSA · En línea
+                </span>
               </div>
+            </div>
+          </header>
 
-              {/* Mensajes */}
-              <div className="flex-1 p-4 space-y-3 overflow-y-auto max-h-[320px]">
-                {supportMessages.map((msg) => {
-                  const isUser = msg.sender === 'user';
-                  return (
-                    <div
-                      key={msg.id}
-                      className={`flex flex-col ${
-                        isUser ? 'items-end' : 'items-start'
+          {/* Mensajes full-bleed */}
+          <div className="flex-1 overflow-y-auto px-4 py-3 space-y-2.5">
+            <div className="flex justify-center pb-1">
+              <span className="px-3 py-0.5 rounded-full bg-slate-100 dark:bg-subtle font-heading font-medium text-[11px] text-ink-500">
+                Hoy
+              </span>
+            </div>
+
+            {supportMessages.map((msg) => {
+              const isUser = msg.sender === 'user';
+              return (
+                <div
+                  key={msg.id}
+                  className={`flex flex-col ${
+                    isUser ? 'items-end' : 'items-start'
+                  }`}
+                >
+                  <div
+                    className={`max-w-[82%] rounded-2xl px-3.5 py-2.5 text-[13px] font-sans leading-relaxed ${
+                      isUser
+                        ? 'bg-cta text-white rounded-br-sm'
+                        : 'bg-slate-100 dark:bg-subtle text-ink-900 rounded-bl-sm'
+                    }`}
+                  >
+                    <p>{msg.text}</p>
+                    <span
+                      className={`block text-[10px] mt-1 tabular-nums text-right ${
+                        isUser ? 'text-white/75' : 'text-ink-400'
                       }`}
                     >
-                      <div
-                        className={`max-w-[82%] rounded-2xl px-3.5 py-2.5 text-xs font-sans leading-relaxed ${
-                          isUser
-                            ? 'bg-cta text-white rounded-br-sm'
-                            : 'bg-slate-100 dark:bg-subtle text-ink-900 rounded-bl-sm'
-                        }`}
-                      >
-                        {msg.text}
-                      </div>
-                      <span className="text-[10px] font-sans text-ink-400 mt-1 px-1 tabular-nums">
-                        {msg.time}
+                      {msg.time}
+                    </span>
+                  </div>
+                </div>
+              );
+            })}
+
+            {supportTyping && (
+              <div className="flex items-start">
+                <div className="rounded-2xl rounded-bl-sm bg-slate-100 dark:bg-subtle px-3.5 py-2 text-xs text-ink-500 font-sans">
+                  Escribiendo...
+                </div>
+              </div>
+            )}
+            <div ref={chatBottomRef} />
+          </div>
+
+          {/* Barra inferior minimalista sin borde duro */}
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              handleSendSupportMessage();
+            }}
+            className="px-4 py-3 bg-surface flex items-center gap-2 shrink-0"
+          >
+            <input
+              type="text"
+              value={supportDraft}
+              onChange={(e) => setSupportDraft(e.target.value)}
+              placeholder="Escribe un mensaje..."
+              className="flex-1 h-11 px-4 rounded-full bg-slate-100/90 dark:bg-subtle text-xs font-sans text-ink-900 placeholder:text-ink-400 focus:ring-1 focus:ring-cta focus:bg-surface focus:outline-none transition-colors"
+            />
+            <button
+              type="submit"
+              disabled={!supportDraft.trim()}
+              aria-label="Enviar mensaje"
+              className="btn-primary w-11 h-11 rounded-full p-0 flex items-center justify-center shrink-0 disabled:opacity-40"
+            >
+              <Send className="w-4 h-4" strokeWidth={2} />
+            </button>
+          </form>
+        </div>
+      );
+    }
+
+    return (
+      <div className="w-full min-h-full bg-surface pb-10 flex flex-col">
+        <SubHeader title="Mensajes y soporte" />
+        <div className="px-4 space-y-6 flex-1 flex flex-col">
+          {/* Sección Conversaciones (sin banner azul superior) */}
+          <section className="space-y-2.5">
+            <h3 className="font-heading font-bold text-sm text-ink-900">
+              Conversaciones
+            </h3>
+
+            {supportMessages.length === 0 ? (
+              <div className="rounded-[20px] border border-edge bg-surface p-6 text-center space-y-3">
+                <div className="w-11 h-11 rounded-full bg-slate-100 dark:bg-subtle text-ink-500 flex items-center justify-center mx-auto">
+                  <MessageSquareOff className="w-5 h-5" strokeWidth={1.7} />
+                </div>
+                <div className="space-y-1">
+                  <p className="font-heading font-bold text-sm text-ink-900">
+                    Sin conversaciones
+                  </p>
+                  <p className="font-sans text-xs text-ink-500 leading-relaxed max-w-[260px] mx-auto">
+                    Cuando escribas al soporte de GALSA, tus conversaciones
+                    aparecerán aquí.
+                  </p>
+                </div>
+                <div className="pt-1">
+                  <button
+                    type="button"
+                    onClick={handleOpenSupportChat}
+                    className="btn-primary h-10 px-5 text-xs"
+                  >
+                    Escribir a soporte
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setSupportChatOpen(true)}
+                className="w-full rounded-[20px] border border-edge bg-surface p-4 flex items-center justify-between gap-3 text-left active:scale-[0.99] transition-transform shadow-none"
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-10 h-10 rounded-full bg-cta-50 text-cta dark:text-cta-300 flex items-center justify-center shrink-0">
+                    <Headphones className="w-5 h-5" strokeWidth={1.8} />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="font-heading font-bold text-xs text-ink-900">
+                        Soporte GALSA
+                      </p>
+                      <span className="font-sans text-[10.5px] text-ink-400 tabular-nums">
+                        {supportMessages[supportMessages.length - 1].time}
                       </span>
                     </div>
-                  );
-                })}
-                {supportTyping && (
-                  <div className="flex items-start">
-                    <div className="rounded-2xl rounded-bl-sm bg-slate-100 dark:bg-subtle px-3.5 py-2 text-xs text-ink-500 font-sans">
-                      Escribiendo...
-                    </div>
+                    <p className="font-sans text-xs text-ink-500 truncate mt-0.5">
+                      {supportMessages[supportMessages.length - 1].text}
+                    </p>
                   </div>
-                )}
-                <div ref={chatBottomRef} />
-              </div>
-
-              {/* Sugerencias rápidas */}
-              {!userHasReplied && (
-                <div className="px-4 pb-2 flex flex-wrap gap-1.5">
-                  {[
-                    'Duda sobre mi reserva',
-                    'Cambiar horario de entrega',
-                    'Depósito en garantía',
-                  ].map((chip) => (
-                    <button
-                      key={chip}
-                      type="button"
-                      onClick={() => handleSendSupportMessage(chip)}
-                      className="px-3 py-1.5 rounded-full bg-cta-50 text-cta dark:text-cta-300 font-heading font-semibold text-[11px] hover:bg-cta-100 transition-colors shadow-none"
-                    >
-                      {chip}
-                    </button>
-                  ))}
                 </div>
-              )}
+                <ChevronRight className="w-4 h-4 text-ink-400 shrink-0" />
+              </button>
+            )}
+          </section>
 
-              {/* Input de mensaje */}
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  handleSendSupportMessage();
+          {/* Sección Acciones rápidas */}
+          <section className="space-y-2.5">
+            <h3 className="font-heading font-bold text-sm text-ink-900">
+              Acciones rápidas
+            </h3>
+            <div className="rounded-[20px] border border-edge divide-y divide-edge-light overflow-hidden">
+              <button
+                type="button"
+                onClick={() => {
+                  setSubView('main');
+                  onOpenReservations?.();
                 }}
-                className="p-3 border-t border-edge-light flex items-center gap-2 bg-surface"
+                className="w-full p-4 flex items-center justify-between gap-3 text-left active:bg-slate-50 dark:active:bg-subtle transition-colors shadow-none"
               >
-                <input
-                  type="text"
-                  value={supportDraft}
-                  onChange={(e) => setSupportDraft(e.target.value)}
-                  placeholder="Escribe tu mensaje..."
-                  className="flex-1 h-10 px-3.5 rounded-full border border-edge bg-slate-50 dark:bg-subtle text-xs font-sans text-ink-900 placeholder:text-ink-400 focus:border-cta focus:outline-none"
-                />
-                <button
-                  type="submit"
-                  disabled={!supportDraft.trim()}
-                  aria-label="Enviar mensaje"
-                  className="btn-primary w-10 h-10 rounded-full p-0 flex items-center justify-center shrink-0 disabled:opacity-40"
-                >
-                  <Send className="w-4 h-4" strokeWidth={2} />
-                </button>
-              </form>
-            </div>
-          ) : (
-            <>
-              {/* Sección Conversaciones */}
-              <section className="space-y-2.5">
-                <h3 className="font-heading font-bold text-sm text-ink-900">
-                  Conversaciones
-                </h3>
-
-                {supportMessages.length === 0 ? (
-                  <div className="rounded-[20px] border border-edge bg-surface p-6 text-center space-y-3">
-                    <div className="w-11 h-11 rounded-full bg-slate-100 dark:bg-subtle text-ink-500 flex items-center justify-center mx-auto">
-                      <MessageSquareOff className="w-5 h-5" strokeWidth={1.7} />
-                    </div>
-                    <div className="space-y-1">
-                      <p className="font-heading font-bold text-sm text-ink-900">
-                        Sin conversaciones
-                      </p>
-                      <p className="font-sans text-xs text-ink-500 leading-relaxed max-w-[260px] mx-auto">
-                        Cuando escribas al soporte de GALSA, tus conversaciones
-                        aparecerán aquí.
-                      </p>
-                    </div>
-                    <div className="pt-1">
-                      <button
-                        type="button"
-                        onClick={handleOpenSupportChat}
-                        className="btn-primary h-10 px-5 text-xs"
-                      >
-                        Escribir a soporte
-                      </button>
-                    </div>
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-9 h-9 rounded-xl bg-cta-50 text-cta dark:text-cta-300 flex items-center justify-center shrink-0">
+                    <Package className="w-4 h-4" strokeWidth={1.8} />
                   </div>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => setSupportChatOpen(true)}
-                    className="w-full rounded-[20px] border border-edge bg-surface p-4 flex items-center justify-between gap-3 text-left active:scale-[0.99] transition-transform shadow-none"
-                  >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <div className="w-10 h-10 rounded-xl bg-cta-50 text-cta dark:text-cta-300 flex items-center justify-center shrink-0">
-                        <MessageCircle className="w-5 h-5" strokeWidth={1.8} />
-                      </div>
-                      <div className="min-w-0">
-                        <p className="font-heading font-bold text-xs text-ink-900">
-                          Soporte GALSA
-                        </p>
-                        <p className="font-sans text-xs text-ink-500 truncate mt-0.5">
-                          {supportMessages[supportMessages.length - 1].text}
-                        </p>
-                      </div>
-                    </div>
-                    <ChevronRight className="w-4 h-4 text-ink-400 shrink-0" />
-                  </button>
-                )}
-              </section>
-
-              {/* Sección Acciones rápidas */}
-              <section className="space-y-2.5">
-                <h3 className="font-heading font-bold text-sm text-ink-900">
-                  Acciones rápidas
-                </h3>
-                <div className="rounded-[20px] border border-edge divide-y divide-edge-light overflow-hidden">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSubView('main');
-                      onOpenReservations?.();
-                    }}
-                    className="w-full p-4 flex items-center justify-between gap-3 text-left active:bg-slate-50 dark:active:bg-subtle transition-colors shadow-none"
-                  >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <div className="w-9 h-9 rounded-xl bg-cta-50 text-cta dark:text-cta-300 flex items-center justify-center shrink-0">
-                        <Package className="w-4 h-4" strokeWidth={1.8} />
-                      </div>
-                      <div className="min-w-0">
-                        <p className="font-heading font-bold text-xs text-ink-900">
-                          Ver entrega y devolución
-                        </p>
-                        <p className="font-sans text-[11px] text-ink-500 truncate mt-0.5">
-                          Puntos, horarios y actas de tu reserva
-                        </p>
-                      </div>
-                    </div>
-                    <ChevronRight className="w-4 h-4 text-ink-400 shrink-0" />
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSubView('main');
-                      onOpenReservations?.();
-                    }}
-                    className="w-full p-4 flex items-center justify-between gap-3 text-left active:bg-slate-50 dark:active:bg-subtle transition-colors shadow-none"
-                  >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <div className="w-9 h-9 rounded-xl bg-cta-50 text-cta dark:text-cta-300 flex items-center justify-center shrink-0">
-                        <FileText className="w-4 h-4" strokeWidth={1.8} />
-                      </div>
-                      <div className="min-w-0">
-                        <p className="font-heading font-bold text-xs text-ink-900">
-                          Consultar contrato
-                        </p>
-                        <p className="font-sans text-[11px] text-ink-500 truncate mt-0.5">
-                          Revisa los detalles de tu contrato de renta
-                        </p>
-                      </div>
-                    </div>
-                    <ChevronRight className="w-4 h-4 text-ink-400 shrink-0" />
-                  </button>
+                  <div className="min-w-0">
+                    <p className="font-heading font-bold text-xs text-ink-900">
+                      Ver entrega y devolución
+                    </p>
+                    <p className="font-sans text-[11px] text-ink-500 truncate mt-0.5">
+                      Puntos, horarios y actas de tu reserva
+                    </p>
+                  </div>
                 </div>
-              </section>
-            </>
-          )}
+                <ChevronRight className="w-4 h-4 text-ink-400 shrink-0" />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setSubView('main');
+                  onOpenReservations?.();
+                }}
+                className="w-full p-4 flex items-center justify-between gap-3 text-left active:bg-slate-50 dark:active:bg-subtle transition-colors shadow-none"
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-9 h-9 rounded-xl bg-cta-50 text-cta dark:text-cta-300 flex items-center justify-center shrink-0">
+                    <FileText className="w-4 h-4" strokeWidth={1.8} />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="font-heading font-bold text-xs text-ink-900">
+                      Consultar contrato
+                    </p>
+                    <p className="font-sans text-[11px] text-ink-500 truncate mt-0.5">
+                      Revisa los detalles de tu contrato de renta
+                    </p>
+                  </div>
+                </div>
+                <ChevronRight className="w-4 h-4 text-ink-400 shrink-0" />
+              </button>
+            </div>
+          </section>
         </div>
       </div>
     );
