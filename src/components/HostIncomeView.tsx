@@ -109,8 +109,8 @@ export const HostIncomeView: React.FC<HostIncomeViewProps> = ({
           </div>
         </section>
 
-        {/* Calculadora rápida de ingresos */}
-        <section className="rounded-[20px] border border-edge bg-surface p-4 space-y-4">
+        {/* Calculadora rápida de ingresos (sin borde alrededor) */}
+        <section className="rounded-[20px] bg-slate-50 dark:bg-subtle p-4 space-y-4">
           <div className="flex items-baseline justify-between gap-2">
             <div>
               <p className="font-heading font-semibold text-[11px] uppercase tracking-wider text-ink-400">
@@ -142,7 +142,7 @@ export const HostIncomeView: React.FC<HostIncomeViewProps> = ({
                 value={pricePerDay}
                 onChange={(e) => setPricePerDay(Number(e.target.value))}
                 aria-label="Tarifa por día"
-                className="w-full accent-cta cursor-pointer"
+                className="w-full accent-cta cursor-pointer focus:outline-none focus:ring-0"
               />
             </div>
 
@@ -161,7 +161,7 @@ export const HostIncomeView: React.FC<HostIncomeViewProps> = ({
                 value={daysRented}
                 onChange={(e) => setDaysRented(Number(e.target.value))}
                 aria-label="Días rentados al mes"
-                className="w-full accent-cta cursor-pointer"
+                className="w-full accent-cta cursor-pointer focus:outline-none focus:ring-0"
               />
             </div>
           </div>
