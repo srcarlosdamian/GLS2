@@ -142,7 +142,12 @@ export const HostIncomeView: React.FC<HostIncomeViewProps> = ({
                 value={pricePerDay}
                 onChange={(e) => setPricePerDay(Number(e.target.value))}
                 aria-label="Tarifa por día"
-                className="w-full accent-cta cursor-pointer focus:outline-none focus:ring-0"
+                style={
+                  {
+                    '--range-pct': `${((pricePerDay - 600) / (3500 - 600)) * 100}%`,
+                  } as React.CSSProperties
+                }
+                className="galsa-range cursor-pointer"
               />
             </div>
 
@@ -161,7 +166,12 @@ export const HostIncomeView: React.FC<HostIncomeViewProps> = ({
                 value={daysRented}
                 onChange={(e) => setDaysRented(Number(e.target.value))}
                 aria-label="Días rentados al mes"
-                className="w-full accent-cta cursor-pointer focus:outline-none focus:ring-0"
+                style={
+                  {
+                    '--range-pct': `${((daysRented - 5) / (28 - 5)) * 100}%`,
+                  } as React.CSSProperties
+                }
+                className="galsa-range cursor-pointer"
               />
             </div>
           </div>
