@@ -43,8 +43,9 @@ export const DriverRegistrationOverlay: React.FC<DriverRegistrationOverlayProps>
   const [firstName, setFirstName] = useState('Carlos');
   const [lastName, setLastName] = useState('Damián');
   const [email, setEmail] = useState('contact@carlosdamian.com');
-  const [phone, setPhone] = useState('618 123 4567');
-  const [city, setCity] = useState('Durango, Dgo.');
+  const [phone, setPhone] = useState('2281381278');
+  const [city, setCity] = useState('Durango');
+  const [comment, setComment] = useState('');
   const [modality, setModality] = useState('apps');
   const [licenseNumber, setLicenseNumber] = useState('DGO-984321-A');
   const [acceptedTerms, setAcceptedTerms] = useState(true);
@@ -236,7 +237,11 @@ export const DriverRegistrationOverlay: React.FC<DriverRegistrationOverlayProps>
                 Datos del conductor
               </h1>
               <p className="font-sans text-xs text-ink-500">
-                Información básica para contactarte y asignar tu unidad.
+                Te contactaremos como{' '}
+                <span className="font-semibold text-ink-900">
+                  {fullName || 'Carlos Damián'}
+                </span>{' '}
+                ({email.trim() || 'contact@carlosdamian.com'}).
               </p>
             </div>
 
@@ -283,14 +288,27 @@ export const DriverRegistrationOverlay: React.FC<DriverRegistrationOverlayProps>
 
               <div className="space-y-1">
                 <label className="block font-heading font-semibold text-[11px] text-ink-600">
-                  Teléfono / WhatsApp
+                  Celular
                 </label>
                 <input
                   type="tel"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  placeholder="618 123 4567"
+                  placeholder="2281381278"
                   className="w-full h-11 px-3 rounded-xl border border-edge bg-surface text-xs font-sans text-ink-900 tabular-nums placeholder:text-ink-400 focus:border-cta focus:ring-1 focus:ring-cta focus:outline-none"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <label className="block font-heading font-semibold text-[11px] text-ink-600">
+                  Comentario (opcional)
+                </label>
+                <textarea
+                  rows={3}
+                  value={comment}
+                  onChange={(e) => setComment(e.target.value)}
+                  placeholder="Por ejemplo, en qué plataformas trabajas o desde cuándo manejas"
+                  className="w-full p-3 rounded-xl border border-edge bg-surface text-xs font-sans text-ink-900 placeholder:text-ink-400 focus:border-cta focus:ring-1 focus:ring-cta focus:outline-none resize-none"
                 />
               </div>
             </div>
@@ -484,7 +502,7 @@ export const DriverRegistrationOverlay: React.FC<DriverRegistrationOverlayProps>
           disabled={step === 3 && !acceptedTerms}
           className="btn-primary w-full h-12 text-sm disabled:opacity-45"
         >
-          {step === TOTAL_STEPS ? 'Enviar postulación' : 'Siguiente'}
+          {step === TOTAL_STEPS ? 'Enviar solicitud' : 'Siguiente'}
         </button>
       </footer>
     </div>

@@ -65,17 +65,17 @@ export const HostPromoBanner: React.FC<HostPromoBannerProps> = ({
 
           <div className="relative z-10 space-y-1.5">
             <p className="font-heading font-semibold text-[11px] text-ink-900 leading-tight">
-              Choferes GALSA
+              Maneja con GALSA
             </p>
             <h3 className="font-heading font-bold text-[17px] text-ink-900 leading-tight tracking-tight">
               Quiero ser chofer
             </h3>
             <p className="font-sans text-[12px] text-ink-700 leading-snug pt-0.5">
-              Conduce autos verificados
+              Renta un auto de GALSA
               <br />
-              y genera ingresos semanales
+              para trabajar en plataformas
               <br />
-              sin invertir en unidad.
+              de transporte.
             </p>
             <div className="pt-2.5">
               <button
@@ -83,7 +83,7 @@ export const HostPromoBanner: React.FC<HostPromoBannerProps> = ({
                 onClick={onDriverAction}
                 className="btn-primary h-9 px-4 text-xs"
               >
-                Postularme
+                Quiero ser chofer
               </button>
             </div>
           </div>

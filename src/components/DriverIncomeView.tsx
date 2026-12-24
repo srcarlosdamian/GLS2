@@ -12,18 +12,18 @@ const BASE = import.meta.env.BASE_URL || '/';
 const HIGHLIGHTS = [
   {
     icon: Wallet,
-    title: 'Pagos semanales',
-    subtitle: 'Depósito puntual cada semana',
+    title: 'Plan de renta',
+    subtitle: 'Esquema semanal claro',
   },
   {
     icon: ShieldCheck,
     title: 'Seguro incluido',
-    subtitle: 'Cobertura amplia y asistencia vial',
+    subtitle: 'Cobertura para plataformas',
   },
   {
     icon: CalendarCheck,
-    title: 'Autos listos',
-    subtitle: 'Mantenimiento cubierto por GALSA',
+    title: 'Acceso chofer',
+    subtitle: 'Alta por correo tras aprobar',
   },
 ];
 
@@ -31,43 +31,43 @@ const HOW_IT_WORKS = [
   {
     num: 'Paso 1',
     image: `${BASE}images/anfitriones/step-1-registro.webp`,
-    title: 'Postúlate en línea',
-    description: 'Completa tus datos de contacto y experiencia en 2 minutos.',
+    title: 'Envías tus datos',
+    description: 'Envías tus datos de contacto y ciudad desde aquí.',
   },
   {
     num: 'Paso 2',
     image: `${BASE}images/anfitriones/step-2-valida-identidad.webp`,
-    title: 'Valida tu licencia',
-    description: 'Verificamos tu licencia vigente, INE y comprobante de domicilio.',
+    title: 'Revisión y plan',
+    description: 'GALSA te contacta para revisar tus documentos y el plan de renta.',
   },
   {
     num: 'Paso 3',
     image: `${BASE}images/anfitriones/cobra-tu-tarifa.webp`,
-    title: 'Empieza a conducir',
-    description: 'Recibe tu unidad asignada y genera ingresos desde el primer día.',
+    title: 'Acceso de chofer',
+    description: 'Si te aprueban, te llega un correo con tu acceso de chofer.',
   },
 ];
 
 const DRIVER_BENEFITS = [
   {
     image: `${BASE}images/anfitriones/benefit-2-pagos.webp`,
-    title: 'Sin inversión en auto',
-    description: 'Conduce vehículos recientes sin enganche ni financiamiento.',
+    title: 'Plan de renta para apps',
+    description: 'Renta un auto de GALSA listo para trabajar en Uber, DiDi y más.',
   },
   {
     image: `${BASE}images/anfitriones/benefit-3-seguro.webp`,
     title: 'Seguro y mantenimiento',
-    description: 'Servicios preventivos, llantas y seguro de cobertura amplia incluidos.',
+    description: 'Servicios preventivos y seguro de cobertura amplia incluidos.',
   },
   {
     image: `${BASE}images/anfitriones/benefit-4-soporte.webp`,
     title: 'Soporte 24/7 en ruta',
-    description: 'Equipo GALSA disponible en todo momento ante cualquier imprevisto.',
+    description: 'Equipo GALSA disponible ante cualquier eventualidad.',
   },
   {
     image: `${BASE}images/anfitriones/benefit-1-control-total.webp`,
-    title: 'Horarios flexibles',
-    description: 'Organiza tus jornadas para apps de movilidad o traslados ejecutivos.',
+    title: 'Alta directa en app',
+    description: 'Recibe tu acceso de chofer por correo en cuanto seas aprobado.',
   },
 ];
 
@@ -122,10 +122,10 @@ export const DriverIncomeView: React.FC<DriverIncomeViewProps> = ({
 
           <div className="space-y-1.5">
             <h1 className="font-heading font-extrabold text-[24px] text-ink-900 tracking-tight leading-[1.15]">
-              Conduce y genera ingresos con GALSA
+              Maneja con GALSA
             </h1>
             <p className="font-sans text-[13.5px] text-ink-600 leading-relaxed">
-              Opera unidades verificadas para apps de movilidad o traslados ejecutivos con seguro y mantenimiento incluidos.
+              Renta un auto de GALSA para trabajar en plataformas de transporte. Envíanos tus datos: GALSA revisa tu solicitud y te contacta para darte de alta.
             </p>
           </div>
         </section>
@@ -332,7 +332,7 @@ export const DriverIncomeView: React.FC<DriverIncomeViewProps> = ({
           onClick={onStartRegistration}
           className="btn-primary w-auto px-5 h-11 text-sm shrink-0"
         >
-          Postularme
+          Enviar solicitud
         </button>
       </div>
     </div>
