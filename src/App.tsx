@@ -26,6 +26,8 @@ import {
 import { ReservationCheckoutFlow } from './components/ReservationCheckoutFlow';
 import { HostIncomeView } from './components/HostIncomeView';
 import { HostRegistrationOverlay } from './components/HostRegistrationOverlay';
+import { DriverIncomeView } from './components/DriverIncomeView';
+import { DriverRegistrationOverlay } from './components/DriverRegistrationOverlay';
 import { VEHICLES } from './data/vehicles';
 import { Vehicle } from './types/vehicle';
 import {
@@ -119,6 +121,12 @@ export const App: React.FC = () => {
   const [isHostRegistrationOpen, setIsHostRegistrationOpen] = useState(
     initialRoute.isHostRegistrationOpen
   );
+  const [isDriverIncomeOpen, setIsDriverIncomeOpen] = useState(
+    initialRoute.isDriverIncomeOpen
+  );
+  const [isDriverRegistrationOpen, setIsDriverRegistrationOpen] = useState(
+    initialRoute.isDriverRegistrationOpen
+  );
   const [profileSubView, setProfileSubView] = useState<ProfileSubView>(
     initialRoute.profileSubView
   );
@@ -168,6 +176,8 @@ export const App: React.FC = () => {
       setIsSearchResultsMode(next.isSearchResultsMode);
       setIsHostIncomeOpen(next.isHostIncomeOpen);
       setIsHostRegistrationOpen(next.isHostRegistrationOpen);
+      setIsDriverIncomeOpen(next.isDriverIncomeOpen);
+      setIsDriverRegistrationOpen(next.isDriverRegistrationOpen);
       setProfileSubView(next.profileSubView);
       setSupportChatOpen(next.supportChatOpen);
       setCheckoutState(null);
@@ -192,6 +202,8 @@ export const App: React.FC = () => {
       isSearchResultsMode,
       isHostIncomeOpen,
       isHostRegistrationOpen,
+      isDriverIncomeOpen,
+      isDriverRegistrationOpen,
       selectedVehicleId: selectedVehicle?.id ?? null,
       isCheckoutOpen: Boolean(checkoutState),
       profileSubView,
@@ -224,6 +236,8 @@ export const App: React.FC = () => {
     isSearchResultsMode,
     isHostIncomeOpen,
     isHostRegistrationOpen,
+    isDriverIncomeOpen,
+    isDriverRegistrationOpen,
     selectedVehicle,
     checkoutState,
     profileSubView,
@@ -294,6 +308,8 @@ export const App: React.FC = () => {
     setIsSearchOverlayOpen(false);
     setIsHostIncomeOpen(false);
     setIsHostRegistrationOpen(false);
+    setIsDriverIncomeOpen(false);
+    setIsDriverRegistrationOpen(false);
     setActiveFilterSheet(null);
     if (tab === 'buscar') {
       setActiveScreen('inicio');
@@ -314,6 +330,8 @@ export const App: React.FC = () => {
     setIsSearchOverlayOpen(false);
     setIsHostIncomeOpen(false);
     setIsHostRegistrationOpen(false);
+    setIsDriverIncomeOpen(false);
+    setIsDriverRegistrationOpen(false);
     setActiveFilterSheet(null);
     setIsSearchResultsMode(false);
     setActiveScreen('notificaciones');
@@ -469,6 +487,20 @@ export const App: React.FC = () => {
       onBack={() => setIsHostIncomeOpen(false)}
       onStartRegistration={() => setIsHostRegistrationOpen(true)}
     />
+  ) : isDriverRegistrationOpen ? (
+    <DriverRegistrationOverlay
+      onClose={() => setIsDriverRegistrationOpen(false)}
+      onFinishToHome={() => {
+        setIsDriverRegistrationOpen(false);
+        setIsDriverIncomeOpen(false);
+        handleChangeTab('inicio');
+      }}
+    />
+  ) : isDriverIncomeOpen ? (
+    <DriverIncomeView
+      onBack={() => setIsDriverIncomeOpen(false)}
+      onStartRegistration={() => setIsDriverRegistrationOpen(true)}
+    />
   ) : isSearchOverlayOpen ? (
     <SearchOverlay
       initialFilters={{
@@ -529,6 +561,7 @@ export const App: React.FC = () => {
           onToggleFavorite={handleToggleFavorite}
           onSelectVehicle={setSelectedVehicle}
           onOpenHostTab={() => setIsHostIncomeOpen(true)}
+          onOpenDriverTab={() => setIsDriverIncomeOpen(true)}
           onOpenSearch={handleOpenSearch}
         />
       );
@@ -570,6 +603,7 @@ export const App: React.FC = () => {
         onOpenFavorites={() => handleChangeTab('favoritos')}
         onOpenReservations={() => handleChangeTab('reservas')}
         onOpenHost={() => setIsHostIncomeOpen(true)}
+        onOpenDriver={() => setIsDriverIncomeOpen(true)}
         onLogout={handleLogout}
         onSubViewActiveChange={setIsProfileSubView}
         subView={profileSubView}

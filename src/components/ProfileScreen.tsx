@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
+  Car,
   CarFront,
   CheckCircle2,
   ChevronDown,
@@ -128,6 +129,7 @@ interface ProfileScreenProps {
   onOpenFavorites: () => void;
   onOpenReservations?: () => void;
   onOpenHost: () => void;
+  onOpenDriver?: () => void;
   onLogout: () => void;
   onSubViewActiveChange?: (active: boolean) => void;
   subView?: ProfileSubView;
@@ -143,6 +145,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
   onOpenFavorites,
   onOpenReservations,
   onOpenHost,
+  onOpenDriver,
   onLogout,
   onSubViewActiveChange,
   subView: controlledSubView,
@@ -1202,6 +1205,14 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
       iconClassName: 'text-cta dark:text-cta-300',
       labelClassName: 'text-cta dark:text-cta-300 font-semibold',
       onClick: onOpenHost,
+    },
+    {
+      id: 'chofer',
+      label: 'Quiero ser chofer',
+      icon: Car,
+      iconClassName: 'text-cta dark:text-cta-300',
+      labelClassName: 'text-cta dark:text-cta-300 font-semibold',
+      onClick: () => onOpenDriver?.(),
     },
   ];
 

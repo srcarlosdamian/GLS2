@@ -14,6 +14,8 @@ export interface ParsedAppRoute {
   isSearchResultsMode: boolean;
   isHostIncomeOpen: boolean;
   isHostRegistrationOpen: boolean;
+  isDriverIncomeOpen: boolean;
+  isDriverRegistrationOpen: boolean;
   selectedVehicleId: string | null;
   profileSubView: ProfileSubView;
   supportChatOpen: boolean;
@@ -56,6 +58,8 @@ export function parseAppRoute(pathname: string, hash = ''): ParsedAppRoute {
     isSearchResultsMode: false,
     isHostIncomeOpen: false,
     isHostRegistrationOpen: false,
+    isDriverIncomeOpen: false,
+    isDriverRegistrationOpen: false,
     selectedVehicleId: null,
     profileSubView: 'main',
     supportChatOpen: false,
@@ -124,6 +128,15 @@ export function parseAppRoute(pathname: string, hash = ''): ParsedAppRoute {
     };
   }
 
+  if (first === 'chofer') {
+    return {
+      ...baseState,
+      stage: 'main',
+      isDriverIncomeOpen: true,
+      isDriverRegistrationOpen: lower[1] === 'registro',
+    };
+  }
+
   if (first === 'auto' && segments[1]) {
     const targetId = segments[1].toLowerCase();
     const matched = VEHICLES.find((v) => v.id.toLowerCase() === targetId);
@@ -159,6 +172,8 @@ export function buildAppRelativePath(state: {
   isSearchResultsMode: boolean;
   isHostIncomeOpen: boolean;
   isHostRegistrationOpen: boolean;
+  isDriverIncomeOpen: boolean;
+  isDriverRegistrationOpen: boolean;
   selectedVehicleId: string | null;
   isCheckoutOpen: boolean;
   profileSubView: ProfileSubView;
@@ -176,6 +191,8 @@ export function buildAppRelativePath(state: {
 
   if (state.isHostRegistrationOpen) return 'anfitrion/registro';
   if (state.isHostIncomeOpen) return 'anfitrion';
+  if (state.isDriverRegistrationOpen) return 'chofer/registro';
+  if (state.isDriverIncomeOpen) return 'chofer';
 
   if (state.selectedVehicleId) {
     return state.isCheckoutOpen

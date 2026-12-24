@@ -12,6 +12,7 @@ interface HomeScreenProps {
   onToggleFavorite: (id: string) => void;
   onSelectVehicle: (vehicle: Vehicle) => void;
   onOpenHostTab: () => void;
+  onOpenDriverTab?: () => void;
   onOpenSearch: (section?: AccordionSection) => void;
 }
 
@@ -86,6 +87,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   onToggleFavorite,
   onSelectVehicle,
   onOpenHostTab,
+  onOpenDriverTab,
   onOpenSearch,
 }) => {
   const heroBgUrl = `${import.meta.env.BASE_URL}images/figma-hero.webp`;
@@ -169,7 +171,10 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           onSelectVehicle={onSelectVehicle}
         />
 
-        <HostPromoBanner onAction={onOpenHostTab} />
+        <HostPromoBanner
+          onAction={onOpenHostTab}
+          onDriverAction={onOpenDriverTab}
+        />
 
         <VehicleShelf
           title="Autos nuevos"

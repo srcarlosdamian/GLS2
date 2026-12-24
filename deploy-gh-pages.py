@@ -41,6 +41,8 @@ static_routes = (
     'notificaciones',
     'anfitrion',
     'anfitrion/registro',
+    'chofer',
+    'chofer/registro',
     'perfil',
     'perfil/datos',
     'perfil/documentos',
