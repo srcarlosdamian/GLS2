@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
-import { ArrowLeft, Clock, Percent, Wallet } from 'lucide-react';
+import React, { useRef, useState } from 'react';
+import { ArrowLeft, ArrowRight, Clock, Percent, Wallet } from 'lucide-react';
+import { HorizontalSlider } from './HorizontalSlider';
 
 interface HostIncomeViewProps {
   onBack: () => void;
@@ -26,21 +27,21 @@ const HIGHLIGHTS = [
   },
 ];
 
-const STEPS = [
+const HOW_IT_WORKS = [
   {
-    num: '1',
+    num: 'Paso 1',
     image: `${BASE}images/anfitriones/publica-tu-auto.webp`,
     title: 'Publica tu auto',
     description: 'Deja tus datos y define tu tarifa diaria.',
   },
   {
-    num: '2',
+    num: 'Paso 2',
     image: `${BASE}images/anfitriones/aprueba-reservas.webp`,
     title: 'Aprueba reservas',
     description: 'Conductores verificados solicitan tu vehículo.',
   },
   {
-    num: '3',
+    num: 'Paso 3',
     image: `${BASE}images/anfitriones/cobra-tu-tarifa.webp`,
     title: 'Cobra tu tarifa',
     description: 'Recibe tus ingresos íntegros en tu cuenta bancaria.',
@@ -63,7 +64,72 @@ const BENEFITS = [
     title: 'Seguro y verificación',
     description: 'Conductores validados y cobertura amplia en cada renta.',
   },
+  {
+    image: `${BASE}images/anfitriones/benefit-4-soporte.webp`,
+    title: 'Soporte para anfitriones',
+    description: 'Acompañamiento directo ante cualquier eventualidad.',
+  },
+  {
+    image: `${BASE}images/anfitriones/benefit-5-tarifa.webp`,
+    title: 'Tarifa transparente',
+    description: 'Recibes el 100% de tu tarifa; el cliente cubre la comisión.',
+  },
+  {
+    image: `${BASE}images/anfitriones/benefit-6-ocupacion.webp`,
+    title: 'Más ocupación',
+    description: 'Mayor visibilidad ante viajeros y clientes frecuentes.',
+  },
 ];
+
+const SIX_STEPS = [
+  {
+    num: '1',
+    image: `${BASE}images/anfitriones/step-1-registro.webp`,
+    title: 'Regístrate',
+    description: 'Crea tu cuenta de anfitrión en menos de 2 minutos.',
+  },
+  {
+    num: '2',
+    image: `${BASE}images/anfitriones/step-2-valida-identidad.webp`,
+    title: 'Valida tu identidad',
+    description: 'Verificamos tu INE y documentación para operar con confianza.',
+  },
+  {
+    num: '3',
+    image: `${BASE}images/anfitriones/step-3-carga-vehiculo.webp`,
+    title: 'Carga tu vehículo',
+    description: 'Sube fotos, datos del auto y fija tu tarifa diaria.',
+  },
+  {
+    num: '4',
+    image: `${BASE}images/anfitriones/step-4-recibe-aprobacion.webp`,
+    title: 'Recibe aprobación',
+    description: 'Validamos tu solicitud en 24 a 48 horas.',
+  },
+  {
+    num: '5',
+    image: `${BASE}images/anfitriones/step-5-recibe-reservas.webp`,
+    title: 'Recibe reservas',
+    description: 'Aprueba solicitudes de conductores verificados.',
+  },
+  {
+    num: '6',
+    image: `${BASE}images/anfitriones/step-6-cobra.webp`,
+    title: 'Cobra',
+    description: 'Recibe el 100% de tu tarifa directo en tu cuenta.',
+  },
+];
+
+function scrollSliderNext(ref: React.RefObject<HTMLDivElement>) {
+  const el = ref.current;
+  if (!el) return;
+  const isAtEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 8;
+  if (isAtEnd) {
+    el.scrollTo({ left: 0, behavior: 'smooth' });
+  } else {
+    el.scrollBy({ left: 240, behavior: 'smooth' });
+  }
+}
 
 export const HostIncomeView: React.FC<HostIncomeViewProps> = ({
   onBack,
@@ -71,6 +137,10 @@ export const HostIncomeView: React.FC<HostIncomeViewProps> = ({
 }) => {
   const [daysRented, setDaysRented] = useState(15);
   const [pricePerDay, setPricePerDay] = useState(1200);
+
+  const howSliderRef = useRef<HTMLDivElement>(null);
+  const benefitsSliderRef = useRef<HTMLDivElement>(null);
+  const stepsSliderRef = useRef<HTMLDivElement>(null);
 
   const monthlyEarnings = pricePerDay * daysRented;
 
@@ -88,7 +158,7 @@ export const HostIncomeView: React.FC<HostIncomeViewProps> = ({
         </button>
       </header>
 
-      <div className="flex-1 overflow-y-auto no-scrollbar px-4 pt-1 pb-6 space-y-6">
+      <div className="flex-1 overflow-y-auto no-scrollbar px-4 pt-1 pb-6 space-y-7">
         {/* Hero compacto con ilustración oficial de GALSA Anfitriones pegada a la derecha */}
         <section className="space-y-4">
           <div className="rounded-[22px] bg-cta-50 overflow-hidden aspect-[16/9] flex items-center justify-end pt-2 pl-4 pr-0 pb-0">
@@ -200,67 +270,148 @@ export const HostIncomeView: React.FC<HostIncomeViewProps> = ({
           })}
         </section>
 
-        {/* Slider 1: Cómo funciona con ilustraciones GALSA */}
-        <section className="space-y-2.5">
-          <p className="font-heading font-semibold text-xs uppercase tracking-wider text-ink-400">
-            Así funciona
-          </p>
-          <div className="flex gap-3 overflow-x-auto no-scrollbar snap-x snap-mandatory -mx-4 px-4 pb-1">
-            {STEPS.map((step) => (
+        {/* Slider 1: Cómo ganar dinero (mismo patrón que Home) */}
+        <section className="space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="font-heading font-bold text-[17px] text-ink-900 leading-tight tracking-tight">
+              Cómo funciona
+            </h2>
+            <button
+              type="button"
+              onClick={() => scrollSliderNext(howSliderRef)}
+              aria-label="Deslizar Cómo funciona"
+              className="w-7 h-7 rounded-full bg-edge-light flex items-center justify-center text-ink-800 shrink-0 active:scale-95 transition-transform shadow-none"
+            >
+              <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.9} />
+            </button>
+          </div>
+
+          <HorizontalSlider
+            scrollRef={howSliderRef}
+            className="items-stretch gap-3.5 -mx-4 px-4 pb-1"
+          >
+            {HOW_IT_WORKS.map((item) => (
               <div
-                key={step.num}
-                className="min-w-[228px] max-w-[228px] snap-start rounded-[20px] bg-slate-50 dark:bg-subtle p-4 flex flex-col justify-between gap-3 shrink-0"
+                key={item.num}
+                className="min-w-[228px] max-w-[228px] rounded-[20px] bg-slate-50 dark:bg-subtle overflow-hidden flex flex-col shrink-0"
               >
-                <div className="flex items-start justify-between gap-2">
+                <div className="aspect-[16/10] w-full bg-cta-50/60 dark:bg-subtle overflow-hidden">
                   <img
-                    src={step.image}
-                    alt={step.title}
-                    className="w-16 h-16 rounded-2xl object-contain bg-surface p-1 shrink-0"
+                    src={item.image}
+                    alt={item.title}
+                    draggable={false}
+                    className="w-full h-full object-cover"
                   />
-                  <span className="w-6 h-6 rounded-full bg-cta-50 text-cta dark:text-cta-300 font-heading font-bold text-xs flex items-center justify-center shrink-0">
-                    {step.num}
-                  </span>
                 </div>
-                <div>
+                <div className="p-3.5 space-y-1 flex-1">
+                  <span className="inline-block font-heading font-semibold text-[10.5px] uppercase tracking-wider text-cta dark:text-cta-300">
+                    {item.num}
+                  </span>
                   <p className="font-heading font-bold text-[14px] text-ink-900 leading-tight">
-                    {step.title}
+                    {item.title}
                   </p>
-                  <p className="font-sans text-xs text-ink-500 mt-1 leading-snug">
-                    {step.description}
+                  <p className="font-sans text-xs text-ink-500 leading-snug">
+                    {item.description}
                   </p>
                 </div>
               </div>
             ))}
-          </div>
+          </HorizontalSlider>
         </section>
 
-        {/* Slider 2: Beneficios GALSA */}
-        <section className="space-y-2.5">
-          <p className="font-heading font-semibold text-xs uppercase tracking-wider text-ink-400">
-            Beneficios GALSA
-          </p>
-          <div className="flex gap-3 overflow-x-auto no-scrollbar snap-x snap-mandatory -mx-4 px-4 pb-1">
+        {/* Slider 2: Beneficios de ser anfitrión (6 tarjetas) */}
+        <section className="space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="font-heading font-bold text-[17px] text-ink-900 leading-tight tracking-tight">
+              Beneficios de ser anfitrión
+            </h2>
+            <button
+              type="button"
+              onClick={() => scrollSliderNext(benefitsSliderRef)}
+              aria-label="Deslizar Beneficios de ser anfitrión"
+              className="w-7 h-7 rounded-full bg-edge-light flex items-center justify-center text-ink-800 shrink-0 active:scale-95 transition-transform shadow-none"
+            >
+              <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.9} />
+            </button>
+          </div>
+
+          <HorizontalSlider
+            scrollRef={benefitsSliderRef}
+            className="items-stretch gap-3.5 -mx-4 px-4 pb-1"
+          >
             {BENEFITS.map((benefit) => (
               <div
                 key={benefit.title}
-                className="min-w-[216px] max-w-[216px] snap-start rounded-[20px] bg-slate-50 dark:bg-subtle p-4 flex flex-col justify-between gap-3 shrink-0"
+                className="min-w-[220px] max-w-[220px] rounded-[20px] bg-slate-50 dark:bg-subtle overflow-hidden flex flex-col shrink-0"
               >
-                <img
-                  src={benefit.image}
-                  alt={benefit.title}
-                  className="w-14 h-14 rounded-2xl object-contain bg-surface p-1 shrink-0"
-                />
-                <div>
+                <div className="aspect-[16/10] w-full bg-cta-50/50 dark:bg-subtle overflow-hidden">
+                  <img
+                    src={benefit.image}
+                    alt={benefit.title}
+                    draggable={false}
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+                <div className="p-3.5 space-y-1 flex-1">
                   <p className="font-heading font-bold text-[14px] text-ink-900 leading-tight">
                     {benefit.title}
                   </p>
-                  <p className="font-sans text-xs text-ink-500 mt-1 leading-snug">
+                  <p className="font-sans text-xs text-ink-500 leading-snug">
                     {benefit.description}
                   </p>
                 </div>
               </div>
             ))}
+          </HorizontalSlider>
+        </section>
+
+        {/* Slider 3: Publica tu auto en 6 pasos */}
+        <section className="space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="font-heading font-bold text-[17px] text-ink-900 leading-tight tracking-tight">
+              Publica tu auto en 6 pasos
+            </h2>
+            <button
+              type="button"
+              onClick={() => scrollSliderNext(stepsSliderRef)}
+              aria-label="Deslizar Publica tu auto en 6 pasos"
+              className="w-7 h-7 rounded-full bg-edge-light flex items-center justify-center text-ink-800 shrink-0 active:scale-95 transition-transform shadow-none"
+            >
+              <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.9} />
+            </button>
           </div>
+
+          <HorizontalSlider
+            scrollRef={stepsSliderRef}
+            className="items-stretch gap-3.5 -mx-4 px-4 pb-1"
+          >
+            {SIX_STEPS.map((step) => (
+              <div
+                key={step.num}
+                className="min-w-[216px] max-w-[216px] rounded-[20px] bg-slate-50 dark:bg-subtle overflow-hidden flex flex-col shrink-0"
+              >
+                <div className="aspect-[16/10] w-full bg-cta-50/50 dark:bg-subtle overflow-hidden flex items-center justify-center p-2">
+                  <img
+                    src={step.image}
+                    alt={step.title}
+                    draggable={false}
+                    className="w-full h-full object-contain mix-blend-multiply dark:mix-blend-normal"
+                  />
+                </div>
+                <div className="p-3.5 space-y-1 flex-1">
+                  <span className="inline-block font-heading font-semibold text-[10.5px] uppercase tracking-wider text-cta dark:text-cta-300">
+                    Paso {step.num}
+                  </span>
+                  <p className="font-heading font-bold text-[14px] text-ink-900 leading-tight">
+                    {step.title}
+                  </p>
+                  <p className="font-sans text-xs text-ink-500 leading-snug">
+                    {step.description}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </HorizontalSlider>
         </section>
       </div>
 
