@@ -1,11 +1,11 @@
 import React, { useMemo, useState } from 'react';
 import {
   ArrowLeft,
-  ArrowRight,
   Check,
   Landmark,
   MapPin,
   ShieldCheck,
+  X,
 } from 'lucide-react';
 import { GalsaLogo } from './GalsaLogo';
 
@@ -14,7 +14,7 @@ interface HostRegistrationOverlayProps {
   onFinishToHome: () => void;
 }
 
-type HostFormSection = 'personal' | 'city' | 'terms';
+const TOTAL_STEPS = 3;
 
 const HOST_CITIES = [
   {
@@ -48,13 +48,13 @@ export const HostRegistrationOverlay: React.FC<HostRegistrationOverlayProps> = (
   onClose,
   onFinishToHome,
 }) => {
-  const [activeSection, setActiveSection] = useState<HostFormSection>('personal');
-  const [firstName, setFirstName] = useState('');
-  const [lastName, setLastName] = useState('');
-  const [email, setEmail] = useState('');
-  const [phone, setPhone] = useState('');
+  const [step, setStep] = useState<1 | 2 | 3>(1);
+  const [firstName, setFirstName] = useState('Carlos');
+  const [lastName, setLastName] = useState('Damián');
+  const [email, setEmail] = useState('contact@carlosdamian.com');
+  const [phone, setPhone] = useState('618 123 4567');
   const [city, setCity] = useState('Durango, Dgo.');
-  const [acceptedTerms, setAcceptedTerms] = useState(false);
+  const [acceptedTerms, setAcceptedTerms] = useState(true);
   const [isSubmitted, setIsSubmitted] = useState(false);
 
   const folioCode = useMemo(
@@ -64,62 +64,40 @@ export const HostRegistrationOverlay: React.FC<HostRegistrationOverlayProps> = (
 
   const fullName = [firstName.trim(), lastName.trim()].filter(Boolean).join(' ');
 
-  const personalSummary = fullName || email.trim() || 'Agregar tus datos';
-  const citySummary = city || 'Seleccionar ciudad';
-  const termsSummary = acceptedTerms
-    ? 'Condiciones aceptadas'
-    : 'Revisar validación y pagos';
-
-  const handleClearAll = () => {
-    setFirstName('');
-    setLastName('');
-    setEmail('');
-    setPhone('');
-    setCity('Durango, Dgo.');
-    setAcceptedTerms(false);
-    setActiveSection('personal');
+  const handlePrev = () => {
+    if (step > 1) {
+      setStep((s) => (s - 1) as 1 | 2 | 3);
+    } else {
+      onClose();
+    }
   };
 
-  const handlePrimaryAction = () => {
-    if (activeSection === 'personal') {
-      setActiveSection('city');
-      return;
+  const handleNext = () => {
+    if (step < TOTAL_STEPS) {
+      setStep((s) => (s + 1) as 1 | 2 | 3);
+    } else {
+      setIsSubmitted(true);
     }
-    if (activeSection === 'city') {
-      setActiveSection('terms');
-      return;
-    }
-    setIsSubmitted(true);
   };
 
-  // Pantalla de confirmación (basada en HostRegistrationPage de GALSA v1)
   if (isSubmitted) {
     return (
-      <div className="w-full h-full bg-surface flex flex-col">
-        <header className="relative shrink-0 px-4 pt-3 pb-3 min-h-[56px] flex items-center justify-center">
+      <div className="relative w-full h-full bg-surface flex flex-col overflow-hidden">
+        <header className="shrink-0 px-4 pt-3.5 pb-2.5 flex items-center justify-between">
+          <GalsaLogo className="h-[22px] w-auto" color="#3D63FF" />
           <button
             type="button"
-            onClick={onClose}
-            aria-label="Volver"
-            className="absolute left-4 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-ink-900 flex items-center justify-center active:scale-95 transition-all shadow-none"
+            onClick={onFinishToHome}
+            aria-label="Cerrar confirmación"
+            className="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-subtle flex items-center justify-center text-ink-900 active:scale-95 transition-transform shadow-none"
           >
-            <ArrowLeft className="w-4 h-4" strokeWidth={2} />
+            <X className="w-4 h-4" strokeWidth={2} />
           </button>
-          <GalsaLogo className="h-[22px] w-auto" color="#3D63FF" />
         </header>
 
-        <div className="flex-1 overflow-y-auto no-scrollbar px-4 pt-2 pb-6 space-y-5">
-          <button
-            type="button"
-            onClick={() => setIsSubmitted(false)}
-            className="inline-flex items-center gap-1.5 text-xs font-heading font-semibold text-ink-500 hover:text-ink-900 shadow-none"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" strokeWidth={2} />
-            <span>Editar mi solicitud</span>
-          </button>
-
-          <div className="space-y-2">
-            <h1 className="font-heading font-extrabold text-[24px] text-ink-900 tracking-tight leading-tight">
+        <div className="flex-1 overflow-y-auto no-scrollbar px-4 pt-2 pb-28 space-y-5">
+          <div className="space-y-2.5">
+            <h1 className="font-heading font-extrabold text-[26px] text-ink-900 tracking-tight leading-tight">
               ¡Solicitud enviada!
             </h1>
             <p className="font-sans text-xs text-ink-600 leading-relaxed">
@@ -160,7 +138,7 @@ export const HostRegistrationOverlay: React.FC<HostRegistrationOverlayProps> = (
                 <div className="flex items-center justify-between gap-3">
                   <span className="font-sans text-ink-500">Teléfono</span>
                   <span className="font-heading font-semibold text-ink-900 text-right tabular-nums">
-                    {phone.trim() || '2281381278'}
+                    {phone.trim() || '618 123 4567'}
                   </span>
                 </div>
                 <div className="flex items-center justify-between gap-3">
@@ -212,13 +190,20 @@ export const HostRegistrationOverlay: React.FC<HostRegistrationOverlayProps> = (
           </div>
         </div>
 
-        <footer className="shrink-0 bg-surface px-4 py-3.5">
+        <footer className="shrink-0 bg-surface px-4 py-3.5 space-y-2">
           <button
             type="button"
             onClick={onFinishToHome}
             className="btn-primary w-full h-11 text-sm"
           >
-            <span>Volver al inicio</span>
+            Volver al inicio
+          </button>
+          <button
+            type="button"
+            onClick={() => setIsSubmitted(false)}
+            className="btn-outline w-full h-10 text-xs"
+          >
+            Editar solicitud
           </button>
         </footer>
       </div>
@@ -226,38 +211,59 @@ export const HostRegistrationOverlay: React.FC<HostRegistrationOverlayProps> = (
   }
 
   return (
-    <div className="w-full h-full bg-surface flex flex-col">
-      {/* Cabecera: botón Back a la izquierda + Logo GALSA centrado */}
-      <header className="relative shrink-0 px-4 pt-3 pb-3 min-h-[56px] flex items-center justify-center">
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Volver"
-          className="absolute left-4 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-ink-900 flex items-center justify-center active:scale-95 transition-all shadow-none"
-        >
-          <ArrowLeft className="w-4 h-4" strokeWidth={2} />
-        </button>
-        <GalsaLogo className="h-[22px] w-auto" color="#3D63FF" />
+    <div className="relative w-full h-full bg-surface flex flex-col overflow-hidden">
+      {/* Header idéntico al flujo de contratación: Back a la izquierda + Paso X de 3 + barra segmentada */}
+      <header className="shrink-0 bg-surface px-4 pt-3 pb-3 space-y-3">
+        <div className="relative flex items-center justify-between min-h-[36px]">
+          <button
+            type="button"
+            onClick={handlePrev}
+            aria-label="Paso anterior"
+            className="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-subtle flex items-center justify-center text-ink-900 active:scale-95 transition-all shadow-none"
+          >
+            <ArrowLeft className="w-4 h-4" strokeWidth={2} />
+          </button>
+
+          <span className="font-heading font-semibold text-xs text-ink-500 tabular-nums">
+            Paso {step} de {TOTAL_STEPS}
+          </span>
+        </div>
+
+        <div className="grid grid-cols-3 gap-1.5" aria-label="Progreso de registro">
+          {[1, 2, 3].map((idx) => (
+            <button
+              key={idx}
+              type="button"
+              onClick={() => {
+                if (idx <= step) setStep(idx as 1 | 2 | 3);
+              }}
+              aria-label={`Paso ${idx}`}
+              className={`h-1.5 rounded-full transition-colors duration-200 shadow-none ${
+                idx <= step ? 'bg-cta' : 'bg-edge'
+              }`}
+            />
+          ))}
+        </div>
       </header>
 
-      {/* Acordeones transparentes estilo SearchOverlay */}
-      <div className="flex-1 overflow-y-auto no-scrollbar px-4 pt-1 pb-4 space-y-3">
-        {/* 1. DATOS DEL ANFITRIÓN */}
-        <section className="rounded-[20px] bg-transparent border border-edge overflow-hidden">
-          {activeSection === 'personal' ? (
-            <div className="p-4 space-y-3.5">
-              <div>
-                <h2 className="font-heading font-extrabold text-lg text-ink-900 leading-tight">
-                  Datos del anfitrión
-                </h2>
-                <p className="font-sans text-xs text-ink-500 mt-0.5">
-                  Registro rápido · toma menos de 2 minutos
-                </p>
-              </div>
+      {/* Contenido scrollable de cada paso */}
+      <div className="flex-1 overflow-y-auto no-scrollbar px-4 pt-2 pb-28">
+        {/* PASO 1: DATOS DEL ANFITRIÓN */}
+        {step === 1 && (
+          <div className="space-y-5">
+            <div className="space-y-1">
+              <h1 className="font-heading font-extrabold text-[23px] text-ink-900 tracking-tight leading-tight">
+                Datos del anfitrión
+              </h1>
+              <p className="font-sans text-xs text-ink-500">
+                Información del titular para validar tu registro en menos de 2 minutos.
+              </p>
+            </div>
 
-              <div className="grid grid-cols-2 gap-2.5">
-                <div>
-                  <label className="block text-[11px] font-heading font-semibold text-ink-600 mb-1">
+            <div className="space-y-3.5">
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-1">
+                  <label className="block font-heading font-semibold text-[11px] text-ink-600">
                     Nombre(s)
                   </label>
                   <input
@@ -265,11 +271,11 @@ export const HostRegistrationOverlay: React.FC<HostRegistrationOverlayProps> = (
                     value={firstName}
                     onChange={(e) => setFirstName(e.target.value)}
                     placeholder="Ej. Carlos"
-                    className="w-full h-10 px-3 rounded-xl border border-edge bg-transparent text-xs font-sans text-ink-900 placeholder:text-ink-400 focus:outline-none focus:border-cta"
+                    className="w-full h-11 px-3 rounded-xl border border-edge bg-surface text-xs font-sans text-ink-900 placeholder:text-ink-400 focus:border-cta focus:ring-1 focus:ring-cta focus:outline-none"
                   />
                 </div>
-                <div>
-                  <label className="block text-[11px] font-heading font-semibold text-ink-600 mb-1">
+                <div className="space-y-1">
+                  <label className="block font-heading font-semibold text-[11px] text-ink-600">
                     Apellidos
                   </label>
                   <input
@@ -277,13 +283,13 @@ export const HostRegistrationOverlay: React.FC<HostRegistrationOverlayProps> = (
                     value={lastName}
                     onChange={(e) => setLastName(e.target.value)}
                     placeholder="Ej. Medina"
-                    className="w-full h-10 px-3 rounded-xl border border-edge bg-transparent text-xs font-sans text-ink-900 placeholder:text-ink-400 focus:outline-none focus:border-cta"
+                    className="w-full h-11 px-3 rounded-xl border border-edge bg-surface text-xs font-sans text-ink-900 placeholder:text-ink-400 focus:border-cta focus:ring-1 focus:ring-cta focus:outline-none"
                   />
                 </div>
               </div>
 
-              <div>
-                <label className="block text-[11px] font-heading font-semibold text-ink-600 mb-1">
+              <div className="space-y-1">
+                <label className="block font-heading font-semibold text-[11px] text-ink-600">
                   Correo electrónico
                 </label>
                 <input
@@ -291,188 +297,156 @@ export const HostRegistrationOverlay: React.FC<HostRegistrationOverlayProps> = (
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="tucorreo@ejemplo.com"
-                  className="w-full h-10 px-3 rounded-xl border border-edge bg-transparent text-xs font-sans text-ink-900 placeholder:text-ink-400 focus:outline-none focus:border-cta"
+                  className="w-full h-11 px-3 rounded-xl border border-edge bg-surface text-xs font-sans text-ink-900 placeholder:text-ink-400 focus:border-cta focus:ring-1 focus:ring-cta focus:outline-none"
                 />
               </div>
 
-              <div>
-                <label className="block text-[11px] font-heading font-semibold text-ink-600 mb-1">
-                  Teléfono
+              <div className="space-y-1">
+                <label className="block font-heading font-semibold text-[11px] text-ink-600">
+                  Teléfono de contacto
                 </label>
                 <input
                   type="tel"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  placeholder="+52 55 0000 0000"
-                  className="w-full h-10 px-3 rounded-xl border border-edge bg-transparent text-xs font-sans text-ink-900 placeholder:text-ink-400 focus:outline-none focus:border-cta tabular-nums"
+                  placeholder="618 123 4567"
+                  className="w-full h-11 px-3 rounded-xl border border-edge bg-surface text-xs font-sans text-ink-900 tabular-nums placeholder:text-ink-400 focus:border-cta focus:ring-1 focus:ring-cta focus:outline-none"
                 />
               </div>
             </div>
-          ) : (
-            <button
-              type="button"
-              onClick={() => setActiveSection('personal')}
-              className="w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left shadow-none"
-            >
-              <span className="font-heading font-semibold text-xs text-ink-500">
-                Datos del anfitrión
-              </span>
-              <span className="font-heading font-bold text-xs text-ink-900 truncate max-w-[190px]">
-                {personalSummary}
-              </span>
-            </button>
-          )}
-        </section>
+          </div>
+        )}
 
-        {/* 2. CIUDAD */}
-        <section className="rounded-[20px] bg-transparent border border-edge overflow-hidden">
-          {activeSection === 'city' ? (
-            <div className="p-4 space-y-3">
-              <div>
-                <h2 className="font-heading font-extrabold text-lg text-ink-900 leading-tight">
-                  ¿En qué ciudad publicarás?
-                </h2>
-                <p className="font-sans text-xs text-ink-500 mt-0.5">
-                  Elige la plaza donde entregarás tu vehículo
-                </p>
-              </div>
+        {/* PASO 2: CIUDAD DE OPERACIÓN */}
+        {step === 2 && (
+          <div className="space-y-5">
+            <div className="space-y-1">
+              <h1 className="font-heading font-extrabold text-[23px] text-ink-900 tracking-tight leading-tight">
+                Ciudad de operación
+              </h1>
+              <p className="font-sans text-xs text-ink-500">
+                Selecciona la plaza donde entregarás y recibirás tu vehículo.
+              </p>
+            </div>
 
-              <div className="space-y-1">
-                {HOST_CITIES.map((item) => {
-                  const selected = city === item.value;
-                  return (
-                    <button
-                      key={item.value}
-                      type="button"
-                      onClick={() => {
-                        setCity(item.value);
-                        setActiveSection('terms');
-                      }}
-                      className={`w-full flex items-center gap-3 p-2.5 rounded-2xl text-left transition-colors shadow-none ${
-                        selected
-                          ? 'bg-cta-50/70'
-                          : 'hover:bg-subtle active:bg-slate-100'
-                      }`}
-                    >
+            <div className="divide-y divide-edge-light">
+              {HOST_CITIES.map((item) => {
+                const isSelected = city === item.value;
+                return (
+                  <button
+                    key={item.value}
+                    type="button"
+                    onClick={() => setCity(item.value)}
+                    className="w-full py-3.5 flex items-center justify-between gap-3 text-left active:opacity-75 transition-opacity shadow-none"
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
                       <div
-                        className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
-                          selected
-                            ? 'bg-cta-50 text-cta dark:text-cta-300'
-                            : 'bg-slate-100 text-ink-700'
+                        className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
+                          isSelected
+                            ? 'bg-cta text-white'
+                            : 'bg-slate-100 dark:bg-subtle text-ink-600'
                         }`}
                       >
-                        <MapPin className="w-[18px] h-[18px]" strokeWidth={1.7} />
+                        <MapPin className="w-4 h-4" strokeWidth={1.8} />
                       </div>
-                      <div className="min-w-0 flex-1">
-                        <div className="font-heading font-semibold text-[13px] text-ink-900 leading-tight truncate">
+                      <div className="min-w-0">
+                        <p className="font-heading font-bold text-sm text-ink-900 truncate">
                           {item.label}
-                        </div>
-                        <div className="font-sans text-[11px] text-ink-500 leading-tight mt-0.5 truncate">
+                        </p>
+                        <p className="font-sans text-xs text-ink-500 truncate mt-0.5">
                           {item.subtitle}
-                        </div>
+                        </p>
                       </div>
-                      {selected && (
-                        <Check
-                          className="w-4 h-4 text-cta shrink-0"
-                          strokeWidth={2.2}
-                        />
-                      )}
-                    </button>
-                  );
-                })}
+                    </div>
+                    <span
+                      className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 border ${
+                        isSelected
+                          ? 'bg-cta border-cta text-white'
+                          : 'border-slate-300 dark:border-edge'
+                      }`}
+                    >
+                      {isSelected && <Check className="w-3 h-3" strokeWidth={2.5} />}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* PASO 3: VALIDACIÓN Y PAGOS */}
+        {step === 3 && (
+          <div className="space-y-5">
+            <div className="space-y-1">
+              <h1 className="font-heading font-extrabold text-[23px] text-ink-900 tracking-tight leading-tight">
+                Validación y pagos
+              </h1>
+              <p className="font-sans text-xs text-ink-500">
+                Revisa cómo protegemos tu auto y cómo recibes tus ingresos.
+              </p>
+            </div>
+
+            <div className="divide-y divide-edge-light">
+              <div className="py-3.5 flex items-start gap-3">
+                <Landmark className="w-5 h-5 text-cta shrink-0 mt-0.5" strokeWidth={1.8} />
+                <div>
+                  <p className="font-heading font-bold text-sm text-ink-900">
+                    Recibes el 100% de tu tarifa
+                  </p>
+                  <p className="font-sans text-xs text-ink-500 mt-0.5 leading-relaxed">
+                    Depósito directo a tu cuenta bancaria. La comisión del 33% la cubre quien renta.
+                  </p>
+                </div>
+              </div>
+
+              <div className="py-3.5 flex items-start gap-3">
+                <ShieldCheck className="w-5 h-5 text-cta shrink-0 mt-0.5" strokeWidth={1.8} />
+                <div>
+                  <p className="font-heading font-bold text-sm text-ink-900">
+                    Validación en 24–48 horas
+                  </p>
+                  <p className="font-sans text-xs text-ink-500 mt-0.5 leading-relaxed">
+                    Revisamos documentación, seguro de cobertura amplia y verificamos a cada conductor.
+                  </p>
+                </div>
               </div>
             </div>
-          ) : (
+
             <button
               type="button"
-              onClick={() => setActiveSection('city')}
-              className="w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left shadow-none"
+              onClick={() => setAcceptedTerms((prev) => !prev)}
+              className="w-full py-3 flex items-start gap-3 text-left shadow-none"
             >
-              <span className="font-heading font-semibold text-xs text-ink-500">
-                Ciudad
+              <span
+                className={`mt-0.5 w-5 h-5 rounded-md flex items-center justify-center shrink-0 transition-colors ${
+                  acceptedTerms
+                    ? 'bg-cta text-white'
+                    : 'border border-slate-300 dark:border-edge bg-surface'
+                }`}
+              >
+                {acceptedTerms && <Check className="w-3.5 h-3.5" strokeWidth={2.5} />}
               </span>
-              <span className="font-heading font-bold text-xs text-ink-900 truncate max-w-[190px]">
-                {citySummary}
-              </span>
-            </button>
-          )}
-        </section>
-
-        {/* 3. VALIDACIÓN, PAGOS Y TÉRMINOS */}
-        <section className="rounded-[20px] bg-transparent border border-edge overflow-hidden">
-          {activeSection === 'terms' ? (
-            <div className="p-4 space-y-3.5">
-              <h2 className="font-heading font-extrabold text-lg text-ink-900 leading-tight">
-                Validación y condiciones
-              </h2>
-
-              <div className="rounded-2xl border border-edge divide-y divide-edge-light">
-                <div className="p-3 flex items-start gap-2.5">
-                  <div className="w-8 h-8 rounded-lg bg-slate-100 text-ink-700 flex items-center justify-center shrink-0">
-                    <ShieldCheck className="w-4 h-4" strokeWidth={1.8} />
-                  </div>
-                  <p className="text-[11.5px] font-sans text-ink-600 leading-relaxed">
-                    GALSA verifica identidad y propiedad del auto antes de publicarlo. La carga de INE, factura y fotos se completa después en la app.
-                  </p>
-                </div>
-                <div className="p-3 flex items-start gap-2.5">
-                  <div className="w-8 h-8 rounded-lg bg-slate-100 text-ink-700 flex items-center justify-center shrink-0">
-                    <Landmark className="w-4 h-4" strokeWidth={1.8} />
-                  </div>
-                  <p className="text-[11.5px] font-sans text-ink-600 leading-relaxed">
-                    Tu parte de cada renta se deposita directo a tu cuenta bancaria tras aprobar tu registro.
-                  </p>
-                </div>
-              </div>
-
-              <label className="flex items-start gap-2.5 cursor-pointer select-none pt-0.5">
-                <input
-                  type="checkbox"
-                  checked={acceptedTerms}
-                  onChange={(e) => setAcceptedTerms(e.target.checked)}
-                  className="w-4 h-4 mt-0.5 rounded border-slate-300 text-cta focus:ring-cta accent-cta cursor-pointer shrink-0"
-                />
-                <span className="text-[11.5px] font-sans text-ink-600 leading-relaxed">
-                  Acepto los términos del programa de anfitriones y el aviso de privacidad. GALSA suma 33% de tarifa de servicio pagada por el cliente.
+              <span className="font-sans text-xs text-ink-700 leading-relaxed">
+                Confirmo que soy titular o representante autorizado del vehículo y acepto los{' '}
+                <span className="font-semibold text-cta">
+                  términos para anfitriones GALSA
                 </span>
-              </label>
-            </div>
-          ) : (
-            <button
-              type="button"
-              onClick={() => setActiveSection('terms')}
-              className="w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left shadow-none"
-            >
-              <span className="font-heading font-semibold text-xs text-ink-500">
-                Condiciones
-              </span>
-              <span className="font-heading font-bold text-xs text-ink-900 truncate max-w-[190px]">
-                {termsSummary}
+                .
               </span>
             </button>
-          )}
-        </section>
+          </div>
+        )}
       </div>
 
-      {/* Footer inferior limpio sin líneas divisorias (estilo SearchOverlay) */}
-      <footer className="shrink-0 bg-surface px-4 py-3.5 flex items-center justify-between gap-3">
+      {/* Footer fijo limpio con botón principal (mismo patrón que ReservationCheckoutFlow) */}
+      <footer className="shrink-0 bg-surface px-4 py-3.5">
         <button
           type="button"
-          onClick={handleClearAll}
-          className="font-heading font-semibold text-sm text-ink-700 underline underline-offset-4 px-2 py-1.5 shadow-none"
+          onClick={handleNext}
+          disabled={step === 3 && !acceptedTerms}
+          className="btn-primary w-full h-12 text-sm disabled:opacity-45"
         >
-          Limpiar
-        </button>
-
-        <button
-          type="button"
-          onClick={handlePrimaryAction}
-          className="btn-primary h-11 px-5 text-sm"
-        >
-          <span>{activeSection === 'terms' ? 'Enviar solicitud' : 'Siguiente'}</span>
-          {activeSection === 'terms' && (
-            <ArrowRight className="w-4 h-4" strokeWidth={2.1} />
-          )}
+          {step === TOTAL_STEPS ? 'Enviar solicitud' : 'Siguiente'}
         </button>
       </footer>
     </div>
