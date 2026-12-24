@@ -714,9 +714,9 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
   if (subView === 'soporte') {
     if (supportChatOpen) {
       return (
-        <div className="w-full h-full min-h-[calc(100vh-48px)] bg-surface flex flex-col">
-          {/* Header minimalista full-bleed sin líneas pesadas */}
-          <header className="px-4 pt-3 pb-2.5 flex items-center gap-3 shrink-0">
+        <div className="w-full min-h-full bg-surface flex flex-col">
+          {/* Header fijo arriba */}
+          <header className="sticky top-0 z-20 bg-surface/95 backdrop-blur-sm px-4 pt-3 pb-2.5 flex items-center gap-3 shrink-0">
             <button
               type="button"
               onClick={() => setSupportChatOpen(false)}
@@ -739,7 +739,7 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
           </header>
 
           {/* Mensajes full-bleed */}
-          <div className="flex-1 overflow-y-auto px-4 py-3 space-y-2.5">
+          <div className="flex-1 px-4 py-3 space-y-2.5">
             <div className="flex justify-center pb-1">
               <span className="px-3 py-0.5 rounded-full bg-slate-100 dark:bg-subtle font-heading font-medium text-[11px] text-ink-500">
                 Hoy
@@ -785,13 +785,13 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
             <div ref={chatBottomRef} />
           </div>
 
-          {/* Barra inferior minimalista sin borde duro */}
+          {/* Barra inferior fija abajo */}
           <form
             onSubmit={(e) => {
               e.preventDefault();
               handleSendSupportMessage();
             }}
-            className="px-4 py-3 bg-surface flex items-center gap-2 shrink-0"
+            className="sticky bottom-0 z-20 px-4 py-3 bg-surface/95 backdrop-blur-sm flex items-center gap-2 shrink-0"
           >
             <input
               type="text"
@@ -817,11 +817,11 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
       <div className="w-full min-h-full bg-surface pb-10 flex flex-col">
         <SubHeader title="Mensajes y soporte" />
         <div className="px-4 space-y-6 flex-1 flex flex-col">
-          {/* Sección Conversaciones (sin banner azul superior) */}
-          <section className="space-y-2.5">
-            <h3 className="font-heading font-bold text-sm text-ink-900">
+          {/* Sección Conversaciones en formato lista lineal */}
+          <section className="space-y-1">
+            <p className="font-heading font-semibold text-xs uppercase tracking-wider text-ink-400 mb-1">
               Conversaciones
-            </h3>
+            </p>
 
             {supportMessages.length === 0 ? (
               <div className="rounded-[20px] border border-edge bg-surface p-6 text-center space-y-3">
@@ -848,62 +848,72 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                 </div>
               </div>
             ) : (
-              <button
-                type="button"
-                onClick={() => setSupportChatOpen(true)}
-                className="w-full rounded-[20px] border border-edge bg-surface p-4 flex items-center justify-between gap-3 text-left active:scale-[0.99] transition-transform shadow-none"
-              >
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-10 h-10 rounded-full bg-cta-50 text-cta dark:text-cta-300 flex items-center justify-center shrink-0">
-                    <Headphones className="w-5 h-5" strokeWidth={1.8} />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center justify-between gap-2">
-                      <p className="font-heading font-bold text-xs text-ink-900">
-                        Soporte GALSA
+              <div className="divide-y divide-edge-light">
+                <button
+                  type="button"
+                  onClick={() => setSupportChatOpen(true)}
+                  className="w-full py-3.5 flex items-center justify-between gap-3 text-left active:opacity-75 transition-opacity shadow-none"
+                >
+                  <div className="flex items-center gap-3.5 min-w-0 flex-1">
+                    <Headphones
+                      className="w-5 h-5 text-ink-700 shrink-0"
+                      strokeWidth={1.6}
+                    />
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="font-heading font-medium text-[14px] text-ink-900">
+                          Soporte GALSA
+                        </p>
+                        <span className="font-sans text-[11px] text-ink-400 tabular-nums shrink-0">
+                          {supportMessages[supportMessages.length - 1].time}
+                        </span>
+                      </div>
+                      <p className="font-sans text-xs text-ink-500 truncate mt-0.5">
+                        {supportMessages[supportMessages.length - 1].text}
                       </p>
-                      <span className="font-sans text-[10.5px] text-ink-400 tabular-nums">
-                        {supportMessages[supportMessages.length - 1].time}
-                      </span>
                     </div>
-                    <p className="font-sans text-xs text-ink-500 truncate mt-0.5">
-                      {supportMessages[supportMessages.length - 1].text}
-                    </p>
                   </div>
-                </div>
-                <ChevronRight className="w-4 h-4 text-ink-400 shrink-0" />
-              </button>
+                  <ChevronRight
+                    className="w-4 h-4 text-ink-400 shrink-0"
+                    strokeWidth={1.8}
+                  />
+                </button>
+              </div>
             )}
           </section>
 
-          {/* Sección Acciones rápidas */}
-          <section className="space-y-2.5">
-            <h3 className="font-heading font-bold text-sm text-ink-900">
+          {/* Sección Acciones rápidas en formato lista lineal */}
+          <section className="space-y-1">
+            <p className="font-heading font-semibold text-xs uppercase tracking-wider text-ink-400 mb-1">
               Acciones rápidas
-            </h3>
-            <div className="rounded-[20px] border border-edge divide-y divide-edge-light overflow-hidden">
+            </p>
+            <div className="divide-y divide-edge-light">
               <button
                 type="button"
                 onClick={() => {
                   setSubView('main');
                   onOpenReservations?.();
                 }}
-                className="w-full p-4 flex items-center justify-between gap-3 text-left active:bg-slate-50 dark:active:bg-subtle transition-colors shadow-none"
+                className="w-full py-3.5 flex items-center justify-between gap-3 text-left active:opacity-75 transition-opacity shadow-none"
               >
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-9 h-9 rounded-xl bg-cta-50 text-cta dark:text-cta-300 flex items-center justify-center shrink-0">
-                    <Package className="w-4 h-4" strokeWidth={1.8} />
-                  </div>
+                <div className="flex items-center gap-3.5 min-w-0">
+                  <Package
+                    className="w-5 h-5 text-ink-700 shrink-0"
+                    strokeWidth={1.6}
+                  />
                   <div className="min-w-0">
-                    <p className="font-heading font-bold text-xs text-ink-900">
+                    <p className="font-heading font-medium text-[14px] text-ink-900">
                       Ver entrega y devolución
                     </p>
-                    <p className="font-sans text-[11px] text-ink-500 truncate mt-0.5">
+                    <p className="font-sans text-xs text-ink-500 truncate mt-0.5">
                       Puntos, horarios y actas de tu reserva
                     </p>
                   </div>
                 </div>
-                <ChevronRight className="w-4 h-4 text-ink-400 shrink-0" />
+                <ChevronRight
+                  className="w-4 h-4 text-ink-400 shrink-0"
+                  strokeWidth={1.8}
+                />
               </button>
 
               <button
@@ -912,22 +922,26 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({
                   setSubView('main');
                   onOpenReservations?.();
                 }}
-                className="w-full p-4 flex items-center justify-between gap-3 text-left active:bg-slate-50 dark:active:bg-subtle transition-colors shadow-none"
+                className="w-full py-3.5 flex items-center justify-between gap-3 text-left active:opacity-75 transition-opacity shadow-none"
               >
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-9 h-9 rounded-xl bg-cta-50 text-cta dark:text-cta-300 flex items-center justify-center shrink-0">
-                    <FileText className="w-4 h-4" strokeWidth={1.8} />
-                  </div>
+                <div className="flex items-center gap-3.5 min-w-0">
+                  <FileText
+                    className="w-5 h-5 text-ink-700 shrink-0"
+                    strokeWidth={1.6}
+                  />
                   <div className="min-w-0">
-                    <p className="font-heading font-bold text-xs text-ink-900">
+                    <p className="font-heading font-medium text-[14px] text-ink-900">
                       Consultar contrato
                     </p>
-                    <p className="font-sans text-[11px] text-ink-500 truncate mt-0.5">
+                    <p className="font-sans text-xs text-ink-500 truncate mt-0.5">
                       Revisa los detalles de tu contrato de renta
                     </p>
                   </div>
                 </div>
-                <ChevronRight className="w-4 h-4 text-ink-400 shrink-0" />
+                <ChevronRight
+                  className="w-4 h-4 text-ink-400 shrink-0"
+                  strokeWidth={1.8}
+                />
               </button>
             </div>
           </section>
