@@ -1,17 +1,12 @@
 import React, { useState } from 'react';
-import {
-  ArrowLeft,
-  ArrowRight,
-  Clock,
-  Percent,
-  ShieldCheck,
-  Wallet,
-} from 'lucide-react';
+import { ArrowLeft, Clock, Percent, ShieldCheck, Wallet } from 'lucide-react';
 
 interface HostIncomeViewProps {
   onBack: () => void;
   onStartRegistration: () => void;
 }
+
+const BASE = import.meta.env.BASE_URL || '/';
 
 const HIGHLIGHTS = [
   {
@@ -27,25 +22,46 @@ const HIGHLIGHTS = [
   {
     icon: Clock,
     title: '24–48 horas',
-    subtitle: 'Validación rápida de tu solicitud',
+    subtitle: 'Validación rápida',
   },
 ];
 
 const STEPS = [
   {
     num: '1',
+    image: `${BASE}images/anfitriones/publica-tu-auto.webp`,
     title: 'Publica tu auto',
     description: 'Deja tus datos y define tu tarifa diaria.',
   },
   {
     num: '2',
+    image: `${BASE}images/anfitriones/aprueba-reservas.webp`,
     title: 'Aprueba reservas',
     description: 'Conductores verificados solicitan tu vehículo.',
   },
   {
     num: '3',
-    title: 'Cobra directo',
+    image: `${BASE}images/anfitriones/cobra-tu-tarifa.webp`,
+    title: 'Cobra tu tarifa',
     description: 'Recibe tus ingresos íntegros en tu cuenta bancaria.',
+  },
+];
+
+const BENEFITS = [
+  {
+    image: `${BASE}images/anfitriones/benefit-1-control-total.webp`,
+    title: 'Control total',
+    description: 'Tú decides fechas, tarifa y qué reservas aprobar.',
+  },
+  {
+    image: `${BASE}images/anfitriones/benefit-2-pagos.webp`,
+    title: 'Pagos a tu cuenta',
+    description: 'Depósitos directos sin retenciones ocultas.',
+  },
+  {
+    image: `${BASE}images/anfitriones/benefit-3-seguro.webp`,
+    title: 'Seguro y verificación',
+    description: 'Conductores validados y cobertura amplia en cada renta.',
   },
 ];
 
@@ -59,51 +75,38 @@ export const HostIncomeView: React.FC<HostIncomeViewProps> = ({
   const monthlyEarnings = pricePerDay * daysRented;
 
   return (
-    <div className="w-full h-full bg-surface overflow-y-auto no-scrollbar pb-10">
-      <div className="px-4 pt-3 space-y-6">
-        {/* Cabecera minimalista solo con botón Back */}
-        <header className="flex items-center">
-          <button
-            type="button"
-            onClick={onBack}
-            aria-label="Volver"
-            className="w-9 h-9 rounded-full bg-slate-100 flex items-center justify-center text-ink-900 active:scale-95 transition-transform shadow-none shrink-0"
-          >
-            <ArrowLeft className="w-4 h-4" strokeWidth={2} />
-          </button>
-        </header>
+    <div className="w-full min-h-full bg-surface flex flex-col">
+      {/* Cabecera sticky minimalista solo con botón Back */}
+      <header className="sticky top-0 z-20 bg-surface/95 backdrop-blur-sm px-4 pt-3 pb-2 flex items-center shrink-0">
+        <button
+          type="button"
+          onClick={onBack}
+          aria-label="Volver"
+          className="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-subtle flex items-center justify-center text-ink-900 active:scale-95 transition-transform shadow-none shrink-0"
+        >
+          <ArrowLeft className="w-4 h-4" strokeWidth={2} />
+        </button>
+      </header>
 
-        {/* Título directo al grano */}
-        <section className="space-y-2">
-          <h1 className="font-heading font-extrabold text-[24px] text-ink-900 tracking-tight leading-[1.15]">
-            Convierte tu auto en ingresos
-          </h1>
-          <p className="font-sans text-[13.5px] text-ink-600 leading-relaxed">
-            Fija tu tarifa por día y recibe el 100% con conductores verificados en México.
-          </p>
-        </section>
+      <div className="flex-1 px-4 pt-1 pb-6 space-y-6">
+        {/* Hero compacto con ilustración oficial de GALSA Anfitriones */}
+        <section className="space-y-4">
+          <div className="rounded-[22px] bg-slate-50 dark:bg-subtle overflow-hidden aspect-[16/9] flex items-center justify-center">
+            <img
+              src={`${BASE}images/anfitriones/como-ganar-dinero.webp`}
+              alt="Convierte tu auto en ingresos con GALSA"
+              className="w-full h-full object-cover"
+            />
+          </div>
 
-        {/* Highlights clave en 3 tarjetas compactas */}
-        <section className="grid grid-cols-3 gap-2">
-          {HIGHLIGHTS.map((item) => {
-            const Icon = item.icon;
-            return (
-              <div
-                key={item.title}
-                className="rounded-2xl bg-slate-50 dark:bg-subtle p-3 space-y-1.5"
-              >
-                <div className="w-7 h-7 rounded-lg bg-cta-50 text-cta dark:text-cta-300 flex items-center justify-center">
-                  <Icon className="w-3.5 h-3.5" strokeWidth={1.9} />
-                </div>
-                <p className="font-heading font-bold text-xs text-ink-900 leading-tight">
-                  {item.title}
-                </p>
-                <p className="font-sans text-[10.5px] text-ink-500 leading-snug">
-                  {item.subtitle}
-                </p>
-              </div>
-            );
-          })}
+          <div className="space-y-1.5">
+            <h1 className="font-heading font-extrabold text-[24px] text-ink-900 tracking-tight leading-[1.15]">
+              Convierte tu auto en ingresos
+            </h1>
+            <p className="font-sans text-[13.5px] text-ink-600 leading-relaxed">
+              Fija tu tarifa por día y recibe el 100% con conductores verificados en México.
+            </p>
+          </div>
         </section>
 
         {/* Calculadora rápida de ingresos */}
@@ -118,7 +121,7 @@ export const HostIncomeView: React.FC<HostIncomeViewProps> = ({
                 <span className="text-xs font-semibold text-ink-500">MXN</span>
               </p>
             </div>
-            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-cta-50 text-cta dark:text-cta-300 text-[11px] font-heading font-semibold shrink-0">
+            <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-cta-50 text-cta dark:text-cta-300 text-[11px] font-heading font-semibold shrink-0">
               100% para ti
             </span>
           </div>
@@ -164,20 +167,45 @@ export const HostIncomeView: React.FC<HostIncomeViewProps> = ({
           </div>
         </section>
 
-        {/* Cómo funciona en 3 pasos cortos */}
-        <section className="space-y-3">
-          <h2 className="font-heading font-bold text-sm text-ink-900">
+        {/* Highlights clave en 3 tarjetas compactas */}
+        <section className="grid grid-cols-3 gap-2">
+          {HIGHLIGHTS.map((item) => {
+            const Icon = item.icon;
+            return (
+              <div
+                key={item.title}
+                className="rounded-2xl bg-slate-50 dark:bg-subtle p-3 space-y-1.5"
+              >
+                <div className="w-7 h-7 rounded-lg bg-cta-50 text-cta dark:text-cta-300 flex items-center justify-center">
+                  <Icon className="w-3.5 h-3.5" strokeWidth={1.9} />
+                </div>
+                <p className="font-heading font-bold text-xs text-ink-900 leading-tight">
+                  {item.title}
+                </p>
+                <p className="font-sans text-[10.5px] text-ink-500 leading-snug">
+                  {item.subtitle}
+                </p>
+              </div>
+            );
+          })}
+        </section>
+
+        {/* Cómo funciona con ilustraciones GALSA */}
+        <section className="space-y-2">
+          <p className="font-heading font-semibold text-xs uppercase tracking-wider text-ink-400">
             Así funciona
-          </h2>
-          <div className="rounded-[20px] border border-edge divide-y divide-edge-light">
+          </p>
+          <div className="divide-y divide-edge-light">
             {STEPS.map((step) => (
-              <div key={step.num} className="p-3.5 flex items-start gap-3">
-                <span className="w-6 h-6 rounded-full bg-cta-50 text-cta dark:text-cta-300 font-heading font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">
-                  {step.num}
-                </span>
-                <div className="min-w-0">
+              <div key={step.num} className="py-3.5 flex items-center gap-3.5">
+                <img
+                  src={step.image}
+                  alt={step.title}
+                  className="w-14 h-14 rounded-2xl object-cover bg-slate-50 dark:bg-subtle shrink-0"
+                />
+                <div className="min-w-0 flex-1">
                   <p className="font-heading font-bold text-[13.5px] text-ink-900 leading-tight">
-                    {step.title}
+                    {step.num}. {step.title}
                   </p>
                   <p className="font-sans text-xs text-ink-500 mt-0.5 leading-snug">
                     {step.description}
@@ -188,22 +216,56 @@ export const HostIncomeView: React.FC<HostIncomeViewProps> = ({
           </div>
         </section>
 
-        {/* Nota de confianza + CTA principal */}
-        <section className="space-y-3 pt-1">
-          <div className="flex items-center gap-2 text-xs text-ink-500 font-sans">
-            <ShieldCheck className="w-4 h-4 text-cta shrink-0" strokeWidth={1.8} />
-            <span>Seguro de cobertura amplia y verificación de identidad incluidos.</span>
+        {/* Beneficios con ilustraciones minimalistas */}
+        <section className="space-y-2">
+          <p className="font-heading font-semibold text-xs uppercase tracking-wider text-ink-400">
+            Beneficios GALSA
+          </p>
+          <div className="divide-y divide-edge-light">
+            {BENEFITS.map((benefit) => (
+              <div key={benefit.title} className="py-3 flex items-center gap-3.5">
+                <img
+                  src={benefit.image}
+                  alt={benefit.title}
+                  className="w-11 h-11 rounded-xl object-cover bg-slate-50 dark:bg-subtle shrink-0"
+                />
+                <div className="min-w-0 flex-1">
+                  <p className="font-heading font-bold text-[13px] text-ink-900 leading-tight">
+                    {benefit.title}
+                  </p>
+                  <p className="font-sans text-xs text-ink-500 mt-0.5 leading-snug">
+                    {benefit.description}
+                  </p>
+                </div>
+              </div>
+            ))}
           </div>
-
-          <button
-            type="button"
-            onClick={onStartRegistration}
-            className="btn-primary w-full h-12 text-sm"
-          >
-            <span>Quiero publicar mi auto</span>
-            <ArrowRight className="w-4 h-4" strokeWidth={2} />
-          </button>
         </section>
+
+        {/* Nota de confianza */}
+        <div className="flex items-center gap-2 text-xs text-ink-500 font-sans pt-1">
+          <ShieldCheck className="w-4 h-4 text-cta shrink-0" strokeWidth={1.8} />
+          <span>Seguro de cobertura amplia y verificación de identidad incluidos.</span>
+        </div>
+      </div>
+
+      {/* Barra inferior flotante fija con botón ancho auto sin icono */}
+      <div className="sticky bottom-0 z-20 px-4 py-3 bg-surface/95 backdrop-blur-sm border-t border-edge-light flex items-center justify-between gap-3 shrink-0">
+        <div className="min-w-0">
+          <p className="font-heading font-extrabold text-[15px] text-ink-900 tabular-nums leading-tight">
+            ${monthlyEarnings.toLocaleString('es-MX')} MXN
+          </p>
+          <p className="font-sans text-[11px] text-ink-500 truncate">
+            Estimado al mes · 100% para ti
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={onStartRegistration}
+          className="btn-primary w-auto px-5 h-11 text-sm shrink-0"
+        >
+          Publicar mi auto
+        </button>
       </div>
     </div>
   );
