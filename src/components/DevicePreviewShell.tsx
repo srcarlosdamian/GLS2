@@ -2,6 +2,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Check, ChevronDown, Smartphone, Wifi, WifiOff } from 'lucide-react';
 import { DEFAULT_DEVICE_ID, MOBILE_DEVICES, MobileDevicePreset } from '../data/devices';
 
+declare const __LAST_UPDATED__: string;
+
 interface DevicePreviewShellProps {
   children: React.ReactNode;
   bottomBar?: React.ReactNode;
@@ -107,6 +109,12 @@ export const DevicePreviewShell: React.FC<DevicePreviewShellProps> = ({
 
   return (
     <div className="relative w-full min-h-screen h-screen bg-[#E5E7EB] dark:bg-[#060911] flex items-center justify-center overflow-hidden select-none transition-colors duration-200">
+      {/* Fecha y hora de última actualización (solo desktop, esquina inferior izquierda) */}
+      <div className="fixed bottom-4 left-4 z-40 hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-surface/90 backdrop-blur-sm border border-edge text-[11px] font-sans text-ink-500 tabular-nums pointer-events-none">
+        <span className="w-1.5 h-1.5 rounded-full bg-cta shrink-0" />
+        <span>Última actualización: {__LAST_UPDATED__}</span>
+      </div>
+
       {/* Controles superiores derechos en desktop: Simular sin conexión + Selector de dispositivo */}
       <div className="fixed top-4 right-4 z-50 flex items-center gap-2">
         {onToggleSimulatedOffline && (
