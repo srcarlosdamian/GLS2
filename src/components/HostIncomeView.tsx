@@ -89,13 +89,13 @@ export const HostIncomeView: React.FC<HostIncomeViewProps> = ({
       </header>
 
       <div className="flex-1 overflow-y-auto no-scrollbar px-4 pt-1 pb-6 space-y-6">
-        {/* Hero compacto con ilustración oficial de GALSA Anfitriones sobre fondo azul claro */}
+        {/* Hero compacto con ilustración oficial de GALSA Anfitriones pegada a la derecha */}
         <section className="space-y-4">
-          <div className="rounded-[22px] bg-cta-50 overflow-hidden aspect-[16/9] flex items-center justify-center p-2">
+          <div className="rounded-[22px] bg-cta-50 overflow-hidden aspect-[16/9] flex items-center justify-end pt-2 pl-4 pr-0 pb-0">
             <img
               src={`${BASE}images/anfitriones/como-ganar-dinero.webp`}
               alt="Convierte tu auto en ingresos con GALSA"
-              className="w-full h-full object-contain mix-blend-multiply dark:mix-blend-normal"
+              className="h-full w-auto max-w-none object-contain object-right mix-blend-multiply dark:mix-blend-normal"
             />
           </div>
 
